@@ -152,6 +152,13 @@ public class BettingManager {
         if (game.getStatus() == Game.GameStatus.RIVER_BETTING) {
             // We reached the end, evaluate hands
             evaluateHandAndAwardPot(game);
+        } else if (game.getStatus() != Game.GameStatus.PRE_FLOP_BETTING
+                && game.getStatus() != Game.GameStatus.FLOP_BETTING
+                && game.getStatus() != Game.GameStatus.TURN_BETTING) {
+            // The hand already ended (fold, leave, recovery). Rescheduling here looped every 2 s for six
+            // days on 2026-11-21 and filled the shared Atlas cluster.
+            logger.warn("Dropping all-in step for game {}: hand is not in a betting round ({})",
+                    game.getId(), game.getStatus());
         } else {
             // Advance to next round (FLOP -> TURN -> RIVER)
             startNewBettingRound(game);
