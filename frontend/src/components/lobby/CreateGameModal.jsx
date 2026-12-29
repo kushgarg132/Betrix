@@ -7,7 +7,8 @@ import { Label } from '@/components/ui/label';
 import { BLIND_PRESETS, cn } from '@/lib/utils';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
-function CreateGameForm({ onSubmit, loading, error }) {
+function CreateGameForm({ onSubmit, loading, error, clubs = [], clubId: initialClub = '' }) {
+  const [clubId, setClubId] = useState(initialClub);
   const [selected, setSelected] = useState(null);
   const [custom, setCustom] = useState(false);
   const [smallBlind, setSmallBlind] = useState('');
@@ -28,9 +29,9 @@ function CreateGameForm({ onSubmit, loading, error }) {
       if (!s || s <= 0) { setLocalError('Enter a valid small blind.'); return; }
       if (!b || b <= 0) { setLocalError('Enter a valid big blind.'); return; }
       if (b < s) { setLocalError('Big blind must be ≥ small blind.'); return; }
-      onSubmit(Math.round(s), Math.round(b), publicTable);
+      onSubmit(Math.round(s), Math.round(b), publicTable, clubId);
     } else if (selected) {
-      onSubmit(selected.small, selected.big, publicTable);
+      onSubmit(selected.small, selected.big, publicTable, clubId);
     } else {
       setLocalError('Choose a blind level or enter custom amounts.');
     }
@@ -90,6 +91,17 @@ function CreateGameForm({ onSubmit, loading, error }) {
         </div>
       )}
 
+      {clubs.length > 0 && (
+        <div className="space-y-1.5">
+          <Label htmlFor="club">Club</Label>
+          <select id="club" value={clubId} onChange={(e) => setClubId(e.target.value)}
+            className="w-full h-11 px-3 rounded-[var(--radius)] bg-surface-elevated border border-border-strong text-text text-base">
+            <option value="">No club</option>
+            {clubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+      )}
+
       <label className="flex items-center justify-between gap-3 min-h-11 text-sm text-text cursor-pointer">
         Show in the open list, so anyone can join
         <input type="checkbox" className="size-5 accent-neon-cyan" checked={publicTable}
@@ -105,13 +117,13 @@ function CreateGameForm({ onSubmit, loading, error }) {
   );
 }
 
-export default function CreateGameModal({ open, onClose, onSubmit, loading, error }) {
+export default function CreateGameModal({ open, onClose, ...form }) {
   const isDesktop = useMediaQuery('(min-width: 768px)');
 
   if (!isDesktop) {
     return (
       <BottomSheet open={open} onClose={onClose} title="Create New Table">
-        <CreateGameForm onSubmit={onSubmit} loading={loading} error={error} />
+        <CreateGameForm {...form} />
       </BottomSheet>
     );
   }
@@ -123,7 +135,7 @@ export default function CreateGameModal({ open, onClose, onSubmit, loading, erro
           <DialogTitle>Create New Table</DialogTitle>
           <DialogDescription>Choose stakes to start a Texas Hold'em game.</DialogDescription>
         </DialogHeader>
-        <CreateGameForm onSubmit={onSubmit} loading={loading} error={error} />
+        <CreateGameForm {...form} />
       </DialogContent>
     </Dialog>
   );

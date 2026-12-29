@@ -2,8 +2,8 @@ import { gql } from '@apollo/client';
 import { GAME_FIELDS } from './queries';
 
 export const GOOGLE_LOGIN = gql`
-  mutation GoogleLogin($idToken: String!) {
-    googleLogin(idToken: $idToken) {
+  mutation GoogleLogin($idToken: String!, $guestToken: String) {
+    googleLogin(idToken: $idToken, guestToken: $guestToken) {
       token
       type
     }
@@ -141,5 +141,73 @@ export const REBUY = gql`
 export const SET_AUTO_OPTIONS = gql`
   mutation SetAutoOptions($gameId: ID!, $action: AutoAction, $callAmount: Int, $autoRebuy: Boolean) {
     setAutoOptions(gameId: $gameId, action: $action, callAmount: $callAmount, autoRebuy: $autoRebuy)
+  }
+`;
+
+export const CREATE_CLUB = gql`
+  mutation CreateClub($name: String!) {
+    createClub(name: $name) {
+      id
+    }
+  }
+`;
+
+export const SAVE_NIGHT_AS_CLUB = gql`
+  mutation SaveNightAsClub($nightId: ID!, $name: String!) {
+    saveNightAsClub(nightId: $nightId, name: $name) {
+      id
+    }
+  }
+`;
+
+export const JOIN_CLUB = gql`
+  mutation JoinClub($code: String!) {
+    joinClub(code: $code) {
+      id
+    }
+  }
+`;
+
+export const LEAVE_CLUB = gql`
+  mutation LeaveClub($clubId: ID!) {
+    leaveClub(clubId: $clubId)
+  }
+`;
+
+export const RENAME_CLUB = gql`
+  mutation RenameClub($clubId: ID!, $name: String!) {
+    renameClub(clubId: $clubId, name: $name)
+  }
+`;
+
+export const REPLACE_CLUB_CODE = gql`
+  mutation ReplaceClubCode($clubId: ID!) {
+    replaceClubCode(clubId: $clubId)
+  }
+`;
+
+export const REMOVE_CLUB_MEMBER = gql`
+  mutation RemoveClubMember($clubId: ID!, $memberId: ID!) {
+    removeClubMember(clubId: $clubId, memberId: $memberId)
+  }
+`;
+
+export const HAND_OVER_CLUB = gql`
+  mutation HandOverClub($clubId: ID!, $memberId: ID!) {
+    handOverClub(clubId: $clubId, memberId: $memberId)
+  }
+`;
+
+export const DELETE_CLUB = gql`
+  mutation DeleteClub($clubId: ID!) {
+    deleteClub(clubId: $clubId)
+  }
+`;
+
+export const PLAY_AGAIN = gql`
+  mutation PlayAgain($nightId: ID!) {
+    playAgain(nightId: $nightId) {
+      id
+    }
   }
 `;

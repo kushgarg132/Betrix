@@ -1,8 +1,7 @@
 import React, { useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '@/context/AuthContext';
 import PageWrapper from '@/components/layout/PageWrapper';
-import { Button } from '@/components/ui/button';
+import KeepResults from '@/components/auth/KeepResults';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import PlayerAvatar from '@/components/ui/player-avatar';
 import { Badge } from '@/components/ui/badge';
@@ -21,8 +20,7 @@ function StatTile({ label, value, valueClassName }) {
 }
 
 export default function Profile() {
-  const navigate = useNavigate();
-  const { user, logout } = useContext(AuthContext);
+  const { user } = useContext(AuthContext);
 
   if (!user) {
     return (
@@ -39,11 +37,6 @@ export default function Profile() {
 
   const isGuest = user.roles?.includes('GUEST');
   const netProfit = user.netProfit ?? 0;
-
-  const handleSignIn = () => {
-    logout();
-    navigate('/');
-  };
 
   return (
     <PageWrapper>
@@ -72,10 +65,7 @@ export default function Profile() {
         </div>
 
         {isGuest && (
-          <div className="bg-surface border border-border rounded-[var(--radius-xl)] p-5 flex items-center justify-between gap-4 flex-wrap">
-            <p className="text-text-muted text-sm">Sign in with Google to keep your stats</p>
-            <Button onClick={handleSignIn}>Sign in</Button>
-          </div>
+          <KeepResults returnTo="/profile" />
         )}
       </div>
     </PageWrapper>

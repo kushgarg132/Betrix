@@ -82,6 +82,7 @@ describe('tableReducer', () => {
 
   it('knows when the table has closed', () => {
     expect(tableReducer(joined, update('TABLE_CLOSED', null)).closed).toBe(true);
+    expect(tableReducer(joined, update('TABLE_CLOSED', { recap: true })).recap).toBe(true);
   });
 
   it('ignores unknown update types', () => {

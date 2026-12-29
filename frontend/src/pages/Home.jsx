@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '@/context/AuthContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -11,6 +11,8 @@ export default function Home() {
   const { isLoggedIn } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
+  // A guest who chose Google is still signed in as the guest when they come back here
+  const [returning] = useState(() => /[#&](id_token|error)=/.test(window.location.hash));
   const session = useSignIn(() => {
     // Google's full-page sign-in always returns here, also when it started from an invite
     const invite = sessionStorage.getItem('invite');
@@ -19,10 +21,10 @@ export default function Home() {
   });
 
   useEffect(() => {
-    if (isLoggedIn) {
+    if (isLoggedIn && !returning) {
       navigate('/lobby', { replace: true });
     }
-  }, [isLoggedIn, navigate]);
+  }, [isLoggedIn, returning, navigate]);
 
   // Installed app: back from Google's page with the token in the URL.
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function Home() {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (isLoggedIn) return null;
+  if (isLoggedIn && !(returning && session.error)) return null;
 
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center gap-8 px-4 py-8">

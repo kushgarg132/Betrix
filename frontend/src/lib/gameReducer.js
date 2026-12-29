@@ -1,6 +1,6 @@
 // plans: what the hero has asked the server to do for them. Private, so updates about the table never carry it.
 const NO_PLANS = { autoAction: 'NONE', autoCallAmount: 0, autoRebuy: false, sitOutNextHand: false };
-export const initialTableState = { game: null, hand: [], chat: [], showdown: null, plans: NO_PLANS, closed: false };
+export const initialTableState = { game: null, hand: [], chat: [], showdown: null, plans: NO_PLANS, closed: false, recap: false };
 
 // Reuses `g` by reference when it already carries both array fields (every real game payload
 // does, via GameFields) so `toBe` identity holds across untouched dispatches; only clones to
@@ -40,7 +40,7 @@ export function tableReducer(state, action) {
     case 'AUTO_OPTIONS':
       return { ...state, plans: { ...state.plans, ...payload } };
     case 'TABLE_CLOSED':
-      return { ...state, closed: true };
+      return { ...state, closed: true, recap: !!payload?.recap };
     case 'GAME_STARTED':
       return {
         ...withGame(state, payload),

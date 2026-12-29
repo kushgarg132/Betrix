@@ -1,94 +1,100 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useQuery, useMutation } from '@apollo/client/react';
-import { GET_GAMES } from '@/graphql/queries';
-import { CREATE_GAME } from '@/graphql/mutations';
+import React, { useContext, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useMutation, useQuery } from '@apollo/client/react';
+import { Plus } from 'lucide-react';
+import { AuthContext } from '@/context/AuthContext';
+import { GET_GAMES, MY_CLUBS, MY_NIGHTS } from '@/graphql/queries';
+import { CREATE_CLUB } from '@/graphql/mutations';
 import PageWrapper from '@/components/layout/PageWrapper';
-import CreateGameModal from '@/components/lobby/CreateGameModal';
+import ClubNameForm from '@/components/club/ClubNameForm';
+import LiveTable from '@/components/club/LiveTable';
+import NightList from '@/components/club/NightList';
 import GameCard from '@/components/lobby/GameCard';
 import CodeEntry from '@/components/lobby/CodeEntry';
 import EmptyLobbyState from '@/components/lobby/EmptyLobbyState';
+import { useCreateTable } from '@/components/lobby/useCreateTable';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
 
 export default function GameLobby() {
-  const [modalOpen, setModalOpen] = useState(false);
-  const [createError, setCreateError] = useState('');
-  const [creating, setCreating] = useState(false);
+  const { user } = useContext(AuthContext) || {};
   const navigate = useNavigate();
+  const isMember = !!user && !user.roles?.includes('GUEST');
+  const [naming, setNaming] = useState(false);
 
-  const { data, loading, refetch } = useQuery(GET_GAMES, { pollInterval: 30000 });
-  const [createGameMutation] = useMutation(CREATE_GAME);
+  const { data, loading } = useQuery(GET_GAMES, { pollInterval: 30000 });
+  const { data: clubData } = useQuery(MY_CLUBS, { skip: !isMember, pollInterval: 30000 });
+  const { data: nightData } = useQuery(MY_NIGHTS, { skip: !user });
+  const [createClub] = useMutation(CREATE_CLUB);
 
-  const games = data?.games || [];
-  const sorted = [...games].sort((a, b) => Number(b.isYourGame) - Number(a.isYourGame));
-
-  const openModal = () => { setCreateError(''); setModalOpen(true); };
-  const closeModal = () => setModalOpen(false);
-
-  const handleCreate = async (smallBlind, bigBlind, publicTable) => {
-    setCreating(true);
-    setCreateError('');
-    try {
-      const { data: res } = await createGameMutation({
-        variables: { input: { smallBlindAmount: smallBlind, bigBlindAmount: bigBlind, publicTable } },
-      });
-      const id = res?.createGame?.id;
-      setModalOpen(false);
-      // Navigation is the primary outcome of a successful mutation — it must not depend on this
-      // best-effort background refresh of the lobby list. If refetch() fails (network blip, a
-      // stray poll collision, whatever), that's a lobby-list staleness problem, not a reason to
-      // strand the creator on /lobby after their table was actually created.
-      if (id) navigate(`/game/${id}`, { state: { sit: true } });
-      refetch().catch(() => {});
-    } catch (err) {
-      setCreateError(err?.message || 'Failed to create table. Please try again.');
-    } finally {
-      setCreating(false);
-    }
-  };
+  const clubs = clubData?.myClubs || [];
+  const nights = nightData?.myNights || [];
+  const { openCreate, createModal } = useCreateTable(clubs);
+  const live = clubs.flatMap((c) => c.liveTables);
+  const inClub = new Set(live.map((t) => t.id));
+  const games = (data?.games || []).filter((g) => !inClub.has(g.id))
+    .sort((a, b) => Number(b.isYourGame) - Number(a.isYourGame));
 
   return (
-    <PageWrapper>
-      <h1 className="font-display text-2xl font-bold text-text mb-4">Lobby</h1>
-      <div className="max-w-sm mb-6"><CodeEntry /></div>
+    <PageWrapper className="space-y-8 pb-40">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-text mb-4">Lobby</h1>
+        <div className="max-w-sm"><CodeEntry /></div>
+      </div>
+
+      {isMember && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-text">Your clubs</h2>
+          {live.map((t) => <LiveTable key={t.id} table={t} />)}
+          <div className="flex gap-2 flex-wrap">
+            {clubs.map((c) => (
+              <Link key={c.id} to={`/club/${c.id}`}
+                className="inline-flex items-center min-h-11 px-4 rounded-[var(--radius)] border border-border-strong bg-surface-elevated text-text text-sm hover:border-neon-cyan/40">
+                {c.name}
+              </Link>
+            ))}
+            {!naming && <Button variant="ghost" onClick={() => setNaming(true)}>Start a club</Button>}
+          </div>
+          {naming && (
+            <div className="max-w-sm">
+              <ClubNameForm action="Start club" onSave={async (name) => {
+                const { data: made } = await createClub({ variables: { name } });
+                navigate(`/club/${made.createClub.id}`);
+              }} />
+            </div>
+          )}
+        </section>
+      )}
 
       {loading && !data ? (
         <div className="grid gap-2 md:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-16 rounded-xl" />
-          ))}
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
         </div>
-      ) : sorted.length === 0 ? (
-        <EmptyLobbyState onCreate={openModal} />
-      ) : (
-        <ul className="grid gap-2 md:grid-cols-2 pb-36 lg:pb-0">
-          {sorted.map((game) => (
-            <li key={game.id}>
-              <GameCard game={game} onJoin={() => navigate(`/game/${game.id}`, { state: { sit: true } })} />
-            </li>
-          ))}
-        </ul>
+      ) : games.length > 0 ? (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-text">Open tables</h2>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {games.map((game) => (
+              <li key={game.id}>
+                <GameCard game={game} onJoin={() => navigate(`/game/${game.id}`, { state: { sit: true } })} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : live.length === 0 && nights.length === 0 && <EmptyLobbyState onCreate={openCreate} />}
+
+      {nights.length > 0 && (
+        <section className="space-y-3 max-w-2xl">
+          <h2 className="text-lg font-semibold text-text">Your nights</h2>
+          <NightList nights={nights} />
+        </section>
       )}
 
-      <Button
-        onClick={openModal}
-        size="lg"
-        className="glow-cyan fixed right-4 bottom-20 lg:bottom-6 z-30 gap-2"
-        aria-label="Create table"
-      >
+      <Button onClick={openCreate} size="lg" className="glow-cyan fixed right-4 bottom-20 lg:bottom-6 z-30 gap-2" aria-label="Create table">
         <Plus size={18} />
         Create table
       </Button>
-
-      <CreateGameModal
-        open={modalOpen}
-        onClose={closeModal}
-        onSubmit={handleCreate}
-        loading={creating}
-        error={createError}
-      />
+      {createModal}
     </PageWrapper>
   );
 }

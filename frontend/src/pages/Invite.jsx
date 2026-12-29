@@ -5,7 +5,7 @@ import { AuthContext } from '@/context/AuthContext';
 import { TABLE_BY_CODE } from '@/graphql/queries';
 import SignIn, { useSignIn } from '@/components/auth/SignIn';
 import CodeEntry from '@/components/lobby/CodeEntry';
-import PlayerAvatar from '@/components/ui/player-avatar';
+import Person from '@/components/ui/person';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatBlinds } from '@/lib/utils';
@@ -52,12 +52,7 @@ export default function Invite() {
             : (
               <ul className="space-y-2" aria-label="Players">
                 {table.players.map((p) => (
-                  <li key={p.name} className="flex items-center gap-3 text-text text-sm">
-                    <span className="size-9 rounded-full overflow-hidden flex items-center justify-center bg-surface-elevated border border-border-strong">
-                      <PlayerAvatar avatar={p.avatar} name={p.name} />
-                    </span>
-                    {p.name}{p.isBot && <span className="text-text-dim text-xs">bot</span>}
-                  </li>
+                  <li key={p.name}><Person name={p.name} avatar={p.avatar} note={p.isBot && 'bot'} /></li>
                 ))}
               </ul>
             )}

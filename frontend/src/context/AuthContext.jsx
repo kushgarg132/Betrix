@@ -1,11 +1,12 @@
 import React, { createContext, useState, useEffect } from 'react';
-import { useQuery } from '@apollo/client/react';
+import { useApolloClient, useQuery } from '@apollo/client/react';
 import { toast } from 'sonner';
 import { GET_ME } from '../graphql/queries';
 
 export const AuthContext = createContext();
 
 const AuthProvider = ({ children }) => {
+  const client = useApolloClient();
   const [isLoggedIn, setIsLoggedIn] = useState(() => !!localStorage.getItem('token'));
   const [user, setUser] = useState(() => {
     const storedUser = localStorage.getItem('user');
@@ -53,6 +54,7 @@ const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    client.clearStore(); // the next person on this device must not see these clubs and nights
     setIsLoggedIn(false);
     setUser(null);
   };

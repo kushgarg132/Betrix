@@ -27,6 +27,12 @@ export const BLIND_PRESETS = [
   { small: 500, big: 1000 },
 ];
 
+/** A result for a night: +1,850, −2,400 or 0. */
+export function formatNet(net) {
+  const n = Math.abs(net).toLocaleString('en-US');
+  return net > 0 ? `+${n}` : net < 0 ? `−${n}` : n;
+}
+
 export function formatBlinds(small, big) {
   return `${small}/${big}`;
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { useApolloClient, useMutation, useSubscription } from '@apollo/client/react';
 import { JOIN_GAME, PLAYER_ACTION, LEAVE_GAME, SIT_OUT, SIT_IN, START_HAND, SEND_CHAT, REBUY, SET_AUTO_OPTIONS } from '../graphql/mutations';
-import { GET_GAME_FOR_PLAYER } from '../graphql/queries';
+import { GET_GAME_FOR_PLAYER, NIGHT } from '../graphql/queries';
 import { wsClient } from '@/api/apolloClient';
 import { GAME_UPDATED, PLAYER_UPDATED } from '../graphql/subscriptions';
 import { heroIndex as findHero, initialTableState, tableReducer } from '../lib/gameReducer';
@@ -29,6 +29,9 @@ export function useGame(gameId, username, sit) {
   const [rebuyM] = useMutation(REBUY);
   const [setAutoM] = useMutation(SET_AUTO_OPTIONS);
   const client = useApolloClient();
+  // The table may have closed while this device was away: then its recap exists.
+  const hasRecap = () => client.query({ query: NIGHT, variables: { id: gameId }, fetchPolicy: 'network-only' })
+    .then(() => true, () => false);
 
   useEffect(() => {
     if (!gameId || !username) return;
@@ -45,7 +48,12 @@ export function useGame(gameId, username, sit) {
         dispatch({ type: 'joined', game: g, username });
         setStatus('ready');
       })
-      .catch((e) => { if (!cancelled) { setError(e.message || 'Failed to join the table.'); setStatus('error'); } });
+      .catch(async (e) => {
+        const recap = await hasRecap();
+        if (cancelled) return;
+        setError(e.message || 'Failed to join the table.');
+        setStatus(recap ? 'recap' : 'error');
+      });
     return () => { cancelled = true; };
   }, [gameId, username, sit]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -57,7 +65,9 @@ export function useGame(gameId, username, sit) {
     return wsClient.on('connected', () => {
       client.query({ query: GET_GAME_FOR_PLAYER, variables: { gameId }, fetchPolicy: 'no-cache' })
         .then(({ data }) => data?.gameForPlayer && dispatch({ type: 'joined', game: data.gameForPlayer, username }))
-        .catch(() => {}); // the next update corrects the table
+        .catch(async () => {
+          if (await hasRecap()) dispatch({ type: 'update', update: { type: 'TABLE_CLOSED', payload: { recap: true } } });
+        });
     });
   }, [ready, client, gameId, username]);
 
@@ -83,7 +93,8 @@ export function useGame(gameId, username, sit) {
     bet: (amount) => playerAction({ variables: { gameId, input: { actionType: 'BET', amount } } }),
     check: () => playerAction({ variables: { gameId, input: { actionType: 'CHECK' } } }),
     fold: () => playerAction({ variables: { gameId, input: { actionType: 'FOLD' } } }),
-    leave: () => leaveGame(vars),
+    /** Resolves to true when that ended the night: the last one out sees the recap. */
+    leave: () => leaveGame(vars).then(hasRecap),
     // sitting out waits for the end of a hand you are in; that wait is a private plan too
     sitOut: () => sitOutM(vars).then(() => planned({ sitOutNextHand: true })),
     sitIn: () => sitInM(vars).then(() => planned({ sitOutNextHand: false })),

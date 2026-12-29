@@ -32,10 +32,12 @@ export default function PokerTable() {
   useEffect(() => { if (t.showdown) { setRevealPayload(t.showdown); setRevealing(true); } }, [t.showdown]);
   useEffect(() => { if (chatOpen || desktop) setSeenChat(t.chat.length); }, [chatOpen, desktop, t.chat.length]);
   useEffect(() => {
+    if (t.status === 'recap') navigate(`/night/${gameId}`, { replace: true });
     if (t.status === 'error') { toast.error(t.error); navigate('/lobby', { replace: true }); }
   }, [t.status]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (t.status !== 'ready' || leaving.current || !(t.closed || t.heroIndex === -1)) return;
+    if (t.recap) { navigate(`/night/${gameId}`, { replace: true }); return; }
     toast.info(t.closed ? 'This table has closed. Thanks for playing.' : 'You are no longer seated at this table.');
     navigate('/lobby', { replace: true });
   }, [t.status, t.heroIndex, t.closed]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -52,8 +54,9 @@ export default function PokerTable() {
   const isHost = t.game.hostUsername === user?.username;
   const leave = async () => {
     leaving.current = true;
-    try { await t.actions.leave(); } catch (e) { toast.error(e.message); }
-    navigate('/lobby', { replace: true }); // going back must not take the seat again
+    let recap = false;
+    try { recap = await t.actions.leave(); } catch (e) { toast.error(e.message); }
+    navigate(recap ? `/night/${gameId}` : '/lobby', { replace: true }); // going back must not take the seat again
   };
 
   return (

@@ -1,8 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AuthContext } from '@/context/AuthContext';
 import Profile from '../Profile';
+
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ googleLogin: vi.fn() }) }));
+vi.mock('@/components/auth/GoogleSignInButton', () => ({ default: () => <button type="button">Google</button> }));
 
 function renderProfile(user) {
   return render(
@@ -29,7 +32,7 @@ describe('Profile', () => {
 
   it('shows a sign-in prompt for guests and never shows one for signed-in users', () => {
     renderProfile({ name: 'Guest123', username: 'guest-abc', roles: ['GUEST'], handsPlayed: 0, handsWon: 0, winRate: 0, netProfit: 0 });
-    expect(screen.getByText(/sign in with google to keep your stats/i)).toBeInTheDocument();
+    expect(screen.getByText(/sign in with google to keep your results/i)).toBeInTheDocument();
     expect(screen.getByText('Guest')).toBeInTheDocument();
   });
 });

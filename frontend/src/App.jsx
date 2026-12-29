@@ -10,6 +10,9 @@ import BottomTabBar from './components/layout/BottomTabBar';
 import Profile from './pages/Profile';
 import AdminPanel from './pages/AdminPanel';
 import Invite from './pages/Invite';
+import Night from './pages/Night';
+import Club from './pages/Club';
+import JoinClub from './pages/JoinClub';
 import NotFound from './pages/NotFound';
 import { AdminRoute, ProtectedRoute } from './components/routing/ProtectedRoute';
 
@@ -22,6 +25,9 @@ function App() {
           <Routes>
             <Route path="/"        element={<Home />} />
             <Route path="/t/:code" element={<Invite />} />
+            <Route path="/c/:code" element={<JoinClub />} />
+            <Route path="/night/:id" element={<ProtectedRoute><Night /></ProtectedRoute>} />
+            <Route path="/club/:id" element={<ProtectedRoute><Club /></ProtectedRoute>} />
             <Route path="/lobby"   element={<ProtectedRoute><GameLobby /></ProtectedRoute>} />
             <Route path="/game/:gameId" element={<ProtectedRoute><PokerTable /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
