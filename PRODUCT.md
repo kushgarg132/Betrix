@@ -6,34 +6,30 @@
 
 web
 
+On phones first, and on computers. It can be added to the home screen of a phone.
+
 ## Users
 
-Casual players, mostly on phones, playing with friends and AI bots. Sessions
-are social and can run long (a full hand-by-hand sit-down), so the UI has to
-stay comfortable to read for extended periods, not just look good in a
-first-glance screenshot.
+People who play poker with friends they already know, mostly on phones, some on a computer. Bots fill empty
+seats. A night can last hours, so everything has to stay comfortable to read.
 
 ## Product Purpose
 
-Betrix is a play-money Texas Hold'em platform. Players sit at a table with
-friends and/or AI bots (Gemini-backed, with a local random fallback) and play
-real-time hands over GraphQL subscriptions. There is no real-money path —
-every player at a table starts with the same fixed buy-in, and chips have no
+Betrix is a play-money Texas Hold'em table for a group of friends. One person starts a night and sends a link, the
+others sit down in seconds, and at the end everyone sees who won. A club keeps every night of the same group and adds
+the results up on a leaderboard. There is no real-money path: everyone sits down with the same chips, and chips have no
 cash value.
 
 ## Positioning
 
-Real-time multiplayer poker against a mix of humans and AI opponents, playable
-casually from a phone with a friend group, with no money, wallet, or
-cashier flow anywhere in the product.
+A private poker night by link, with no account needed to sit down, that a group can come back to every week.
 
 ## Operating Context
 
-- Sign-in: Google or guest (username/password is being removed as part of
-  this redesign; existing password accounts are dropped, not migrated).
-- Core loop: Lobby (browse/join/create tables) → Table (play hands) → Profile
-  (stats, only persisted for Google-signed-in users; guest stats don't carry
-  over).
+- Sign-in: Google or guest. A guest needs a name and a picture. Their results move to their Google account the first
+  time they sign in with it.
+- Core loop: Home (start a night, or join one by link or code) → Table → Night (the recap, with "Play again") → Club
+  (leaderboard, nights, members). Clubs need a Google account.
 - Real-time updates arrive over a GraphQL WebSocket subscription
   (`GameUpdateType`: `PLAYER_JOINED, GAME_STARTED, CARDS_DEALT,
   ROUND_STARTED, COMMUNITY_CARDS, PLAYER_ACTION, GAME_ENDED, CHAT_MESSAGE`).
@@ -44,44 +40,34 @@ cashier flow anywhere in the product.
 ## Capabilities and Constraints
 
 - Frontend: React 18 (Vite), Apollo Client 4 (GraphQL), Tailwind CSS 4,
-  Framer Motion, Radix UI. No new frontend npm dependencies for the redesign.
+  Framer Motion, Radix UI.
 - Backend: Java 21 / Spring Boot 3.5, GraphQL-only API (no REST beyond
-  actuator health), MongoDB Atlas, JWT auth.
-- Mobile-first, dark theme only, target baseline viewport 375px, scaling to
-  768px and 1024px+.
+  actuator health), MongoDB, JWT auth.
+- Dark theme only. Works from 360px up, on tablets and computers, and on a phone held sideways.
 - Play money only: amounts must never be shown with a `$` sign; chip amounts
-  are plain numbers with `K`/`M` suffixes.
+  are plain numbers, in full below a million.
 - Minimum readable text size is 12px; no arbitrary sub-12px text anywhere.
 
 ## Brand Commitments
 
-Name: Betrix. Tone: neon arcade energy — bold and game-like, but still
-readable during long sessions (not a flashing, eye-straining aesthetic).
-Exactly two glow accent hues are used across the whole product (cyan for
-hero/primary-action/active-turn/focus, magenta for pot/wins/showdown); no
-other colors glow, and glow never appears on resting/idle UI.
+Name: Betrix. Look: Lamplight, a dark room with one lamp over the table (see `DESIGN.md`). Voice: plain and warm, the
+way a friend who hosts would say it. No exclamation marks, no casino talk.
 
 ## Evidence on Hand
 
-Pre-redesign screenshots of the live app (home/login, lobby, profile, and a
-table) are captured in `docs/redesign/before/` at 375x812, 768x1024 and
-1280x800, taken against the deployed backend
-(`https://betrix.161.118.167.148.nip.io`). These are the "before" baseline
-for this redesign, not final product screenshots.
+Screenshots of every screen at 390, 768 and 1440px are in `docs/redesign/after/`, the approved drawings in
+`docs/redesign/lamplight/`, and the app before any redesign in `docs/redesign/before/`. Browser stories that play whole
+nights with several people are in `frontend/e2e/`.
 
 ## Product Principles
 
 1. Play money, always — no `$`, no real-money/casino-gambling cues, no
    cashier/wallet framing anywhere in copy or visuals.
-2. Mobile is the primary surface — design and validate the 375px layout
-   first; desktop is a scale-up, not the reference.
-3. Glow is a signal, not decoration — only two hues glow, and only on live
-   state (active turn, focus, pot/win); everything else stays flat so the
-   signal stays legible during long sessions.
+2. Phone first. A computer gets its own layout, not a stretched phone.
+3. The light is a signal. Ember marks the one thing to do, or what is live now; everything else stays quiet.
 4. No fabricated trust signals — no fake stats, testimonials, or numbers not
    backed by real data.
-5. Legible over loud — neon arcade energy must not compromise contrast,
-   minimum 12px text, or readability across a long session.
+5. Legible over loud. Contrast, 12px and up, and calm screens come before effect.
 
 ## Accessibility & Inclusion
 
@@ -89,50 +75,3 @@ WCAG AA (4.5:1) contrast is required for text tokens against surface
 backgrounds. Touch targets at least 44px; table action buttons at least
 48px tall. All motion/animation must be disabled under
 `prefers-reduced-motion`.
-
-## Baseline findings
-
-Single-context critique + audit pass (`⚠️ DEGRADED: single-context` —
-subagent dispatch is disallowed by this task's process rules) against the
-15 before-screenshots in `docs/redesign/before/`.
-
-- **Mobile home/landing (375px) is broken, not just dated.** The hero's
-  copy and CTA buttons are clipped/overlapping the table-preview graphic
-  (`home-375.png`) — no CTA is visible above the fold on the primary
-  target device (phone). "Sign in"/"Play Now" only exist behind the
-  hamburger menu on mobile. P0 for a mobile-first product.
-- **Real-money-style `$` is used everywhere chip amounts appear** (lobby
-  stakes "$5/10", pot "$0", stack "$10.0K", profile "Net Profit $0"). This
-  directly conflicts with the stated anti-goal (no real-money/casino cues)
-  and the redesign's own play-money rule (plain numbers + K/M, no `$`) —
-  every one of these is a token/format change, not a one-off.
-- **Empty profile stats read as fabricated data.** A brand-new guest sees
-  "0 Hands Played / 0% Win Rate / $0 Net Profit" styled identically to real
-  stats, rather than an honest empty/first-run state — conflicts with the
-  "no fake stats" anti-goal.
-- **Current visual language is muted casino/vintage-parlor, not arcade.**
-  Serif display type (Playfair-style), gold/amber accents, and a felt-green
-  table read as a traditional card-room, the opposite pole from the neon
-  cyan/magenta direction — confirms the spec's plan to replace the token
-  system wholesale rather than retint it.
-- **No glow/live-state signal exists today.** All actionable elements
-  (buttons, the "Need 1 more player" pill, active seat) are flat gold; there
-  is no visual distinction between resting and live UI. The redesign's
-  two-accent glow system is a new signal to introduce, not a retint of an
-  existing one.
-- **Tablet/desktop table layout wastes width and misaligns.** At 768px the
-  oval table is small and off-center between the two fixed side panels with
-  large dead black gutters (`table-768.png`); the table doesn't grow to
-  fill the viewport the way the info/chat panels do.
-- **Lobby empty state is a solid baseline to reuse.** Copy ("Be the first
-  to deal…") and layout hold up cleanly at all three widths — worth
-  carrying forward rather than rewriting from scratch.
-
-Known implementation gap hit while capturing the table screenshot (not a
-design finding, flagged for later tasks): in `GameLobby.jsx`, after
-`createGame` succeeds (confirmed 200 response with a valid `id` over the
-network), the lobby's own `navigate(`/game/${id}`)` does not fire and the
-UI stays on `/lobby` despite a "Table created!" toast. The table screenshot
-was captured by navigating directly to `/game/<id>` using the id read off
-the network response instead. Root cause wasn't investigated further since
-this task changes no source code.
