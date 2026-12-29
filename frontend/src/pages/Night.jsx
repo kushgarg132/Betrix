@@ -94,7 +94,7 @@ export default function Night() {
             <dt className="text-text-muted text-sm">Best hand, {night.bestHandBy}</dt>
             <dd className="flex items-center justify-between gap-3 flex-wrap">
               <span className="text-text text-xl">{HAND_RANK_LABEL[night.bestHand.rank]}</span>
-              <span className="flex gap-1.5">{night.bestHand.highCards.map((c) => <PokerCard key={c.rank + c.suit} card={c} small />)}</span>
+              <span className="flex gap-1.5">{night.bestHand.highCards.map((c) => <PokerCard key={c.rank + c.suit} card={c} size="xs" />)}</span>
             </dd>
           </div>
         )}

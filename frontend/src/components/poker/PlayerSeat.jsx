@@ -136,7 +136,7 @@ export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner,
               <PokerCard
                 key={i}
                 card={card}
-                small
+                size="xs"
                 highlighted={!!key && !!highlight?.has(key)}
                 dimmed={!!highlight && highlight.size > 0 && !!key && !highlight.has(key)}
               />
@@ -148,8 +148,8 @@ export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner,
       {/* Opponent still in the hand, nothing revealed yet: face-down placeholder */}
       {showFaceDownPlaceholder && (
         <div className="flex gap-1 -mt-1">
-          <PokerCard small faceDown />
-          <PokerCard small faceDown />
+          <PokerCard size="xs" faceDown />
+          <PokerCard size="xs" faceDown />
         </div>
       )}
     </motion.div>

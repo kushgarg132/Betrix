@@ -2,80 +2,37 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { cn, SUIT_SYMBOLS, RANK_DISPLAY, isSuitRed } from '@/lib/utils';
 
-export default function PokerCard({
-  card,
-  faceDown = false,
-  delay = 0,
-  className,
-  small = false,
-  highlighted = false,
-  dimmed = false,
-}) {
-  const suit = card?.suit;
-  const rank = card?.rank;
-  const red = isSuitRed(suit);
-  const symbol = SUIT_SYMBOLS[suit] || '';
-  const rankStr = RANK_DISPLAY[rank] || rank || '';
-  const pipSize = small ? 'text-xs' : 'text-sm';
+const SIZES = { xs: 'w-8 rounded-[4px]', sm: 'w-13 rounded-[7px]', md: 'w-21 rounded-[10px]', lg: 'w-[110px] lg:w-[132px] rounded-[13px]' };
+const words = (text) => text[0] + text.slice(1).toLowerCase();
 
+/**
+ * A playing card. Everything on it scales with its width, so a caller may also set its own width.
+ * `fan` puts the suit under the rank, where it still shows when the next card covers this one.
+ */
+export default function PokerCard({ card, faceDown = false, size = 'sm', fan = false, highlighted = false, dimmed = false, delay = 0, className }) {
+  const hidden = faceDown || !card;
   return (
     <motion.div
-      initial={{ opacity: 0, rotateY: 90, scale: 0.8 }}
-      animate={{ opacity: 1, rotateY: 0, scale: 1 }}
-      transition={{ duration: 0.35, delay, type: 'spring', stiffness: 200, damping: 20 }}
+      role={hidden ? undefined : 'img'}
+      aria-label={hidden ? undefined : `${words(card.rank)} of ${card.suit.toLowerCase()}`}
+      aria-hidden={hidden || undefined}
+      initial={{ opacity: 0, y: -40 }}
+      animate={{ opacity: dimmed ? 0.4 : 1, y: highlighted ? -8 : 0 }}
+      transition={{ duration: 0.25, delay, ease: 'easeOut' }}
       className={cn(
-        'relative rounded-[var(--radius-sm)] border shadow-lg select-none overflow-hidden transition-transform',
-        small ? 'w-8 h-11' : 'w-14 h-20',
-        faceDown
-          ? 'border-border-strong bg-seat'
-          : 'border-border-strong bg-text',
-        highlighted && '-translate-y-2 ring-2 ring-text',
-        dimmed && 'opacity-40',
-        className
+        '@container relative aspect-[5/7] shrink-0 select-none shadow-[0_10px_16px_-6px_rgb(0_0_0/0.65)]',
+        SIZES[size],
+        hidden ? 'bg-[#3a2015] ring-1 ring-inset ring-border-strong' : 'bg-card-face',
+        !hidden && (isSuitRed(card.suit) ? 'text-card-red' : 'text-card-black'),
+        highlighted && 'ring-2 ring-ember',
+        className,
       )}
-      style={{
-        perspective: '600px',
-        ...(faceDown ? {
-          backgroundImage:
-            'repeating-linear-gradient(45deg, color-mix(in oklab, var(--color-ember) 12%, transparent) 0 4px, transparent 4px 8px)',
-        } : null),
-      }}
     >
-      {!faceDown && (
-        <>
-          {/* Top-left pip */}
-          <div className={cn(
-            'absolute top-1 left-1.5 flex flex-col leading-none',
-            pipSize,
-            red ? 'text-text' : 'text-background'
-          )}>
-            <span className="font-bold">{rankStr}</span>
-            <span>{symbol}</span>
-          </div>
-          {/* Center suit — decorative duplicate, hidden from screen readers */}
-          <div
-            aria-hidden="true"
-            className={cn(
-              'absolute inset-0 flex items-center justify-center',
-              small ? 'text-base' : 'text-xl',
-              red ? 'text-text' : 'text-background'
-            )}
-          >
-            {symbol}
-          </div>
-          {/* Bottom-right pip (rotated) — decorative duplicate */}
-          <div
-            aria-hidden="true"
-            className={cn(
-              'absolute bottom-1 right-1.5 flex flex-col leading-none rotate-180',
-              pipSize,
-              red ? 'text-text' : 'text-background'
-            )}
-          >
-            <span className="font-bold">{rankStr}</span>
-            <span>{symbol}</span>
-          </div>
-        </>
+      {!hidden && (
+        <span aria-hidden="true" className="absolute inset-0 flex flex-col justify-between p-[10%] leading-none">
+          <span className="font-display text-[length:50cqw] lining-nums tracking-[-0.04em]">{RANK_DISPLAY[card.rank] || card.rank}</span>
+          <span className={cn('font-[Georgia,serif] text-[length:50cqw]', !fan && 'self-end')}>{SUIT_SYMBOLS[card.suit]}{'\uFE0E'}</span>
+        </span>
       )}
     </motion.div>
   );
