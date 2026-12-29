@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthContext } from '@/context/AuthContext';
 import Home from '../Home';
 
@@ -24,6 +24,13 @@ function renderHome(ctx = {}) {
 }
 
 describe('Home', () => {
+  beforeEach(() => { localStorage.clear(); guestLogin.mockReset(); });
+
+  it('needs a name before you can play as a guest', () => {
+    renderHome();
+    expect(screen.getByRole('button', { name: /play as guest/i })).toBeDisabled();
+  });
+
   it('offers exactly Google sign-in and guest play', () => {
     renderHome();
     expect(screen.getByRole('button', { name: /continue with google/i })).toBeInTheDocument();
@@ -35,6 +42,7 @@ describe('Home', () => {
     guestLogin.mockRejectedValueOnce(new Error('Guest login failed.'));
     const user = userEvent.setup();
     renderHome();
+    await user.type(screen.getByLabelText(/your name/i), 'Asha');
 
     await user.click(screen.getByRole('button', { name: /play as guest/i }));
 
@@ -46,9 +54,12 @@ describe('Home', () => {
     const login = vi.fn();
     const user = userEvent.setup();
     renderHome({ login });
+    await user.type(screen.getByLabelText(/your name/i), 'Asha');
+    await user.click(screen.getByRole('radio', { name: /picture 3/i }));
 
     await user.click(screen.getByRole('button', { name: /play as guest/i }));
 
     await waitFor(() => expect(login).toHaveBeenCalledWith('jwt-1'));
+    expect(guestLogin).toHaveBeenLastCalledWith('Asha', '3');
   });
 });

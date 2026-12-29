@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AuthContext } from '@/context/AuthContext';
 import { useGame } from '@/hooks/useGame';
@@ -8,6 +8,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import TableScene from '@/components/poker/TableScene';
 import ActionBar from '@/components/poker/ActionBar';
 import TableTopBar from '@/components/poker/TableTopBar';
+import HostPanel from '@/components/poker/HostPanel';
 import ChatDrawer from '@/components/poker/ChatDrawer';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -17,7 +18,9 @@ export default function PokerTable() {
   const { user } = useContext(AuthContext);
   const desktop = useMediaQuery('(min-width: 1024px)');
   const connection = useConnectionStatus();
-  const t = useGame(gameId, user?.username);
+  const t = useGame(gameId, user?.username, !!useLocation().state?.sit);
+  const [hostOpen, setHostOpen] = useState(false);
+  const leaving = useRef(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [seenChat, setSeenChat] = useState(0);
   // Holds the showdown reveal on screen even after a fast bot table starts the next hand
@@ -32,8 +35,10 @@ export default function PokerTable() {
     if (t.status === 'error') { toast.error(t.error); navigate('/lobby', { replace: true }); }
   }, [t.status]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (t.status === 'ready' && t.heroIndex === -1) { toast.info('You are no longer seated at this table.'); navigate('/lobby', { replace: true }); }
-  }, [t.status, t.heroIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (t.status !== 'ready' || leaving.current || !(t.closed || t.heroIndex === -1)) return;
+    toast.info(t.closed ? 'This table has closed. Thanks for playing.' : 'You are no longer seated at this table.');
+    navigate('/lobby', { replace: true });
+  }, [t.status, t.heroIndex, t.closed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (t.status !== 'ready') {
     return (
@@ -44,19 +49,22 @@ export default function PokerTable() {
     );
   }
 
+  const isHost = t.game.hostUsername === user?.username;
   const leave = async () => {
+    leaving.current = true;
     try { await t.actions.leave(); } catch (e) { toast.error(e.message); }
-    navigate('/lobby');
+    navigate('/lobby', { replace: true }); // going back must not take the seat again
   };
 
   return (
     <div className="h-dvh flex flex-col bg-background overflow-hidden">
       <TableTopBar game={t.game} status={connection} onLeave={leave}
+        isHost={isHost} onHost={() => setHostOpen(true)}
         onOpenChat={() => setChatOpen(true)} unread={t.chat.length - seenChat} />
       <div className="flex-1 flex min-h-0">
         <main className="flex-1 flex flex-col min-h-0">
-          <div className="flex-1 flex items-center justify-center p-4 pb-40 lg:pb-4 min-h-0">
-            <div className="w-full max-w-md lg:max-w-4xl">
+          <div className="flex-1 flex items-center justify-center min-h-0 mx-4 mt-6 mb-16 lg:mb-10 [container-type:size]">
+            <div className="w-[min(100cqw,75cqh)] lg:w-[min(100cqw,160cqh)] max-w-md lg:max-w-4xl">
               <TableScene game={t.game} heroIndex={t.heroIndex} hand={t.hand}
                 showdown={revealing ? revealPayload : null}
                 onShowdownDone={() => { setRevealing(false); setRevealPayload(null); t.clearShowdown(); }}
@@ -64,12 +72,13 @@ export default function PokerTable() {
             </div>
           </div>
           <ActionBar game={t.game} hero={t.hero} heroIndex={t.heroIndex} isMyTurn={t.isMyTurn}
-            online={connection === 'online'} actions={t.actions} />
+            online={connection === 'online'} actions={t.actions} plans={t.plans} onHost={() => setHostOpen(true)} />
         </main>
         {desktop && <ChatDrawer docked messages={t.chat} heroId={t.hero?.id} onSend={t.actions.sendChat} />}
       </div>
       {!desktop && <ChatDrawer open={chatOpen} onClose={() => setChatOpen(false)} messages={t.chat}
         heroId={t.hero?.id} onSend={t.actions.sendChat} />}
+      {isHost && <HostPanel game={t.game} heroId={t.hero?.id} open={hostOpen} onClose={() => setHostOpen(false)} />}
       <div aria-live="polite" className="sr-only">{t.isMyTurn ? 'Your turn' : ''}</div>
     </div>
   );

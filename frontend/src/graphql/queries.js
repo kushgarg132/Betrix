@@ -33,6 +33,11 @@ export const PLAYER_FIELDS = gql`
     }
     timeBankMs
     isAllIn
+    avatar
+    autoAction
+    autoCallAmount
+    autoRebuy
+    sitOutNextHand
   }
   ${CARD_FIELDS}
 `;
@@ -70,6 +75,14 @@ export const GAME_FIELDS = gql`
     maxPlayers
     playerCount
     isGameFull
+    code
+    hostUsername
+    publicTable
+    paused
+    ending
+    nextSmallBlind
+    nextBigBlind
+    usingTimeBank
     createdAt
     updatedAt
   }
@@ -107,6 +120,26 @@ export const GET_GAMES = gql`
       pot
       createdAt
       isYourGame
+    }
+  }
+`;
+
+export const TABLE_BY_CODE = gql`
+  query TableByCode($code: String!) {
+    tableByCode(code: $code) {
+      id
+      code
+      hostName
+      smallBlindAmount
+      bigBlindAmount
+      playerCount
+      maxPlayers
+      isYourGame
+      players {
+        name
+        avatar
+        isBot
+      }
     }
   }
 `;

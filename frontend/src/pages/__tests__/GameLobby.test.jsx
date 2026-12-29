@@ -35,7 +35,7 @@ const emptyGamesMock = {
 const createGameMock = {
   request: {
     query: CREATE_GAME,
-    variables: { input: { smallBlindAmount: 5, bigBlindAmount: 10 } },
+    variables: { input: { smallBlindAmount: 5, bigBlindAmount: 10, publicTable: false } },
   },
   result: {
     data: {
@@ -92,7 +92,7 @@ describe('GameLobby create-table navigation', () => {
     const refetchMock = { request: { query: GET_GAMES }, error: new Error('refetch network blip') };
     await createTable([emptyGamesMock, createGameMock, refetchMock]);
 
-    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/game/newgame1'));
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/game/newgame1', { state: { sit: true } }));
   });
 
   it('still navigates when the post-create lobby refetch succeeds', async () => {
@@ -102,6 +102,6 @@ describe('GameLobby create-table navigation', () => {
     };
     await createTable([emptyGamesMock, createGameMock, refetchMock]);
 
-    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/game/newgame1'));
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/game/newgame1', { state: { sit: true } }));
   });
 });

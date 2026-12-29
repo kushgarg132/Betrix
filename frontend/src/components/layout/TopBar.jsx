@@ -2,12 +2,13 @@ import React, { useContext } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutGrid, User, Shield, LogOut } from 'lucide-react';
 import { AuthContext } from '@/context/AuthContext';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import PlayerAvatar from '@/components/ui/player-avatar';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
-import { getPlayerInitials, cn } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { isChromeless, isAdminUser } from './BottomTabBar';
 
 const LINKS = [
@@ -59,8 +60,7 @@ export default function TopBar() {
             className="rounded-full p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan"
           >
             <Avatar className="h-8 w-8">
-              {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-              <AvatarFallback>{getPlayerInitials(user?.name)}</AvatarFallback>
+              <AvatarFallback><PlayerAvatar avatar={user?.avatarUrl} name={user?.name} /></AvatarFallback>
             </Avatar>
           </button>
         </DropdownMenuTrigger>

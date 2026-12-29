@@ -11,8 +11,8 @@ export const GOOGLE_LOGIN = gql`
 `;
 
 export const GUEST_LOGIN = gql`
-  mutation GuestLogin {
-    guestLogin {
+  mutation GuestLogin($name: String!, $avatar: String!) {
+    guestLogin(name: $name, avatar: $avatar) {
       token
       type
     }
@@ -99,5 +99,47 @@ export const ADD_BOT = gql`
 export const REMOVE_BOT = gql`
   mutation RemoveBot($gameId: ID!, $botPlayerId: ID!) {
     removeBot(gameId: $gameId, botPlayerId: $botPlayerId)
+  }
+`;
+
+export const SET_PAUSED = gql`
+  mutation SetPaused($gameId: ID!, $paused: Boolean!) {
+    setPaused(gameId: $gameId, paused: $paused)
+  }
+`;
+
+export const SET_BLINDS = gql`
+  mutation SetBlinds($gameId: ID!, $smallBlindAmount: Int!, $bigBlindAmount: Int!) {
+    setBlinds(gameId: $gameId, smallBlindAmount: $smallBlindAmount, bigBlindAmount: $bigBlindAmount)
+  }
+`;
+
+export const SET_PUBLIC_TABLE = gql`
+  mutation SetPublicTable($gameId: ID!, $publicTable: Boolean!) {
+    setPublicTable(gameId: $gameId, publicTable: $publicTable)
+  }
+`;
+
+export const REMOVE_PLAYER = gql`
+  mutation RemovePlayer($gameId: ID!, $playerId: ID!) {
+    removePlayer(gameId: $gameId, playerId: $playerId)
+  }
+`;
+
+export const END_NIGHT = gql`
+  mutation EndNight($gameId: ID!) {
+    endNight(gameId: $gameId)
+  }
+`;
+
+export const REBUY = gql`
+  mutation Rebuy($gameId: ID!) {
+    rebuy(gameId: $gameId)
+  }
+`;
+
+export const SET_AUTO_OPTIONS = gql`
+  mutation SetAutoOptions($gameId: ID!, $action: AutoAction, $callAmount: Int, $autoRebuy: Boolean) {
+    setAutoOptions(gameId: $gameId, action: $action, callAmount: $callAmount, autoRebuy: $autoRebuy)
   }
 `;

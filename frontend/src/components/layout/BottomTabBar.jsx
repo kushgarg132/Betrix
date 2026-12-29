@@ -4,7 +4,7 @@ import { LayoutGrid, User, Shield } from 'lucide-react';
 import { AuthContext } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
 
-export const isChromeless = (path) => path === '/' || path.startsWith('/game/');
+export const isChromeless = (path) => path === '/' || path.startsWith('/game/') || path.startsWith('/t/');
 export const isAdminUser = (user) => user?.roles?.some((r) => r === 'ADMIN' || r === 'ROLE_ADMIN');
 
 export default function BottomTabBar() {

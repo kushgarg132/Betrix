@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client/react';
 import { GET_GAMES } from '@/graphql/queries';
 import { CREATE_GAME } from '@/graphql/mutations';
-import { toast } from 'sonner';
 import PageWrapper from '@/components/layout/PageWrapper';
 import CreateGameModal from '@/components/lobby/CreateGameModal';
 import GameCard from '@/components/lobby/GameCard';
+import CodeEntry from '@/components/lobby/CodeEntry';
 import EmptyLobbyState from '@/components/lobby/EmptyLobbyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -27,21 +27,20 @@ export default function GameLobby() {
   const openModal = () => { setCreateError(''); setModalOpen(true); };
   const closeModal = () => setModalOpen(false);
 
-  const handleCreate = async (smallBlind, bigBlind) => {
+  const handleCreate = async (smallBlind, bigBlind, publicTable) => {
     setCreating(true);
     setCreateError('');
     try {
       const { data: res } = await createGameMutation({
-        variables: { input: { smallBlindAmount: smallBlind, bigBlindAmount: bigBlind } },
+        variables: { input: { smallBlindAmount: smallBlind, bigBlindAmount: bigBlind, publicTable } },
       });
       const id = res?.createGame?.id;
       setModalOpen(false);
-      toast.success('Table created!');
       // Navigation is the primary outcome of a successful mutation — it must not depend on this
       // best-effort background refresh of the lobby list. If refetch() fails (network blip, a
       // stray poll collision, whatever), that's a lobby-list staleness problem, not a reason to
       // strand the creator on /lobby after their table was actually created.
-      if (id) navigate(`/game/${id}`);
+      if (id) navigate(`/game/${id}`, { state: { sit: true } });
       refetch().catch(() => {});
     } catch (err) {
       setCreateError(err?.message || 'Failed to create table. Please try again.');
@@ -53,6 +52,7 @@ export default function GameLobby() {
   return (
     <PageWrapper>
       <h1 className="font-display text-2xl font-bold text-text mb-4">Lobby</h1>
+      <div className="max-w-sm mb-6"><CodeEntry /></div>
 
       {loading && !data ? (
         <div className="grid gap-2 md:grid-cols-2">
@@ -66,7 +66,7 @@ export default function GameLobby() {
         <ul className="grid gap-2 md:grid-cols-2 pb-36 lg:pb-0">
           {sorted.map((game) => (
             <li key={game.id}>
-              <GameCard game={game} onJoin={() => navigate(`/game/${game.id}`)} />
+              <GameCard game={game} onJoin={() => navigate(`/game/${game.id}`, { state: { sit: true } })} />
             </li>
           ))}
         </ul>

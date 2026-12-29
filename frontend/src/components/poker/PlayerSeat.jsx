@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { cn, formatChips, getPlayerInitials } from '@/lib/utils';
+import { cn, formatChips } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import PlayerAvatar from '@/components/ui/player-avatar';
 import PokerCard from './PokerCard';
 import PokerChip from './PokerChip';
 import TurnRing from './TurnRing';
@@ -13,14 +14,13 @@ const BLIND_LABELS = {
 
 const BOT_BADGE_VARIANT = { HARD: 'danger', EASY: 'success', MEDIUM: 'warning' };
 
-export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner, blind, hand, revealedHand, bet, highlight, deadline, timeoutSeconds, seatAngle = Math.PI / 2 }) {
+export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner, blind, hand, revealedHand, bet, highlight, deadline, timeoutSeconds, usingTimeBank, seatAngle = Math.PI / 2 }) {
   if (!player) return null;
 
   const hasFolded = player.hasFolded;
   const isAllIn = player.isAllIn;
   const isSittingOut = player.isSittingOut;
   const isBot = player.isBot;
-  const initials = getPlayerInitials(player.name);
   // Hero's own cards while playing; an opponent's cards only once the showdown reveals them.
   const visibleHand = isHero ? hand : (revealedHand !== undefined ? revealedHand : null);
   // Mid-hand, still in it, nothing revealed yet: show the back of two cards at the seat.
@@ -41,14 +41,14 @@ export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner,
     >
       {/* Avatar — relative, so TurnRing can overlay it absolutely */}
       <div className="relative">
-        {isTurn && <TurnRing deadline={deadline} timeoutSeconds={timeoutSeconds} isHero={isHero} />}
+        {isTurn && <TurnRing deadline={deadline} timeoutSeconds={usingTimeBank ? player.timeBankMs / 1000 : timeoutSeconds} isHero={isHero} />}
         <div className={cn(
           'w-12 h-12 rounded-full flex items-center justify-center border-2 bg-surface-elevated overflow-hidden',
           isWinner ? 'border-neon-magenta glow-magenta'
             : isHero ? 'border-neon-cyan glow-cyan' : 'border-border-strong'
         )}>
-          <span className={cn('font-bold text-sm', isHero ? 'text-neon-cyan' : 'text-text')}>
-            {initials}
+          <span className={cn('size-full flex items-center justify-center font-bold text-sm', isHero ? 'text-neon-cyan' : 'text-text')}>
+            <PlayerAvatar avatar={player.avatar} name={player.name} />
           </span>
         </div>
 
@@ -91,7 +91,8 @@ export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner,
       </div>
 
       {/* Status tags */}
-      {isAllIn && !hasFolded && (
+      {isTurn && usingTimeBank && <Badge variant="warning">TIME BANK</Badge>}
+      {isAllIn && !hasFolded && !isSittingOut && (
         <Badge className="border-neon-magenta/40 bg-neon-magenta/15 text-neon-magenta">ALL IN</Badge>
       )}
       {isSittingOut && !hasFolded && (

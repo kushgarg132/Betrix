@@ -17,6 +17,16 @@ export function formatChips(amount) {
   return amount.toLocaleString();
 }
 
+// Everyone buys in for 10,000, so the big blind goes up to 1,000
+export const BLIND_PRESETS = [
+  { small: 5,   big: 10  },
+  { small: 25,  big: 50  },
+  { small: 50,  big: 100 },
+  { small: 100, big: 200 },
+  { small: 200, big: 400 },
+  { small: 500, big: 1000 },
+];
+
 export function formatBlinds(small, big) {
   return `${small}/${big}`;
 }

@@ -4,21 +4,15 @@ import BottomSheet from '@/components/layout/BottomSheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
+import { BLIND_PRESETS, cn } from '@/lib/utils';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-
-const BLIND_PRESETS = [
-  { small: 5,   big: 10  },
-  { small: 25,  big: 50  },
-  { small: 50,  big: 100 },
-  { small: 100, big: 200 },
-];
 
 function CreateGameForm({ onSubmit, loading, error }) {
   const [selected, setSelected] = useState(null);
   const [custom, setCustom] = useState(false);
   const [smallBlind, setSmallBlind] = useState('');
   const [bigBlind, setBigBlind] = useState('');
+  const [publicTable, setPublicTable] = useState(false);
   const [localError, setLocalError] = useState('');
 
   const handlePreset = (preset) => {
@@ -34,9 +28,9 @@ function CreateGameForm({ onSubmit, loading, error }) {
       if (!s || s <= 0) { setLocalError('Enter a valid small blind.'); return; }
       if (!b || b <= 0) { setLocalError('Enter a valid big blind.'); return; }
       if (b < s) { setLocalError('Big blind must be ≥ small blind.'); return; }
-      onSubmit(Math.round(s), Math.round(b));
+      onSubmit(Math.round(s), Math.round(b), publicTable);
     } else if (selected) {
-      onSubmit(selected.small, selected.big);
+      onSubmit(selected.small, selected.big, publicTable);
     } else {
       setLocalError('Choose a blind level or enter custom amounts.');
     }
@@ -46,7 +40,7 @@ function CreateGameForm({ onSubmit, loading, error }) {
 
   return (
     <div className="space-y-5">
-      <p className="text-text-muted text-sm">Select blind levels to start a new table.</p>
+      <p className="text-text-muted text-sm">Pick the blinds. Everyone starts with 10,000 chips.</p>
 
       {/* Preset grid */}
       <div className="grid grid-cols-2 gap-2.5">
@@ -64,9 +58,6 @@ function CreateGameForm({ onSubmit, loading, error }) {
               )}
             >
               <span className="font-mono tabular-nums">{p.small}/{p.big}</span>
-              <span className="block text-xs font-normal text-text-dim mt-0.5">
-                {p.small === 5 ? 'Micro' : p.small === 25 ? 'Low' : p.small === 50 ? 'Mid' : 'High'}
-              </span>
             </button>
           );
         })}
@@ -90,14 +81,20 @@ function CreateGameForm({ onSubmit, loading, error }) {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="sb">Small Blind</Label>
-            <Input id="sb" type="number" min="1" max="100000" placeholder="e.g. 10" value={smallBlind} onChange={e => setSmallBlind(e.target.value)} />
+            <Input id="sb" type="number" min="1" max="1000" placeholder="e.g. 10" value={smallBlind} onChange={e => setSmallBlind(e.target.value)} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="bb">Big Blind</Label>
-            <Input id="bb" type="number" min="1" max="200000" placeholder="e.g. 20" value={bigBlind} onChange={e => setBigBlind(e.target.value)} />
+            <Input id="bb" type="number" min="1" max="1000" placeholder="e.g. 20" value={bigBlind} onChange={e => setBigBlind(e.target.value)} />
           </div>
         </div>
       )}
+
+      <label className="flex items-center justify-between gap-3 min-h-11 text-sm text-text cursor-pointer">
+        Show in the open list, so anyone can join
+        <input type="checkbox" className="size-5 accent-neon-cyan" checked={publicTable}
+          onChange={(e) => setPublicTable(e.target.checked)} />
+      </label>
 
       {err && <p className="text-danger text-sm">{err}</p>}
 

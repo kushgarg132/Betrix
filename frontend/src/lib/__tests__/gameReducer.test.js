@@ -63,6 +63,27 @@ describe('tableReducer', () => {
     expect(s.showdown).toBeNull();
   });
 
+  describe('the hero\'s own plans', () => {
+    const me = { ...game.players[0], autoAction: 'CALL', autoCallAmount: 50, autoRebuy: true, sitOutNextHand: true };
+    const planned = tableReducer(initialTableState, { type: 'joined', game: { ...game, players: [me] }, username: 'alice' });
+
+    it('survive updates about the table, which never mention them', () => {
+      expect(tableReducer(planned, update('PLAYER_ACTION', game)).plans)
+        .toEqual({ autoAction: 'CALL', autoCallAmount: 50, autoRebuy: true, sitOutNextHand: true });
+    });
+
+    it('change when the server has played one, and with a new hand', () => {
+      const played = tableReducer(planned, update('AUTO_OPTIONS', { autoAction: 'NONE' }));
+      expect(played.plans).toMatchObject({ autoAction: 'NONE', autoRebuy: true });
+      expect(tableReducer(planned, update('GAME_STARTED', game)).plans)
+        .toMatchObject({ autoAction: 'NONE', autoRebuy: true, sitOutNextHand: false });
+    });
+  });
+
+  it('knows when the table has closed', () => {
+    expect(tableReducer(joined, update('TABLE_CLOSED', null)).closed).toBe(true);
+  });
+
   it('ignores unknown update types', () => {
     expect(tableReducer(joined, update('SOMETHING_NEW', {}))).toBe(joined);
   });

@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { LogOut, MessageSquare } from 'lucide-react';
+import { LogOut, MessageSquare, Settings2, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import ConnectionPill from './ConnectionPill';
+import { shareInvite } from '@/lib/invite';
 import { formatBlinds } from '@/lib/utils';
 
-/** Table header: leave (with confirm), table id + blinds, connection pill, chat toggle. */
-export default function TableTopBar({ game, status, onLeave, onOpenChat, unread }) {
+/** Table header: leave (with confirm), table code + blinds, connection pill, invite, host controls, chat toggle. */
+export default function TableTopBar({ game, status, isHost, onHost, onLeave, onOpenChat, unread }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
@@ -16,11 +17,20 @@ export default function TableTopBar({ game, status, onLeave, onOpenChat, unread 
       </Button>
 
       <div className="flex-1 flex items-center justify-center gap-2 font-mono text-sm text-text-muted">
-        <span>Table #{game?.id?.slice(-4)}</span>
+        <span className="text-text">{game?.code}</span>
         <span className="text-text-dim">{formatBlinds(game?.smallBlindAmount, game?.bigBlindAmount)}</span>
       </div>
 
       <ConnectionPill status={status} />
+
+      <Button variant="ghost" size="icon" aria-label="Invite friends" onClick={() => shareInvite(game.code)}>
+        <UserPlus size={18} />
+      </Button>
+      {isHost && (
+        <Button variant="ghost" size="icon" aria-label="Run the table" onClick={onHost}>
+          <Settings2 size={18} />
+        </Button>
+      )}
 
       <Button
         variant="ghost"
@@ -37,7 +47,7 @@ export default function TableTopBar({ game, status, onLeave, onOpenChat, unread 
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Leave the table?</DialogTitle>
-            <DialogDescription>Your chips at this table are forfeited.</DialogDescription>
+            <DialogDescription>Your chips stay on your account for tonight. Come back with the same link and you get them back.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setConfirmOpen(false)}>Stay</Button>

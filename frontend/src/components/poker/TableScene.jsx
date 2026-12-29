@@ -69,6 +69,7 @@ export default function TableScene({ game, heroIndex, hand, showdown = null, onS
               highlight={highlight}
               deadline={game?.currentPlayerActionDeadline}
               timeoutSeconds={game?.playerActionTimeoutSeconds}
+              usingTimeBank={game?.usingTimeBank}
             />
           </div>
         );

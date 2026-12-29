@@ -8,7 +8,7 @@ export default function EmptyLobbyState({ onCreate }) {
       <div className="w-28 h-16 rounded-full mb-6 border-2 border-dashed border-border-strong opacity-60" />
       <h3 className="text-text font-semibold text-lg mb-2">No tables yet</h3>
       <p className="text-text-muted text-sm max-w-xs mb-6">
-        Be the first to deal. Create a table and invite others to play.
+        Create a table and send your friends the link, or enter a code above.
       </p>
       <Button onClick={onCreate} className="gap-2">
         <Plus size={16} />

@@ -3,13 +3,21 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import AddBotButton from './AddBotButton';
-import { formatChips } from '@/lib/utils';
+import { shareInvite } from '@/lib/invite';
+import { formatBlinds, formatChips } from '@/lib/utils';
 
 const SNAP_LABELS = ['½ Pot', 'Pot', 'All In'];
 
-/** Pinned bottom action bar: pre-hand controls, off-turn sit out/in, or the hero's turn actions. */
-export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, actions }) {
+const BETTING = ['STARTING', 'PRE_FLOP_BETTING', 'FLOP_BETTING', 'TURN_BETTING', 'RIVER_BETTING'];
+const BUY_IN = 10000; // the server decides (game.buy-in); this is only the label
+const NO_PLANS = { autoAction: 'NONE' };
+
+function Toggle({ on, className, ...props }) {
+  return <Button variant={on ? 'outline' : 'surface'} aria-pressed={!!on} className={className} {...props} />;
+}
+
+/** Pinned bottom action bar: between hands, waiting for your turn (choose your next move), or your turn. */
+export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, actions, plans = NO_PLANS, onHost }) {
   const [showRaiseSlider, setShowRaiseSlider] = useState(false);
   const [raiseAmount, setRaiseAmount] = useState(0);
 
@@ -50,12 +58,17 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
   }, [raiseAmount, playerCurrentBet, handleBet]);
 
   const canCheck = toCall === 0;
+  const betting = BETTING.includes(game?.status);
+  // With a move already chosen the server plays it half a second into the turn; do not flash the buttons
+  const planFits = plans.autoAction !== 'NONE' && !(plans.autoAction === 'CHECK' && !canCheck)
+    && !(plans.autoAction === 'CALL' && plans.autoCallAmount !== toCall);
+  const myMove = isMyTurn && !planFits;
 
   // Keyboard shortcuts (meaningful at lg:, where a keyboard is expected; harmless elsewhere since
   // mobile has no physical keyboard to trigger these): active on the hero's turn, online, and not
   // while typing in an input or textarea.
   useEffect(() => {
-    if (!isMyTurn || !online) return;
+    if (!myMove || !online) return;
     const onKeyDown = (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -65,57 +78,85 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isMyTurn, online, canCheck, callAmount, handleFold, handleCheck, handleBet, handleRaiseOpen]);
+  }, [myMove, online, canCheck, callAmount, handleFold, handleCheck, handleBet, handleRaiseOpen]);
 
-  const containerClass = 'fixed lg:static bottom-0 inset-x-0 z-30 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-surface/95 backdrop-blur border-t border-border';
+  const containerClass = 'relative z-30 shrink-0 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-surface/95 backdrop-blur border-t border-border';
 
-  if (game?.status === 'WAITING') {
+  const run = (promise) => promise?.catch((e) => toast.error(e.message));
+  const notice = game?.ending ? 'Last hand of the night'
+    : game?.paused && betting ? 'The host pauses the game after this hand'
+      : game?.nextBigBlind > 0 ? `Blinds ${formatBlinds(game.nextSmallBlind, game.nextBigBlind)} from the next hand` : null;
+  const noticeLine = notice && <p className="text-center text-xs text-text-muted mb-2">{notice}</p>;
+
+  if (!myMove) {
+    const isHost = hero && game.hostUsername === hero.username;
+    const inHand = betting && hero?.isActive && !hero.hasFolded;
+    const broke = hero && !inHand && myChips < (game.bigBlindAmount ?? 0);
+    const waitingForHost = !betting && (game.paused || game.status === 'WAITING');
+    const seatFree = (game.players?.length ?? 0) < (game.maxPlayers ?? 0);
+    const autoCall = plans.autoAction === 'CALL' && plans.autoCallAmount === toCall;
+    const choose = (action, on, callAmountNow) => run(actions.setAuto(on ? { action: 'NONE' }
+      : callAmountNow ? { action, callAmount: callAmountNow } : { action }));
+
     return (
       <div className={containerClass}>
-        <div className="flex items-center gap-3 max-w-xl mx-auto">
-          <Button
-            className="flex-1 h-12"
-            disabled={disabled || (game.players?.length ?? 0) < 2}
-            onClick={() => actions.startHand()?.catch((e) => toast.error(e.message))}
-          >
-            Start hand
-          </Button>
-          {hero?.isSittingOut && (
-            <Button variant="success" className="h-12" disabled={disabled}
-              onClick={() => actions.sitIn()?.catch((e) => toast.error(e.message))}>
-              Sit in
-            </Button>
+        <div className="max-w-xl mx-auto space-y-2">
+          {noticeLine}
+
+          {inHand && !hero.isAllIn && myChips > 0 && (
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label="Your next move">
+              <Toggle className="h-12 px-2" disabled={disabled} on={plans.autoAction === 'CHECK_FOLD'}
+                onClick={() => choose('CHECK_FOLD', plans.autoAction === 'CHECK_FOLD')}>Check / Fold</Toggle>
+              {canCheck ? (
+                <Toggle className="h-12 px-2" disabled={disabled} on={plans.autoAction === 'CHECK'}
+                  onClick={() => choose('CHECK', plans.autoAction === 'CHECK')}>Check</Toggle>
+              ) : (
+                <Toggle className="h-12 px-2" disabled={disabled} on={autoCall}
+                  onClick={() => choose('CALL', autoCall, toCall)}>{callLabel}</Toggle>
+              )}
+              <Toggle className="h-12 px-2" disabled={disabled} on={plans.autoAction === 'CALL_ANY'}
+                onClick={() => choose('CALL_ANY', plans.autoAction === 'CALL_ANY')}>Call any</Toggle>
+            </div>
           )}
-          <AddBotButton gameId={game.id} disabled={disabled} />
-        </div>
-      </div>
-    );
-  }
 
-  if (!isMyTurn) {
-    return (
-      <div className={containerClass}>
-        <div className="flex items-center gap-3 max-w-xl mx-auto">
-          {hero?.isSittingOut ? (
-            <Button
-              variant="success"
-              className="w-full h-12"
-              disabled={disabled}
-              onClick={() => actions.sitIn()?.catch((e) => toast.error(e.message))}
-            >
-              Sit in
+          {waitingForHost && !broke && !hero?.isSittingOut && (isHost ? (
+            <Button className="w-full h-12" disabled={disabled || (game.players?.length ?? 0) < 2}
+              onClick={() => run(actions.startHand())}>
+              Start hand
             </Button>
           ) : (
-            <Button
-              variant="surface"
-              className="w-full h-12"
-              disabled={disabled}
-              onClick={() => actions.sitOut()?.catch((e) => toast.error(e.message))}
-            >
-              Sit out
-            </Button>
+            <p className="text-center text-sm text-text-muted py-2">
+              Waiting for {game.players?.find((p) => p.username === game.hostUsername)?.name ?? 'the host'} to start
+            </p>
+          ))}
+
+          <div className="flex gap-2">
+            {broke ? (
+              <Button variant="success" className="flex-1" disabled={disabled} onClick={() => run(actions.rebuy())}>
+                Rebuy {BUY_IN.toLocaleString('en')} chips
+              </Button>
+            ) : hero?.isSittingOut ? (
+              <Button variant="success" className="flex-1" disabled={disabled} onClick={() => run(actions.sitIn())}>
+                Sit in
+              </Button>
+            ) : (
+              <Toggle className="flex-1" disabled={disabled} on={inHand && plans.sitOutNextHand}
+                onClick={() => run(inHand && plans.sitOutNextHand ? actions.sitIn() : actions.sitOut())}>
+                {inHand ? 'Sit out next hand' : 'Sit out'}
+              </Toggle>
+            )}
+            <Toggle className="flex-1" disabled={disabled} on={plans.autoRebuy}
+              onClick={() => run(actions.setAuto({ autoRebuy: !plans.autoRebuy }))}>
+              Auto rebuy
+            </Toggle>
+          </div>
+
+          {waitingForHost && seatFree && (
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => shareInvite(game.code)}>Invite friends</Button>
+              {isHost && <Button variant="outline" className="flex-1" disabled={disabled} onClick={onHost}>Add bots</Button>}
+            </div>
           )}
-          {(game?.players?.length ?? 0) < (game?.maxPlayers ?? 0) && <AddBotButton gameId={game.id} disabled={disabled} />}
         </div>
       </div>
     );
@@ -128,6 +169,7 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
   return (
     <div className={containerClass}>
       <div className="max-w-xl mx-auto">
+        {noticeLine}
         <AnimatePresence>
           {showRaiseSlider && (
             <motion.div
@@ -135,7 +177,7 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.2 }}
-              className="mb-3 bg-surface-elevated border border-border rounded-[var(--radius-lg)] p-4"
+              className="absolute bottom-full inset-x-3 mb-2 mx-auto max-w-xl shadow-xl bg-surface-elevated border border-border rounded-[var(--radius-lg)] p-4"
             >
               <div className="flex gap-2 mb-3">
                 {snapPoints.map((snap, i) => (

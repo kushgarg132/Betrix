@@ -1,20 +1,22 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '@/context/AuthContext';
 import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
+import SignIn, { useSignIn } from '@/components/auth/SignIn';
+import CodeEntry from '@/components/lobby/CodeEntry';
 import { takeRedirectToken } from '@/lib/googleRedirect';
-import { Loader2 } from 'lucide-react';
 
 export default function Home() {
-  const { guestLogin, googleLogin } = useAuth();
-  const { isLoggedIn, login } = useContext(AuthContext);
+  const { googleLogin } = useAuth();
+  const { isLoggedIn } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const session = useSignIn(() => {
+    // Google's full-page sign-in always returns here, also when it started from an invite
+    const invite = sessionStorage.getItem('invite');
+    sessionStorage.removeItem('invite');
+    navigate(location.state?.from || invite || '/lobby', { replace: true });
+  });
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -22,35 +24,20 @@ export default function Home() {
     }
   }, [isLoggedIn, navigate]);
 
-  const signIn = async (getToken) => {
-    setError(null); setBusy(true);
-    try {
-      const { token } = await getToken();
-      await login(token);
-      navigate(location.state?.from || '/lobby', { replace: true });
-    } catch (e) {
-      setError(e.message || 'Sign-in failed. Try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
-  const handleGuest = () => signIn(guestLogin);
-  const handleGoogle = (idToken) => signIn(() => googleLogin(idToken));
-
   // Installed app: back from Google's page with the token in the URL.
   useEffect(() => {
     try {
       const idToken = takeRedirectToken();
-      if (idToken) handleGoogle(idToken);
+      if (idToken) session.signIn(() => googleLogin(idToken));
     } catch (e) {
-      setError(e.message);
+      session.setError(e.message);
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoggedIn) return null;
 
   return (
-    <div className="min-h-dvh flex flex-col items-center justify-center gap-10 px-4">
+    <div className="min-h-dvh flex flex-col items-center justify-center gap-8 px-4 py-8">
       <div className="flex flex-col items-center gap-3 text-center">
         <h1
           className="font-display text-5xl font-bold text-neon-cyan neon-flicker"
@@ -58,23 +45,14 @@ export default function Home() {
         >
           BETRIX
         </h1>
-        <p className="text-text-muted">Play-money Texas Hold'em with friends and bots.</p>
+        <p className="text-text-muted">Poker nights with your friends. Play money only.</p>
       </div>
 
-      <div className="w-full max-w-xs flex flex-col gap-3">
-        <GoogleSignInButton onCredential={handleGoogle} onError={setError} />
+      <SignIn session={session} />
 
-        <div className="relative my-1">
-          <Separator />
-          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-3 text-text-dim text-xs uppercase tracking-wider">or</span>
-        </div>
-
-        <Button variant="outline" size="lg" onClick={handleGuest} disabled={busy}>
-          {busy && <Loader2 size={16} className="animate-spin" />}
-          Play as guest
-        </Button>
-
-        {error && <p role="alert" className="text-danger text-sm text-center">{error}</p>}
+      <div className="w-full max-w-xs space-y-2">
+        <p className="text-text-muted text-sm">Got a code from a friend?</p>
+        <CodeEntry />
       </div>
     </div>
   );

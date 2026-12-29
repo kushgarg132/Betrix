@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '@/context/AuthContext';
 import PageWrapper from '@/components/layout/PageWrapper';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import PlayerAvatar from '@/components/ui/player-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatChips, getPlayerInitials } from '@/lib/utils';
+import { formatChips } from '@/lib/utils';
 
 // No account balance: chips are play money scoped to a table, not the account (see AuthContext /
 // backend User.balance, deprecated). Table chips show on the table itself, not here.
@@ -38,7 +39,6 @@ export default function Profile() {
 
   const isGuest = user.roles?.includes('GUEST');
   const netProfit = user.netProfit ?? 0;
-  const initials = getPlayerInitials(user.name || user.username);
 
   const handleSignIn = () => {
     logout();
@@ -51,8 +51,7 @@ export default function Profile() {
         {/* Header */}
         <div className="flex items-center gap-4">
           <Avatar className="h-16 w-16 border-2 border-neon-cyan/40">
-            {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-            <AvatarFallback className="text-xl font-display">{initials}</AvatarFallback>
+            <AvatarFallback className="text-xl font-display"><PlayerAvatar avatar={user.avatarUrl} name={user.name || user.username} /></AvatarFallback>
           </Avatar>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="font-display text-2xl font-bold text-text">{user.name}</h1>

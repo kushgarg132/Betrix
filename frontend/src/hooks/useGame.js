@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { useApolloClient, useMutation, useSubscription } from '@apollo/client/react';
-import { JOIN_GAME, PLAYER_ACTION, LEAVE_GAME, SIT_OUT, SIT_IN, START_HAND, SEND_CHAT } from '../graphql/mutations';
+import { JOIN_GAME, PLAYER_ACTION, LEAVE_GAME, SIT_OUT, SIT_IN, START_HAND, SEND_CHAT, REBUY, SET_AUTO_OPTIONS } from '../graphql/mutations';
 import { GET_GAME_FOR_PLAYER } from '../graphql/queries';
 import { wsClient } from '@/api/apolloClient';
 import { GAME_UPDATED, PLAYER_UPDATED } from '../graphql/subscriptions';
@@ -11,9 +11,10 @@ const BETTING = ['PRE_FLOP_BETTING', 'FLOP_BETTING', 'TURN_BETTING', 'RIVER_BETT
 /**
  * Everything the table screen needs: join, both subscriptions folded through tableReducer, the
  * hero's seat and turn, and the mutations. The acting player is always resolved server-side from
- * the auth token; nothing here sends a player id.
+ * the auth token; nothing here sends a player id. Only `sit` takes a seat; without it this returns
+ * to the seat the user already has.
  */
-export function useGame(gameId, username) {
+export function useGame(gameId, username, sit) {
   const [state, dispatch] = useReducer(tableReducer, initialTableState);
   const [status, setStatus] = useState('joining');
   const [error, setError] = useState(null);
@@ -25,27 +26,32 @@ export function useGame(gameId, username) {
   const [sitInM] = useMutation(SIT_IN);
   const [startHandM] = useMutation(START_HAND);
   const [sendChatM] = useMutation(SEND_CHAT);
+  const [rebuyM] = useMutation(REBUY);
+  const [setAutoM] = useMutation(SET_AUTO_OPTIONS);
+  const client = useApolloClient();
 
   useEffect(() => {
     if (!gameId || !username) return;
     let cancelled = false;
     setStatus('joining');
-    joinGame({ variables: { gameId } })
-      .then(({ data }) => {
+    const table = sit
+      ? joinGame({ variables: { gameId } }).then(({ data }) => data?.joinGame)
+      : client.query({ query: GET_GAME_FOR_PLAYER, variables: { gameId }, fetchPolicy: 'no-cache' })
+        .then(({ data }) => data?.gameForPlayer, () => { throw new Error('You have no seat at this table. Ask for an invite link.'); });
+    table
+      .then((g) => {
         if (cancelled) return;
-        const g = data?.joinGame;
         if (!g || findHero(g, username) === -1) throw new Error('Could not take a seat at this table.');
         dispatch({ type: 'joined', game: g, username });
         setStatus('ready');
       })
       .catch((e) => { if (!cancelled) { setError(e.message || 'Failed to join the table.'); setStatus('error'); } });
     return () => { cancelled = true; };
-  }, [gameId, username, joinGame]);
+  }, [gameId, username, sit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ready = status === 'ready';
 
   // Updates sent while the socket was down are gone, so fetch the table again each time it connects.
-  const client = useApolloClient();
   useEffect(() => {
     if (!ready) return;
     return wsClient.on('connected', () => {
@@ -72,13 +78,21 @@ export function useGame(gameId, username) {
     && state.game.currentPlayerIndex === heroIndex && !hero.hasFolded && !hero.isSittingOut);
 
   const vars = { variables: { gameId } };
+  const planned = (plans) => dispatch({ type: 'update', update: { type: 'AUTO_OPTIONS', payload: plans } });
   const actions = useMemo(() => ({
     bet: (amount) => playerAction({ variables: { gameId, input: { actionType: 'BET', amount } } }),
     check: () => playerAction({ variables: { gameId, input: { actionType: 'CHECK' } } }),
     fold: () => playerAction({ variables: { gameId, input: { actionType: 'FOLD' } } }),
     leave: () => leaveGame(vars),
-    sitOut: () => sitOutM(vars),
-    sitIn: () => sitInM(vars),
+    // sitting out waits for the end of a hand you are in; that wait is a private plan too
+    sitOut: () => sitOutM(vars).then(() => planned({ sitOutNextHand: true })),
+    sitIn: () => sitInM(vars).then(() => planned({ sitOutNextHand: false })),
+    rebuy: () => rebuyM(vars),
+    setAuto: ({ action, callAmount, autoRebuy }) => setAutoM({ variables: { gameId, action, callAmount, autoRebuy } })
+      .then(() => planned({
+        ...(action && { autoAction: action, autoCallAmount: callAmount ?? 0 }),
+        ...(autoRebuy !== undefined && { autoRebuy }),
+      })),
     startHand: () => startHandM(vars),
     sendChat: (message) => sendChatM({ variables: { gameId, message } }),
   }), [gameId]); // eslint-disable-line react-hooks/exhaustive-deps

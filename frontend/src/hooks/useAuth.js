@@ -9,7 +9,8 @@ export function useAuth() {
   const [guestLoginMutation] = useMutation(GUEST_LOGIN);
   const [googleLoginMutation] = useMutation(GOOGLE_LOGIN);
 
-  const guestLogin = async () => (await guestLoginMutation()).data.guestLogin;
+  const guestLogin = async (name, avatar) =>
+    (await guestLoginMutation({ variables: { name, avatar } })).data.guestLogin;
   const googleLogin = async (idToken) =>
     (await googleLoginMutation({ variables: { idToken } })).data.googleLogin;
 

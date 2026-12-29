@@ -1,4 +1,6 @@
-export const initialTableState = { game: null, hand: [], chat: [], showdown: null };
+// plans: what the hero has asked the server to do for them. Private, so updates about the table never carry it.
+const NO_PLANS = { autoAction: 'NONE', autoCallAmount: 0, autoRebuy: false, sitOutNextHand: false };
+export const initialTableState = { game: null, hand: [], chat: [], showdown: null, plans: NO_PLANS, closed: false };
 
 // Reuses `g` by reference when it already carries both array fields (every real game payload
 // does, via GameFields) so `toBe` identity holds across untouched dispatches; only clones to
@@ -15,7 +17,8 @@ export function tableReducer(state, action) {
   if (action.type === 'joined') {
     // the server includes the caller's own cards, so a reload or reconnect mid-hand keeps them
     const me = action.game?.players?.find((p) => p.username === action.username);
-    return { ...withGame(state, action.game), hand: me?.hand || [] };
+    const plans = Object.fromEntries(Object.keys(NO_PLANS).map((k) => [k, me?.[k] ?? NO_PLANS[k]]));
+    return { ...withGame(state, action.game), hand: me?.hand || [], plans };
   }
   if (action.type !== 'update') return state;
 
@@ -34,7 +37,16 @@ export function tableReducer(state, action) {
     }
     case 'PLAYER_ACTION':
       return withGame(state, payload?.game || payload);
+    case 'AUTO_OPTIONS':
+      return { ...state, plans: { ...state.plans, ...payload } };
+    case 'TABLE_CLOSED':
+      return { ...state, closed: true };
     case 'GAME_STARTED':
+      return {
+        ...withGame(state, payload),
+        showdown: null,
+        plans: { ...state.plans, autoAction: 'NONE', autoCallAmount: 0, sitOutNextHand: false },
+      };
     case 'ROUND_STARTED':
       return { ...withGame(state, payload), showdown: null };
     case 'GAME_ENDED': {
