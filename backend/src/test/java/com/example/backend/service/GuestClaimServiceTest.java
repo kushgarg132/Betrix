@@ -1,12 +1,15 @@
 package com.example.backend.service;
 
 import com.example.backend.entity.Night;
+import com.example.backend.entity.User;
+import com.example.backend.repository.UserRepository;
 import com.example.backend.security.GuestProfile;
 import com.example.backend.security.JwtTokenProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -16,6 +19,7 @@ import static org.mockito.Mockito.when;
 class GuestClaimServiceTest extends TableHarness {
 
     private final HandHistoryService handHistory = mock(HandHistoryService.class);
+    private final UserRepository users = mock(UserRepository.class);
     private GuestClaimService service;
 
     @BeforeEach
@@ -26,7 +30,7 @@ class GuestClaimServiceTest extends TableHarness {
         when(tokens.validateToken("account-token")).thenReturn(true);
         when(tokens.getUsernameFromToken("account-token")).thenReturn("google-9");
         when(repo.findAll()).thenAnswer(i -> List.copyOf(store.values()));
-        service = new GuestClaimService(claims, nights, repo, tokens, locks, handHistory);
+        service = new GuestClaimService(claims, nights, repo, tokens, locks, handHistory, users);
     }
 
     private String tableWithAsha() {
@@ -119,5 +123,29 @@ class GuestClaimServiceTest extends TableHarness {
         service.claim("asha-token", "google-1");
 
         assertTrue(game(id).getRemovedUsernames().contains("google-1"));
+    }
+
+    private User user(String username, int played, int won, int net) {
+        User user = new User();
+        user.setUsername(username);
+        user.setHandsPlayed(played);
+        user.setHandsWon(won);
+        user.setNetProfit(net);
+        when(users.findByUsername(username)).thenReturn(Optional.of(user));
+        return user;
+    }
+
+    @Test
+    void profileTotalsMoveOnce() {
+        user("guest-1", 12, 5, 1850);
+        User account = user("google-1", 100, 20, -400);
+
+        service.claim("asha-token", "google-1");
+        service.claim("asha-token", "google-1"); // signing in again with the same guest token
+
+        assertEquals(112, account.getHandsPlayed());
+        assertEquals(25, account.getHandsWon());
+        assertEquals(1450, account.getNetProfit());
+        org.mockito.Mockito.verify(users).save(account);
     }
 }

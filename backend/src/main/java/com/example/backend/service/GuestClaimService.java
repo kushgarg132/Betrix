@@ -6,6 +6,7 @@ import com.example.backend.entity.Night;
 import com.example.backend.repository.GameRepository;
 import com.example.backend.repository.GuestClaimRepository;
 import com.example.backend.repository.NightRepository;
+import com.example.backend.repository.UserRepository;
 import com.example.backend.security.JwtTokenProvider;
 import com.example.backend.security.PlayerIdentity;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class GuestClaimService {
     private final JwtTokenProvider tokens;
     private final GameLocks locks;
     private final HandHistoryService handHistory;
+    private final UserRepository users;
 
     /** The guest token proves who the guest was. A guest belongs to the first account that claims it. */
     public void claim(String guestToken, String username) {
@@ -36,6 +38,7 @@ public class GuestClaimService {
         }
         try {
             claims.insert(new GuestClaim(guest, username));
+            moveTotals(guest, username); // only on the first claim, or they would count twice
         } catch (DuplicateKeyException e) {
             if (claims.findById(guest).filter(c -> c.getUsername().equals(username)).isEmpty()) {
                 return;
@@ -56,5 +59,14 @@ public class GuestClaimService {
             }));
         }
         handHistory.renamePlayer(guest, username);
+    }
+
+    private void moveTotals(String guest, String username) {
+        users.findByUsername(guest).ifPresent(from -> users.findByUsername(username).ifPresent(to -> {
+            to.setHandsPlayed(to.getHandsPlayed() + from.getHandsPlayed());
+            to.setHandsWon(to.getHandsWon() + from.getHandsWon());
+            to.setNetProfit(to.getNetProfit() + from.getNetProfit());
+            users.save(to);
+        }));
     }
 }
