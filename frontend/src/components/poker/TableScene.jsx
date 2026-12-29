@@ -9,6 +9,13 @@ import { seatLayout } from '@/lib/seatLayout';
 import { showdownHighlight, winnerIds } from '@/lib/showdown';
 import { cn } from '@/lib/utils';
 
+// Where the pot and the board go for each shape of screen
+const MIDDLE = {
+  portrait: ['inset-x-[22%] top-[32%] h-[20%] justify-end', 'left-1/2 top-[54.5%] w-[28em]'],
+  landscape: ['inset-x-[22%] top-[18%] h-[20%] justify-end', 'left-1/2 top-[40.5%] w-[46em]'],
+  short: ['left-[2%] w-[27%] top-[40%] h-[56%] justify-center', 'left-[46%] top-[45%] w-[29em]'],
+};
+
 /**
  * The lit table and everyone round it. Fills the box it is given (.table-space): positions are in %
  * of it and sizes in em, so nothing can slide under the action panel. `showdown` (null outside a
@@ -16,14 +23,14 @@ import { cn } from '@/lib/utils';
  * `children` stands beside your cards.
  */
 export default function TableScene({ game, heroIndex, hand, shown = {}, reactions = {}, showdown = null, onShowdownDone, orientation = 'portrait', children }) {
-  const landscape = orientation === 'landscape';
   const players = game?.players || [];
   const seats = seatLayout(players.length, heroIndex, orientation);
   const highlight = showdownHighlight(showdown);
   const winners = winnerIds(showdown);
   const hero = players[heroIndex];
-  const bet = (p) => game.currentBettingRound?.bets?.[p.id] ?? 0;
-  const blind = (p) => (game.bigBlindUserId === p.username ? 'big' : game.smallBlindUserId === p.username ? 'small' : null);
+  const playing = game && !['WAITING', 'ENDED'].includes(game.status) && !showdown;
+  const bet = (p) => (playing ? game.currentBettingRound?.bets?.[p.id] ?? 0 : 0);
+  const blind = (p) => (!playing ? null : game.bigBlindUserId === p.username ? 'big' : game.smallBlindUserId === p.username ? 'small' : null);
   const lonely = game?.status === 'WAITING' && players.length < 2;
 
   return (
@@ -31,9 +38,8 @@ export default function TableScene({ game, heroIndex, hand, shown = {}, reaction
       <div className="table-rim" data-won={hero && winners.has(hero.id) ? '' : undefined} aria-hidden="true"
         style={{ '--heat': `${Math.round(180 * potHeat(game?.pot, game?.bigBlindAmount))}deg` }} />
 
-      <div className={cn('absolute z-10 inset-x-[22%] flex flex-col items-center justify-end text-center pointer-events-none',
-        landscape ? 'top-[18%] h-[20%]' : 'top-[32%] h-[20%]')}>
-        {showdown ? <ShowdownReveal showdown={showdown} onDone={onShowdownDone} />
+      <div className={cn('absolute z-10 flex flex-col items-center text-center pointer-events-none', MIDDLE[orientation][0])}>
+        {showdown ? <ShowdownReveal showdown={showdown} heroId={hero?.id} onDone={onShowdownDone} />
           : lonely ? (
             <>
               <p className="t-name text-text-muted">Your table code</p>
@@ -42,21 +48,21 @@ export default function TableScene({ game, heroIndex, hand, shown = {}, reaction
           ) : <PotDisplay pot={game?.pot ?? 0} pots={game?.pots} />}
       </div>
       {!lonely && (
-        <div className={cn('absolute left-1/2 -translate-x-1/2', landscape ? 'top-[40.5%] w-[46em]' : 'top-[54.5%] w-[28em]')}>
+        <div className={cn('absolute -translate-x-1/2', MIDDLE[orientation][1])}>
           <CommunityCards cards={game?.communityCards} highlight={highlight} />
         </div>
       )}
 
       {players.map((player, i) => seats[i] && (
-        <PlayerSeat key={player.id} player={player} place={seats[i]} landscape={landscape}
-          isTurn={game.currentPlayerIndex === i} isDealer={game.dealerPosition === i} blind={blind(player)}
+        <PlayerSeat key={player.id} player={player} place={seats[i]} shape={orientation}
+          isTurn={playing && game.currentPlayerIndex === i} isDealer={game.dealerPosition === i} blind={blind(player)}
           isWinner={winners.has(player.id)} bet={bet(player)} highlight={highlight} reaction={reactions[player.id]}
           cards={shown[player.id] ?? showdown?.game?.players?.find((p) => p.id === player.id)?.hand}
           deadline={game.currentPlayerActionDeadline} timeoutSeconds={game.playerActionTimeoutSeconds} usingTimeBank={game.usingTimeBank} />
       ))}
 
       {hero && (
-        <HeroCards cards={shown[hero.id] ?? (hand?.length ? hand : showdown?.game?.players?.find((p) => p.id === hero.id)?.hand)}
+        <HeroCards shape={orientation} cards={shown[hero.id] ?? (hand?.length ? hand : showdown?.game?.players?.find((p) => p.id === hero.id)?.hand)}
           folded={hero.hasFolded} bet={bet(hero)} isDealer={game.dealerPosition === heroIndex} blind={blind(hero)}
           highlight={highlight} reaction={reactions[hero.id]}>
           {children}

@@ -2,14 +2,13 @@ import React, { useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ADD_BOT } from '@/graphql/mutations';
 
 const DIFFICULTIES = [
-  { value: 'EASY',   label: 'Easy',   color: 'text-text border-border-strong bg-surface-warm hover:bg-surface-warm' },
-  { value: 'MEDIUM', label: 'Medium', color: 'text-text border-border-strong bg-surface-warm hover:bg-surface-warm' },
-  { value: 'HARD',   label: 'Hard',   color: 'text-text  border-border-strong  bg-surface-warm  hover:bg-surface-warm'  },
+  { value: 'EASY',   label: 'Easy' },
+  { value: 'MEDIUM', label: 'Medium' },
+  { value: 'HARD',   label: 'Hard'  },
 ];
 
 export default function AddBotButton({ gameId, disabled }) {
@@ -27,32 +26,21 @@ export default function AddBotButton({ gameId, disabled }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-text-muted">Difficulty</p>
-      <div className="flex gap-1">
-        {DIFFICULTIES.map(d => (
-          <button
-            key={d.value}
-            type="button"
-            onClick={() => setSelected(d.value)}
-            className={cn(
-              'flex-1 h-11 flex items-center justify-center text-xs font-bold rounded-[var(--radius-sm)] border transition-all duration-150',
-              d.color,
-              selected === d.value ? 'ring-1 ring-current' : 'opacity-60'
-            )}
-          >
-            {d.label}
-          </button>
+      <h3 className="text-base font-semibold">Add a bot</h3>
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label="How good the bot is">
+        {DIFFICULTIES.map((d) => (
+          <Button key={d.value} variant={selected === d.value ? 'outline' : 'surface'} aria-pressed={selected === d.value} onClick={() => setSelected(d.value)}>{d.label}</Button>
         ))}
       </div>
       <Button
-        variant="outline"
-        className="w-full gap-1.5"
+        variant="surface"
+        className="w-full"
         onClick={handleAdd}
         disabled={disabled || loading}
         aria-label="Add bot player"
       >
         {loading ? <Loader2 size={12} className="animate-spin" /> : <BotIcon size={12} />}
-        {loading ? 'Adding…' : 'Add Bot'}
+        {loading ? 'Adding…' : 'Add bot'}
       </Button>
     </div>
   );

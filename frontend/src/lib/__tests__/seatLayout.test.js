@@ -32,6 +32,13 @@ describe('seatLayout', () => {
     expect(seats[0].left).toBeLessThan(50);
   });
 
+  it('puts everyone in one row on a phone on its side', () => {
+    const others = seatLayout(6, 2, 'short').filter(Boolean);
+    expect(new Set(others.map((s) => s.top)).size).toBe(1);
+    expect(Math.min(...others.map((s) => s.left))).toBeGreaterThan(5);
+    expect(Math.max(...others.map((s) => s.left))).toBeLessThan(95);
+  });
+
   it('is empty for no seats', () => {
     expect(seatLayout(0, -1)).toEqual([]);
   });

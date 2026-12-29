@@ -4,7 +4,7 @@ import { formatChips } from '@/lib/utils';
 import { describeHand } from '@/lib/handName';
 
 /** Who won, in the place of the pot. Goes away after three seconds, or when tapped. */
-export default function ShowdownReveal({ showdown, onDone }) {
+export default function ShowdownReveal({ showdown, heroId, onDone }) {
   useEffect(() => {
     const id = setTimeout(onDone, 3000);
     return () => clearTimeout(id);
@@ -12,7 +12,7 @@ export default function ShowdownReveal({ showdown, onDone }) {
 
   const winners = showdown.winners || [];
   const amount = formatChips(winners.reduce((sum, w) => sum + (w.lastWinAmount || 0), 0));
-  const names = `${winners.map((w) => w.name).join(' and ') || 'Nobody'} ${winners.length > 1 ? 'split' : 'wins'}`;
+  const names = `${winners.map((w) => (w.id === heroId ? 'You' : w.name)).join(' and ') || 'Nobody'} ${winners.length > 1 ? 'split' : winners[0]?.id === heroId ? 'win' : 'wins'}`;
   const how = showdown.bestHand ? describeHand(showdown.bestHand) : 'Everyone else folded';
 
   return (

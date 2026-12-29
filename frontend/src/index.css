@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
 
+/* A phone on its side */
+@custom-variant short (@media (min-aspect-ratio: 1/1) and (max-height: 500px));
+
 /* ─── Design Tokens ───────────────────────────────────── */
 @theme {
   --color-background: #0b0605;
@@ -102,8 +105,16 @@ button, [role="button"], a, input, select, textarea {
   width: min(100cqw, 165cqh);
   font-size: min(100cqw / 109, 100cqh / 69.4, 12px);
 }
-.table-box :is(.t-name) { font-size: max(12px, 1.4em); }
-.table-box :is(.t-note) { font-size: max(12px, 1.3em); }
+@layer components {
+  .t-name { font-size: max(12px, 1.4em); }
+  .t-note { font-size: max(12px, 1.3em); }
+  /* the action panel: three rows on a phone, one on a computer, two on anything short */
+  .bar { min-height: 14.5rem; }
+  @container (min-width: 640px) { .bar { min-height: 8.5rem; } }
+  @media (min-aspect-ratio: 1/1) and (max-height: 500px) { .bar { min-height: 0; padding-block: 0.25rem 0.5rem; row-gap: 0; } }
+}
+
+.table-box[data-shape='short'] { width: min(100cqw, 460cqh); font-size: min(100cqw / 80, 100cqh / 20, 13px); }
 
 .table-rim {
   position: absolute;
@@ -120,6 +131,7 @@ button, [role="button"], a, input, select, textarea {
   transition: --heat 600ms var(--ease-out-expo);
 }
 .table-box[data-shape='landscape'] .table-rim { top: 47.5%; width: 86.5%; height: 82%; }
+.table-box[data-shape='short'] .table-rim { top: 62%; width: 100%; height: 100%; }
 .table-rim::before {
   content: '';
   position: absolute;
@@ -148,9 +160,12 @@ button, [role="button"], a, input, select, textarea {
   }
   .scrollbar-none::-webkit-scrollbar { display: none; }
 
+  .figure, .font-display { word-spacing: 0.12em; }
   .figure { font-family: var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
   .alert  { border-left: 3px solid var(--color-oxblood); padding-left: 0.75rem; color: var(--color-text); }
 }
+
+:root { color-scheme: dark; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

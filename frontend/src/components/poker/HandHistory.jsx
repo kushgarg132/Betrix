@@ -31,16 +31,16 @@ function HandRow({ hand }) {
   const you = hand.players.find((p) => p.isYou);
   return (
     <details className="group">
-      <summary className="flex items-center justify-between gap-3 min-h-12 py-2 cursor-pointer list-none text-sm focus-visible:outline-2 focus-visible:outline-text">
+      <summary className="flex items-center justify-between gap-3 min-h-12 py-2 cursor-pointer list-none focus-visible:outline-2 focus-visible:outline-text">
         <span className="min-w-0">
           <span className="block text-text">Hand {hand.number}</span>
-          <span className="block text-text-muted text-xs truncate">
+          <span className="block text-text-muted text-sm truncate">
             {winners.map((w) => w.name).join(' and ')} won {chips(winners.reduce((sum, w) => sum + w.won, 0))}
           </span>
         </span>
         {you && <Cards cards={you.cards} />}
       </summary>
-      <div className="pb-4 space-y-3 text-xs text-text-muted">
+      <div className="pb-4 space-y-3 text-sm text-text-muted">
         {STREETS.map(([street, label, size]) => {
           const actions = hand.actions.filter((a) => a.street === street);
           if (street === 'PRE_FLOP' ? !actions.length : hand.board.length < size) return null;
@@ -77,7 +77,7 @@ export default function HandHistory({ gameId, live }) {
 
   data.hands.forEach((h) => seen.current.set(h.number, h));
   const hands = [...seen.current.values()].sort((a, b) => b.number - a.number);
-  if (!hands.length) return <p className="text-text-muted text-xs text-center mt-6">Finished hands appear here</p>;
+  if (!hands.length) return <p className="text-text-muted text-sm py-4">Finished hands appear here</p>;
 
   const more = async () => {
     const { data: next } = await fetchMore({

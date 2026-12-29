@@ -37,7 +37,7 @@ export default function HostPanel({ game, heroId, open, onClose }) {
           </Button>
 
           <section>
-            <h3 className="text-sm font-semibold text-text mb-2">Blinds, from the next hand</h3>
+            <h3 className="text-base font-semibold text-text mb-2">Blinds, from the next hand</h3>
             <div className="grid grid-cols-3 gap-2">
               {BLIND_PRESETS.map((p) => (
                 <Button key={p.big} variant={p.big === bigBlind ? 'outline' : 'surface'} aria-pressed={p.big === bigBlind}
@@ -57,7 +57,7 @@ export default function HostPanel({ game, heroId, open, onClose }) {
 
           {others.length > 0 && (
             <section>
-              <h3 className="text-sm font-semibold text-text mb-1">Players</h3>
+              <h3 className="text-base font-semibold text-text mb-1">Players</h3>
               <ul>
                 {others.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-3 min-h-12 text-sm text-text">

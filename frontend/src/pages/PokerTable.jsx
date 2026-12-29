@@ -10,6 +10,7 @@ import ActionBar, { WatchBar } from '@/components/poker/ActionBar';
 import TableTopBar from '@/components/poker/TableTopBar';
 import HostPanel from '@/components/poker/HostPanel';
 import ChatDrawer from '@/components/poker/ChatDrawer';
+import { ReactButton } from '@/components/poker/Reactions';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PokerTable() {
@@ -18,6 +19,7 @@ export default function PokerTable() {
   const { user } = useContext(AuthContext);
   const desktop = useMediaQuery('(min-width: 1024px)');
   const wide = useMediaQuery('(min-aspect-ratio: 1/1)');
+  const short = useMediaQuery('(max-height: 500px)');
   const connection = useConnectionStatus();
   const { sit, watch } = useLocation().state ?? {};
   const watching = !!watch;
@@ -31,8 +33,9 @@ export default function PokerTable() {
   // rather than read live, since the reducer clears t.showdown as soon as the next hand starts.
   const [revealing, setRevealing] = useState(false);
   const [revealPayload, setRevealPayload] = useState(null);
+  const [lastHand, setLastHand] = useState(null);
 
-  useEffect(() => { if (t.showdown) { setRevealPayload(t.showdown); setRevealing(true); } }, [t.showdown]);
+  useEffect(() => { if (t.showdown) { setRevealPayload(t.showdown); setLastHand(t.showdown); setRevealing(true); } }, [t.showdown]);
   useEffect(() => { if (chatOpen || desktop) setSeenChat(t.chat.length); }, [chatOpen, desktop, t.chat.length]);
   useEffect(() => {
     if (t.status === 'recap') navigate(`/night/${gameId}`, { replace: true });
@@ -65,9 +68,10 @@ export default function PokerTable() {
     navigate(recap ? `/night/${gameId}` : '/lobby', { replace: true }); // going back must not take the seat again
   };
 
+  const react = (reaction) => t.actions.react(reaction).catch((e) => toast.error(e.message));
   const chat = {
     gameId, messages: t.chat, heroId: t.hero?.id, onSend: t.actions.sendChat,
-    onReact: (reaction) => t.actions.react(reaction).catch((e) => toast.error(e.message)),
+    onReact: react, lastHand,
   };
 
   return (
@@ -81,11 +85,13 @@ export default function PokerTable() {
             <TableScene game={t.game} heroIndex={t.heroIndex} hand={t.hand} shown={t.shown} reactions={t.reactions}
               showdown={revealing ? revealPayload : null}
               onShowdownDone={() => { setRevealing(false); setRevealPayload(null); t.clearShowdown(); }}
-              orientation={wide ? 'landscape' : 'portrait'} />
+              orientation={wide ? (short ? 'short' : 'landscape') : 'portrait'}>
+              {!desktop && t.hero && <ReactButton onReact={react} />}
+            </TableScene>
           </div>
           {watching ? (
             <WatchBar game={t.game} onSit={() => navigate(`/game/${gameId}`, { replace: true, state: { sit: true } })} />
-          ) : <ActionBar game={t.game} hero={t.hero} heroIndex={t.heroIndex} isMyTurn={t.isMyTurn}
+          ) : <ActionBar game={t.game} hero={t.hero} hand={t.hand} isMyTurn={t.isMyTurn}
             online={connection === 'online'} actions={t.actions} plans={t.plans} mayShow={t.mayShow} onHost={() => setHostOpen(true)} />}
         </main>
         {desktop && <ChatDrawer docked {...chat} />}

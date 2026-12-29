@@ -17,14 +17,15 @@ export default function PokerCard({ card, faceDown = false, size = 'sm', fan = f
       aria-label={hidden ? undefined : `${words(card.rank)} of ${card.suit.toLowerCase()}`}
       aria-hidden={hidden || undefined}
       initial={{ opacity: 0, y: -40 }}
-      animate={{ opacity: dimmed ? 0.4 : 1, y: highlighted ? -8 : 0 }}
+      animate={{ opacity: 1, y: highlighted ? -8 : 0 }}
       transition={{ duration: 0.25, delay, ease: 'easeOut' }}
       className={cn(
-        '@container relative aspect-[5/7] shrink-0 select-none shadow-[0_10px_16px_-6px_rgb(0_0_0/0.65)]',
+        '@container relative aspect-[5/7] shrink-0 select-none transition-[filter] duration-300 shadow-[0_10px_16px_-6px_rgb(0_0_0/0.65)]',
         SIZES[size],
         hidden ? 'bg-[#3a2015] ring-1 ring-inset ring-border-strong' : 'bg-card-face',
         !hidden && (isSuitRed(card.suit) ? 'text-card-red' : 'text-card-black'),
         highlighted && 'ring-2 ring-ember',
+        dimmed && 'brightness-50',
         className,
       )}
     >
