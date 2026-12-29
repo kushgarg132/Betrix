@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
+import Wordmark from '@/components/ui/wordmark';
 import { isHere, menu } from './BottomTabBar';
 
 export default function TopBar() {
@@ -11,7 +12,7 @@ export default function TopBar() {
 
   return (
     <header className="relative z-10 w-full max-w-[90rem] mx-auto h-14 lg:h-19 shrink-0 flex items-center justify-between px-5 lg:px-16">
-      <Link to="/" className="font-display text-2xl lg:text-3xl inline-flex items-center min-h-11">Betrix</Link>
+      <Link to="/" className="font-display text-2xl lg:text-3xl inline-flex items-center min-h-11"><Wordmark /></Link>
       {isLoggedIn && (
         <>
           <nav aria-label="Main" className="hidden lg:flex items-center gap-8">

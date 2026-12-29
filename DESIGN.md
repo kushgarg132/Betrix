@@ -44,6 +44,14 @@ Finished screens are in `docs/redesign/after/`, the approved drawings in `docs/r
 - Every pair of text and surface reaches 4.5 to 1. `components/ui/__tests__/theme.test.js` checks this, and fails
   on old colour names, catch-all transitions, blurred backdrops and heavy type.
 
+## Logo
+
+- The **mark** is the B of the wordmark with its lower half lit in ember, on `background`. `public/icon.svg` is the
+  master for home screens (the B stays inside the round crop), `public/favicon.svg` the larger cut for browser tabs.
+  The PNGs are made from these two with `rsvg-convert`.
+- The **wordmark** is `<Wordmark>`: cream Gloock outlines with the dot of the i in ember. That dot is a light, the one
+  place ember touches a word. Never retype the name in a header, add a glow, or put words such as "betting" beside it.
+
 ## Type
 
 - **Gloock** (`font-display`) for names, headings and amounts. `.figure` adds lining, tabular numbers.

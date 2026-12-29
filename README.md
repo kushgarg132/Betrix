@@ -4,7 +4,7 @@ Betrix is a full-stack Texas Hold'em poker platform with AI-powered bots and rea
 updates. Chips are play money — every player sits down with the same fixed buy-in; there is no
 real-money path.
 
-![Betrix Logo](frontend/public/favicon.png)
+<img src="frontend/public/icon.svg" alt="Betrix logo" width="120" />
 
 ## 🌐 Live Demo
 - **Platform:** [betrix-b3c24.web.app](https://betrix-b3c24.web.app/)

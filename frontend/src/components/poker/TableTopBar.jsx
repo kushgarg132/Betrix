@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { LogOut, MessageSquare, Settings2, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import Wordmark from '@/components/ui/wordmark';
 import ConnectionPill from './ConnectionPill';
 import { shareInvite } from '@/lib/invite';
 import { formatBlinds } from '@/lib/utils';
@@ -16,7 +17,7 @@ export default function TableTopBar({ game, status, isHost, onHost, watching, on
   return (
     <header className="shrink-0 h-14 short:h-11 lg:h-17 flex items-center gap-1 pl-4 lg:pl-8 pr-2 lg:pr-5">
       <p className="flex-1 min-w-0 flex items-baseline gap-5 text-sm text-text-muted tabular-nums">
-        <span className="hidden lg:inline font-display text-2xl text-text">Betrix</span>
+        <Wordmark className="hidden lg:inline text-2xl text-text" />
         <span className="truncate"><span className="text-text font-medium">{game?.code}</span>, blinds {formatBlinds(game?.smallBlindAmount, game?.bigBlindAmount)}</span>
       </p>
 
