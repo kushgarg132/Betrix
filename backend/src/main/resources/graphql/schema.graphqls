@@ -384,7 +384,58 @@ input PlayerActionInput {
 
 # ─── Queries ────────────────────────────────────────────
 
+"""For the owner of the site: is it used, and is anything stuck."""
+type AdminOverview {
+  thisWeek: AdminWeek!
+  lastWeek: AdminWeek!
+  tables: [AdminTable!]!
+  nights: [AdminNight!]!
+  clubs: [AdminClub!]!
+}
+
+type AdminWeek {
+  nights: Int!
+  hands: Int!
+  people: Int!
+  newAccounts: Int!
+}
+
+type AdminTable {
+  id: ID!
+  hostName: String
+  clubName: String
+  publicTable: Boolean!
+  playing: Boolean!
+  """Somebody's turn ran out minutes ago and the game did not move on."""
+  stuck: Boolean!
+  hands: Int!
+  smallBlindAmount: Int!
+  bigBlindAmount: Int!
+  createdAt: DateTime
+  players: [TableGuest!]!
+}
+
+type AdminNight {
+  id: ID!
+  clubName: String
+  startedAt: DateTime
+  endedAt: DateTime!
+  hands: Int!
+  people: [String!]!
+}
+
+type AdminClub {
+  id: ID!
+  name: String!
+  members: Int!
+  nights: Int!
+  lastPlayedAt: DateTime
+}
+
 type Query {
+  """Everything on the admin page (admin only). Never anyone's cards."""
+  adminOverview: AdminOverview!
+
   """Get the currently authenticated user."""
   me: User
 

@@ -14,21 +14,11 @@ import NightList from '@/components/club/NightList';
 import ClubNameForm from '@/components/club/ClubNameForm';
 import Person from '@/components/ui/person';
 import { Button } from '@/components/ui/button';
+import ConfirmButton from '@/components/ui/confirm-button';
 import Empty, { Drawing } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import { shareClub } from '@/lib/invite';
 import { cn } from '@/lib/utils';
-
-/** Asks a second time before it does something you cannot take back. */
-function ConfirmButton({ children, confirm, onConfirm, ...props }) {
-  const [asked, setAsked] = useState(false);
-  return (
-    <Button {...props} variant={asked ? 'danger' : props.variant} onBlur={() => setAsked(false)}
-      onClick={() => { if (asked) { setAsked(false); onConfirm(); } else setAsked(true); }}>
-      {asked ? confirm : children}
-    </Button>
-  );
-}
 
 export default function Club() {
   const { id } = useParams();

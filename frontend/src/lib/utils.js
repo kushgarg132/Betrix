@@ -53,30 +53,3 @@ export function getPlayerInitials(name) {
   if (!name) return '?';
   return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 }
-
-export const STATUS_LABELS = {
-  WAITING:          'Waiting for players',
-  STARTING:         'Starting…',
-  PRE_FLOP_BETTING: 'Before the flop',
-  FLOP_BETTING:     'Flop',
-  TURN_BETTING:     'Turn',
-  RIVER_BETTING:    'River',
-  SHOWDOWN:         'Showdown',
-  FINISHED:         'Finished',
-  ENDED:            'Between hands',
-};
-
-// One source of truth for status -> badge variant, used by GameCard and AdminPanel. They used to
-// each keep their own copy; AdminPanel's had drifted and used the wrong (pre-_BETTING) status
-// names, so real in-progress games fell back to the plain 'surface' badge.
-export const STATUS_BADGE_VARIANT = {
-  WAITING:          'waiting',
-  STARTING:         'waiting',
-  PRE_FLOP_BETTING: 'active',
-  FLOP_BETTING:     'active',
-  TURN_BETTING:     'active',
-  RIVER_BETTING:    'active',
-  SHOWDOWN:         'active',
-  FINISHED:         'completed',
-  ENDED:            'completed',
-};

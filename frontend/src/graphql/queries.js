@@ -338,3 +338,18 @@ export const HANDS = gql`
   }
   ${CARD_FIELDS}
 `;
+
+export const ADMIN_OVERVIEW = gql`
+  query AdminOverview {
+    adminOverview {
+      thisWeek { nights hands people newAccounts }
+      lastWeek { nights hands people newAccounts }
+      tables {
+        id hostName clubName publicTable playing stuck hands smallBlindAmount bigBlindAmount createdAt
+        players { name avatar isBot }
+      }
+      nights { id clubName startedAt endedAt hands people }
+      clubs { id name members nights lastPlayedAt }
+    }
+  }
+`;

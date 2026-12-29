@@ -102,3 +102,8 @@ never bounces. The lamp fades up once per page. With reduced motion set, everyth
 
 Content starts on the line under the wordmark, 20px from the edge on a phone and 64px on a computer. Lists are
 rows between hairlines, not cards. Phones get the tab bar, computers the links at the top; the table has neither.
+
+## The owner's page
+
+`/admin` answers two questions: is Betrix being used, and is a table stuck. It counts, names tables and can close one;
+it never shows anyone's cards. The API checks the admin role itself, hiding the link is not the protection.

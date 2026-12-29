@@ -13,4 +13,10 @@ public interface NightRepository extends MongoRepository<Night, String> {
     List<Night> findByClubIdOrderByEndedAtDesc(String clubId, Limit limit);
 
     List<Night> findByClubIdAndEndedAtAfterOrderByEndedAtDesc(String clubId, OffsetDateTime since);
+
+    List<Night> findByEndedAtAfter(OffsetDateTime since);
+
+    List<Night> findByOrderByEndedAtDesc(Limit limit);
+
+    long countByClubId(String clubId);
 }
