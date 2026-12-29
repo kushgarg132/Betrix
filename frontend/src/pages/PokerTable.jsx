@@ -11,6 +11,7 @@ import TableTopBar from '@/components/poker/TableTopBar';
 import HostPanel from '@/components/poker/HostPanel';
 import ChatDrawer from '@/components/poker/ChatDrawer';
 import { ReactButton } from '@/components/poker/Reactions';
+import { describeResult } from '@/lib/showdown';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PokerTable() {
@@ -100,6 +101,7 @@ export default function PokerTable() {
       </div>
       {!desktop && <ChatDrawer open={chatOpen} onClose={() => setChatOpen(false)} {...chat} />}
       {isHost && <HostPanel game={t.game} heroId={t.hero?.id} open={hostOpen} onClose={() => setHostOpen(false)} />}
+      <div role="status" className="sr-only">{revealing && revealPayload ? describeResult(revealPayload, t.hero?.id).line : ''}</div>
       <div aria-live="polite" className="sr-only">{t.isMyTurn ? 'Your turn' : ''}</div>
     </div>
   );

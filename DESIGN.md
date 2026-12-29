@@ -63,6 +63,9 @@ under the action panel. There are three shapes, chosen by the shape of the scree
 - Friends sit on an arc: picture, name, chips, and in words what they are doing. The bet stands under the chips on
   a phone and on the felt on a computer. It never covers a picture. On an upright phone the dealer and blind marks
   sit on the outer side of the picture.
+  Six-figure bets are short there (125K), and long names take two lines. Someone watching a full upright table sees
+  the fifth and sixth player below the board.
+- When two people win different pots, the result says who won what. "Split" is for a shared pot only.
 - Your turn is an ember line along the top of the action panel. Someone else's is a ring round their picture.
 - The name of your hand is always in the panel. Winning cards rise with an ember ring and the rest go dim.
 

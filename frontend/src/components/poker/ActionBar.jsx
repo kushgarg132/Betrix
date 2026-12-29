@@ -173,9 +173,9 @@ function MyMove({ game, hero, actions, disabled, myChips, currentBet, already, c
   const call = () => run(canCheck ? actions.check() : actions.bet(callAmount));
   const raise = () => run(actions.bet(amount - already));
 
-  const slider = useRef(null);
+  const raiseRow = useRef(null);
   const keys = useRef({});
-  keys.current = { f: fold, c: call, r: () => slider.current?.querySelector('[role=slider]')?.focus() };
+  keys.current = { f: fold, c: call, r: () => raiseRow.current?.querySelector('[role=slider], [data-raise]')?.focus() };
   useEffect(() => {
     if (disabled) return;
     const onKeyDown = (e) => {
@@ -201,9 +201,9 @@ function MyMove({ game, hero, actions, disabled, myChips, currentBet, already, c
       </div>
 
       {canRaise && (
-        <div className="basis-full @min-[640px]:basis-0 grow-[1.4] flex flex-wrap items-center gap-3">
+        <div ref={raiseRow} className="basis-full @min-[640px]:basis-0 grow-[1.4] flex flex-wrap items-center gap-3">
           {least < most && (
-            <div className="flex-1 min-w-32" ref={slider}>
+            <div className="flex-1 min-w-32">
               <div className="flex justify-between -mb-1">
                 {[['Half pot', share(0.5)], ['Pot', share(1)], ['All in', most]].map(([label, value]) => (
                   <button key={label} type="button" disabled={disabled} aria-pressed={amount === value} onClick={() => pick(value)}
@@ -217,7 +217,7 @@ function MyMove({ game, hero, actions, disabled, myChips, currentBet, already, c
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); raise(); } }} />
             </div>
           )}
-          <Button variant="surface" size="lg" className={cn('px-4 min-w-36', least === most && 'flex-1')} disabled={disabled} onClick={raise}>
+          <Button data-raise variant="surface" size="lg" className={cn('px-4 min-w-36', least === most && 'flex-1')} disabled={disabled} onClick={raise}>
             {raiseLabel} <Key>R</Key>
           </Button>
         </div>

@@ -94,6 +94,16 @@ describe('ActionBar', () => {
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
   });
 
+  it('takes R to the all in button when there is no amount to pick', async () => {
+    const a = actions();
+    bar({ ...raised, minRaiseAmount: 5000 }, {}, a);
+    await userEvent.keyboard('r');
+    expect(screen.getByRole('button', { name: /^all in 1,100/i })).toHaveFocus();
+    expect(a.bet).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Enter}');
+    expect(a.bet).toHaveBeenCalledWith(1000);
+  });
+
   it('says bet when nobody has', () => {
     bar({ currentBet: 0 }, {}, actions());
     expect(screen.getByRole('button', { name: /^bet 20/i })).toBeInTheDocument();

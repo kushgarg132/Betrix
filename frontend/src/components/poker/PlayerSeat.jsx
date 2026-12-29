@@ -23,10 +23,13 @@ export default function PlayerSeat({ player, place, shape, isTurn, isDealer, isW
   // On an upright phone the two seats above the side ones lean their bets inwards, and marks sit on the
   // outer side, so nothing covers the neighbour's picture
   const side = Math.sign(Math.round(place.left - 50));
-  const nudge = Math.abs(place.left - 50) < 33 ? -8 * side : 0;
+  const off = Math.abs(place.left - 50);
+  const nudge = off < 33 ? -8 * side : 0;
+  // Names get the room their place leaves: most at the top, least where two neighbours are close
+  const room = off < 5 ? '36cqw' : off < 23 ? '32cqw' : off < 33 ? '26cqw' : '24cqw';
   const outer = !short && !landscape && side && (side < 0 ? '-left-2' : '-right-2');
 
-  const marker = (where, style) => <AnimatePresence>{bet > 0 && <span key="bet" className={cn('absolute', where)} style={style}><Bet amount={bet} /></span>}</AnimatePresence>;
+  const marker = (where, style) => <AnimatePresence>{bet > 0 && <span key="bet" className={cn('absolute', where)} style={style}><Bet amount={bet} brief={!short} /></span>}</AnimatePresence>;
 
   return (
     <div role="group" aria-label={player.name} className="absolute z-10" style={{ left: `${place.left}%`, top: `${place.top}%` }}>
@@ -48,9 +51,10 @@ export default function PlayerSeat({ player, place, shape, isTurn, isDealer, isW
             </div>
           )}
         </div>
-        <div className={short ? 'relative w-[68px]' : 'contents'}>
-        <div className={cn('t-name leading-tight font-medium flex items-baseline gap-1', !short && 'mt-1.5', landscape ? 'max-w-[max(96px,9em)]' : 'max-w-[max(80px,6.4em)]', quiet ? 'text-text-muted' : 'text-text')}>
-          <span className="truncate" title={player.name}>{player.name}</span>
+        <div className={short ? 'relative shrink-0' : 'contents'} style={short ? { width: `calc(${place.step}cqw - 3.6em - 1.5rem)` } : undefined}>
+        <div className={cn('t-name leading-tight font-medium flex items-baseline gap-1 w-max', !short && 'mt-1.5', landscape ? 'max-w-[max(96px,9em)]' : short && 'max-w-full', quiet ? 'text-text-muted' : 'text-text')}
+          style={short || landscape ? undefined : { maxWidth: room }}>
+          <span className={(off < 23 && !short) || landscape ? 'truncate' : cn('line-clamp-2 break-words', !short && 'text-center')} title={player.name}>{player.name}</span>
           {player.isBot && <span className="text-xs text-text-muted font-normal">bot</span>}
         </div>
         <div className="t-note leading-tight tabular-nums whitespace-nowrap text-text-muted">

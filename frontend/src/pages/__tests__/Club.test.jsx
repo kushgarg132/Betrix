@@ -62,6 +62,15 @@ describe('Club', () => {
     expect(screen.getByRole('button', { name: /start tonight/i })).toBeInTheDocument();
   });
 
+  it('tells someone outside the club apart from a failed connection', async () => {
+    const request = { query: CLUB_PAGE, variables: { id: 'c1', days: null } };
+    open('/club/c1', [{ request, error: new Error('Failed to fetch') },
+      { request, result: { errors: [{ message: 'Access denied', extensions: { classification: 'FORBIDDEN' } }] } }]);
+    expect(await screen.findByRole('heading', { name: 'Could not load this page' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'You are not in this club' })).toBeInTheDocument();
+  });
+
   it('asks twice before removing a member', async () => {
     const removed = vi.fn(() => ({ data: { removeClubMember: true } }));
     open('/club/c1', [asked(page()), asked(page({ members: [member('m1', 'Asha', { isOwner: true, isYou: true })] })),
@@ -89,6 +98,11 @@ describe('JoinClub', () => {
       result: { data: { joinClub: { __typename: 'Club', id: 'c1' } } } }, asked(page({ isOwner: false }))]);
     await userEvent.click(await screen.findByRole('button', { name: /join the club/i }));
     expect(await screen.findByText('Leaderboard')).toBeInTheDocument();
+  });
+
+  it('does not call a club missing when the connection failed', async () => {
+    open('/c/ABCD2345', [{ request: link.request, error: new Error('Failed to fetch') }]);
+    expect(await screen.findByRole('heading', { name: 'Could not load this page' })).toBeInTheDocument();
   });
 
   it('asks a guest to sign in, and remembers the way back', async () => {

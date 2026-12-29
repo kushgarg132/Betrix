@@ -16,7 +16,7 @@ export default function JoinClub() {
   const { code } = useParams();
   const { isLoggedIn, user } = useContext(AuthContext);
   const navigate = useNavigate();
-  const { data, error } = useQuery(CLUB_BY_CODE, { variables: { code }, fetchPolicy: 'network-only' });
+  const { data, error, refetch } = useQuery(CLUB_BY_CODE, { variables: { code }, fetchPolicy: 'network-only' });
   const [joinClub, { loading }] = useMutation(JOIN_CLUB);
   const [joinError, setJoinError] = useState('');
   const club = data?.clubByCode;
@@ -32,7 +32,7 @@ export default function JoinClub() {
 
   if (error) {
     return (
-      <main className="flex-1 px-5"><Empty drawing="club" title="Club not found" text={error.message} /></main>
+      <main className="flex-1 px-5"><Empty drawing="club" error={error} onRetry={refetch} title="Club not found" text={error.message} /></main>
     );
   }
 

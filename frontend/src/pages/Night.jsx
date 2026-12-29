@@ -44,7 +44,7 @@ export default function Night() {
     return (
       <PageWrapper>
         {error ? (
-          <Empty drawing="night" title="You cannot see this night" text="A recap is for the people who played, and for the members of its club." />
+          <Empty drawing="night" error={error} onRetry={refetch} title="You cannot see this night" text="A recap is for the people who played, and for the members of its club." />
         ) : <Skeleton className="h-96 w-full" aria-busy="true" />}
       </PageWrapper>
     );

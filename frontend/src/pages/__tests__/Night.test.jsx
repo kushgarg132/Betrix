@@ -89,8 +89,16 @@ describe('Night', () => {
     await waitFor(() => expect(screen.getByText('/game/g2 sit: true')).toBeInTheDocument());
   });
 
+  it('says so when the connection failed, and tries again', async () => {
+    open([asked({ error: new Error('Failed to fetch') }), asked({ result: { data: { night } } })]);
+    expect(await screen.findByRole('heading', { name: 'Could not load this page' })).toBeInTheDocument();
+    expect(screen.queryByText(/you cannot see this night/i)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'You lost 1,850' })).toBeInTheDocument();
+  });
+
   it('explains a night that is not yours', async () => {
-    open([asked({ error: new Error('Access denied') })]);
+    open([asked({ result: { errors: [{ message: 'Access denied', extensions: { classification: 'FORBIDDEN' } }] } })]);
     expect(await screen.findByText(/you cannot see this night/i)).toBeInTheDocument();
   });
 });

@@ -51,7 +51,7 @@ export default function Club() {
     return (
       <PageWrapper className="max-w-[90rem]">
         {error ? (
-          <Empty drawing="club" title="You are not in this club" text="Ask a member for the club link." />
+          <Empty drawing="club" error={error} onRetry={refetch} title="You are not in this club" text="Ask a member for the club link." />
         ) : <Skeleton className="h-96 w-full" aria-busy="true" />}
       </PageWrapper>
     );

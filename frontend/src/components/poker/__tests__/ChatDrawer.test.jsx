@@ -18,3 +18,13 @@ it('keeps what you wrote until it is sent', async () => {
   await waitFor(() => expect(box).toHaveValue(''));
   expect(onSend).toHaveBeenLastCalledWith('Nice hand');
 });
+
+it('lets the last hand scroll away with the messages on a phone, and keeps it in sight on a computer', () => {
+  const props = { messages: [], heroId: 'p1', onSend: vi.fn(), onReact: vi.fn(), lastHand: { winners: [{ id: 'p2', name: 'Bob', lastWinAmount: 40 }] } };
+  const scroller = () => screen.getByRole('list', { name: 'Messages' }).parentElement;
+  const { unmount } = render(<ChatDrawer open onClose={vi.fn()} {...props} />);
+  expect(scroller()).toContainElement(screen.getByText(/bob won 40/i));
+  unmount();
+  render(<ChatDrawer docked {...props} />);
+  expect(scroller()).not.toContainElement(screen.getByText(/bob won 40/i));
+});

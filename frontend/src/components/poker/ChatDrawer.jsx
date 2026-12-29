@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import BottomSheet from '@/components/layout/BottomSheet';
 import { describeHand } from '@/lib/handName';
-import { formatChips } from '@/lib/utils';
+import { cn, formatChips } from '@/lib/utils';
 import HandHistory from './HandHistory';
 import PokerCard from './PokerCard';
 import Reactions from './Reactions';
@@ -24,12 +24,12 @@ const HAND_RANKINGS = [
   ['High card', 'Nothing else: the highest card'],
 ];
 
-function LastHand({ result }) {
+function LastHand({ result, className }) {
   const winners = result.winners || [];
   if (!winners.length) return null;
   const cards = result.bestHand && result.game?.players?.find((p) => p.id === winners[0].id)?.hand;
   return (
-    <div className="shrink-0 mx-6 py-5 border-b border-border">
+    <div className={cn('shrink-0 py-5 border-b border-border', className)}>
       <p className="text-sm font-medium">
         Last hand, {winners.map((w) => w.name).join(' and ')} won {formatChips(winners.reduce((sum, w) => sum + (w.lastWinAmount || 0), 0))}
       </p>
@@ -41,7 +41,7 @@ function LastHand({ result }) {
   );
 }
 
-function ChatPanel({ messages, heroId, onSend, onReact, lastHand }) {
+function ChatPanel({ messages, heroId, onSend, onReact, lastHand, pinned }) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const end = useRef(null);
@@ -60,8 +60,9 @@ function ChatPanel({ messages, heroId, onSend, onReact, lastHand }) {
   };
   return (
     <div className="flex flex-col h-full min-h-0">
-      {lastHand && <LastHand result={lastHand} />}
+      {lastHand && pinned && <LastHand result={lastHand} className="mx-6" />}
       <div className="flex-1 min-h-0 overflow-y-auto px-6 scrollbar-none flex flex-col">
+        {lastHand && !pinned && <LastHand result={lastHand} />}
         <ol className="mt-auto py-4 space-y-4" aria-label="Messages">
           {messages.length === 0 && <li className="text-text-muted text-sm">Say hello. Everyone at the table sees it.</li>}
           {messages.map((m) => (
@@ -113,7 +114,7 @@ function ChatTabs({ gameId, ...chat }) {
 
 /** Beside the table on a computer, a sheet from the bottom everywhere else. */
 export default function ChatDrawer({ open, onClose, docked, ...tabs }) {
-  if (docked) return <aside aria-label="Chat and hands" className="w-[350px] border-l border-border bg-surface flex flex-col shrink-0"><ChatTabs {...tabs} /></aside>;
+  if (docked) return <aside aria-label="Chat and hands" className="w-[350px] border-l border-border bg-surface flex flex-col shrink-0"><ChatTabs pinned {...tabs} /></aside>;
   return (
     <BottomSheet open={open} onClose={onClose} title="At the table">
       <div className="flex flex-col h-[60dvh] -mx-5 -my-4"><ChatTabs {...tabs} /></div>

@@ -9,7 +9,7 @@ export default function PotDisplay({ pot, pots }) {
 
   return (
     <>
-      <p className="figure text-[6em] in-data-[shape=landscape]:text-[8.4em] leading-none">{formatChips(pot)}</p>
+      <p className="figure text-[5.1em] in-data-[shape=landscape]:text-[8.4em] leading-none">{formatChips(pot)}</p>
       <p className="t-note text-text-muted mt-1">
         in the pot{sidePots.map((p, i) => <span key={i}>, side pot {formatChips(p.amount)}</span>)}
       </p>

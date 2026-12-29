@@ -94,6 +94,17 @@ it('does not restart the three seconds of a result when the table changes under 
   expect(new Set(doneHandlers).size).toBe(1); // ShowdownReveal's timer starts again when this changes
 });
 
+it('reads the result out from a region that was there before it', () => {
+  const page = () => <MemoryRouter><AuthContext.Provider value={{ user: { username: 'alice' } }}><PokerTable /></AuthContext.Provider></MemoryRouter>;
+  useGameMock.mockReturnValue(baseT());
+  const { rerender } = render(page());
+  const region = screen.getByRole('status');
+  expect(region).toBeEmptyDOMElement();
+  useGameMock.mockReturnValue(baseT({ showdown: { winners: [{ id: 'p2', name: 'Bob', lastWinAmount: 40 }], bestHand: null } }));
+  rerender(page());
+  expect(region).toHaveTextContent('Bob wins 40. Everyone else folded');
+});
+
 it('sends someone the host removed home at once, not after the hand', () => {
   navigate.mockClear();
   useGameMock.mockReturnValue(baseT({ hero: { ...baseGame.players[0], leaving: true } }));

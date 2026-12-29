@@ -16,7 +16,7 @@ export default function Invite() {
   const { code } = useParams();
   const { isLoggedIn } = useContext(AuthContext);
   const navigate = useNavigate();
-  const { data, error } = useQuery(TABLE_BY_CODE, { variables: { code }, fetchPolicy: 'network-only' });
+  const { data, error, refetch } = useQuery(TABLE_BY_CODE, { variables: { code }, fetchPolicy: 'network-only' });
   const table = data?.tableByCode;
   const full = !!table && table.playerCount >= table.maxPlayers && !table.isYourGame;
   const watching = useRef(false);
@@ -30,7 +30,7 @@ export default function Invite() {
   let body;
   if (error) {
     body = (
-      <Empty drawing="table" title="Table not found" text={error.message}>
+      <Empty drawing="table" error={error} onRetry={refetch} title="Table not found" text={error.message}>
         <div className="w-full max-w-sm mt-4 text-left"><CodeEntry /></div>
       </Empty>
     );

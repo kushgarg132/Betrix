@@ -75,8 +75,14 @@ describe('Invite', () => {
     expect(await screen.findByText(/sit: undefined, watch: true/i)).toBeInTheDocument();
   });
 
+  it('does not call a table missing when the connection failed', async () => {
+    open({ error: new Error('Failed to fetch') });
+    expect(await screen.findByRole('heading', { name: 'Could not load this page' })).toBeInTheDocument();
+    expect(screen.queryByText('Table not found')).not.toBeInTheDocument();
+  });
+
   it('explains a code that leads nowhere', async () => {
-    open({ error: new Error('No table has this code. It may have closed.') });
+    open({ result: { errors: [{ message: 'No table has this code. It may have closed.', extensions: { classification: 'NOT_FOUND' } }] } });
     expect(await screen.findByText(/no table has this code/i)).toBeInTheDocument();
     expect(sessionStorage.getItem('invite')).toBeNull();
   });

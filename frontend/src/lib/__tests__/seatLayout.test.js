@@ -39,6 +39,22 @@ describe('seatLayout', () => {
     expect(Math.max(...others.map((s) => s.left))).toBeLessThan(95);
   });
 
+  it('keeps all six in view for a watcher on a phone on its side', () => {
+    const lefts = seatLayout(6, -1, 'short').map((s) => s.left);
+    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(10);
+    expect(Math.max(...lefts)).toBeLessThanOrEqual(90);
+  });
+
+  it('seats people all round an upright table for a watcher, never beside the board', () => {
+    for (let n = 1; n <= 6; n++) {
+      for (const s of seatLayout(n, -1)) {
+        expect(s.left).toBeGreaterThan(10);
+        expect(s.left).toBeLessThan(90);
+        expect(s.top < 45 || s.top > 70).toBe(true); // the board lies between
+      }
+    }
+  });
+
   it('is empty for no seats', () => {
     expect(seatLayout(0, -1)).toEqual([]);
   });

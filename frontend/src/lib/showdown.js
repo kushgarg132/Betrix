@@ -1,3 +1,6 @@
+import { formatChips } from './utils';
+import { describeHand } from './handName';
+
 export const cardKey = (c) => `${c.rank}-${c.suit}`;
 
 export const HAND_RANK_LABEL = {
@@ -14,4 +17,20 @@ export function showdownHighlight(showdown) {
 
 export function winnerIds(showdown) {
   return new Set((showdown?.winners || []).map((w) => w.id));
+}
+
+/** A result in words: who won, how much in all, and with what. */
+export function describeResult(showdown, heroId) {
+  const winners = showdown.winners || [];
+  const won = winners.map((w) => w.lastWinAmount || 0);
+  const you = (w) => w.id === heroId;
+  // Sharing a pot leaves at most an odd chip per pot between them; anything more means different pots
+  const shared = Math.max(...won) - Math.min(...won) <= 5;
+  const names = !winners.length ? 'Nobody wins'
+    : winners.length === 1 ? (you(winners[0]) ? 'You win' : `${winners[0].name} wins`)
+      : shared ? `${winners.map((w) => (you(w) ? 'You' : w.name)).join(' and ')} split`
+        : winners.map((w, i) => `${you(w) ? (i ? 'you win' : 'You win') : `${w.name} wins`} ${formatChips(won[i])}`).join(', ');
+  const amount = formatChips(won.reduce((sum, n) => sum + n, 0));
+  const how = showdown.bestHand ? describeHand(showdown.bestHand) : 'Everyone else folded';
+  return { names, amount, how, line: `${names}${winners.length > 1 && !shared ? '' : ` ${amount}`}. ${how}` };
 }
