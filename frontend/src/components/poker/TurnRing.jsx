@@ -1,39 +1,26 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { turnProgress } from '@/lib/turnProgress';
 
-/** Countdown ring around the acting seat. Re-renders ~4x a second; stops when there is no deadline. */
-export default function TurnRing({ deadline, timeoutSeconds, size = 56, isHero = false }) {
+/** Time left for whoever has to act, looked at four times a second; it stands still without a deadline. */
+export function useTurnClock(deadline, timeoutSeconds) {
   const [now, setNow] = useState(() => Date.now());
-  const buzzed = useRef(null);
-
   useEffect(() => {
     if (!deadline) return;
+    setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(id);
   }, [deadline]);
+  return turnProgress(deadline, timeoutSeconds, now);
+}
 
-  useEffect(() => {
-    if (isHero && deadline && buzzed.current !== deadline) {
-      buzzed.current = deadline;
-      navigator.vibrate?.(60);
-    }
-  }, [isHero, deadline]);
-
-  const { fraction, urgent, remainingMs } = turnProgress(deadline, timeoutSeconds, now);
-  const r = size / 2 - 3;
-  const c = 2 * Math.PI * r;
-  const color = urgent ? 'var(--color-oxblood)' : 'var(--color-ember)';
-
+/** Ring around the picture of whoever has to act. */
+export default function TurnRing({ deadline, timeoutSeconds }) {
+  const { fraction } = useTurnClock(deadline, timeoutSeconds);
   return (
-    <svg width={size} height={size} className="absolute -inset-1 -rotate-90 pointer-events-none" aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-border-strong)" strokeWidth="3" />
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round"
-        strokeDasharray={c} strokeDashoffset={c * (1 - fraction)}
-        style={{
-          filter: urgent ? undefined : `drop-shadow(0 0 4px ${color})`,
-          transition: 'stroke-dashoffset 250ms linear',
-        }} />
-      {remainingMs != null && urgent && <title>{Math.ceil(remainingMs / 1000)}s left</title>}
+    <svg viewBox="0 0 100 100" className="absolute -inset-[9%] size-[118%] -rotate-90 pointer-events-none" aria-hidden="true">
+      <circle cx="50" cy="50" r="47" fill="none" stroke="var(--color-border-strong)" strokeWidth="5" />
+      <circle cx="50" cy="50" r="47" fill="none" stroke="var(--color-ember)" strokeWidth="5" pathLength="1"
+        strokeDasharray="1" strokeDashoffset={1 - fraction} style={{ transition: 'stroke-dashoffset 250ms linear' }} />
     </svg>
   );
 }

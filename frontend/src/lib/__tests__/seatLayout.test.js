@@ -2,32 +2,34 @@ import { describe, expect, it } from 'vitest';
 import { seatLayout } from '../seatLayout';
 
 describe('seatLayout', () => {
-  for (let n = 2; n <= 9; n++) {
-    for (let hero = 0; hero < n; hero++) {
-      it(`puts the hero bottom-center with ${n} seats (hero ${hero})`, () => {
-        const seats = seatLayout(n, hero);
-        expect(seats).toHaveLength(n);
-        expect(seats[hero].left).toBeCloseTo(50, 5);
-        const maxTop = Math.max(...seats.map((s) => s.top));
-        expect(seats[hero].top).toBeCloseTo(maxTop, 5);
+  for (const orientation of ['portrait', 'landscape']) {
+    for (let n = 2; n <= 6; n++) {
+      it(`${orientation}, ${n} seats: everyone but the hero, clockwise, clear of the hero's cards`, () => {
+        for (let hero = 0; hero < n; hero++) {
+          const seats = seatLayout(n, hero, orientation);
+          expect(seats).toHaveLength(n);
+          expect(seats[hero]).toBeNull();
+          const others = Array.from({ length: n - 1 }, (_, i) => seats[(hero + 1 + i) % n]);
+          others.forEach((s, i) => {
+            expect(s.left).toBeGreaterThan(4);
+            expect(s.left).toBeLessThan(96);
+            expect(s.top).toBeGreaterThan(4);
+            expect(Math.hypot(s.left - 50, s.top - 100)).toBeGreaterThan(25);
+            if (i) expect(s.left).toBeGreaterThan(others[i - 1].left); // the hero's left, over the top, to the right
+          });
+        }
       });
     }
   }
 
-  it('places seats clockwise from the hero and keeps them inside the box', () => {
-    const seats = seatLayout(6, 2);
-    for (const s of seats) {
-      expect(s.left).toBeGreaterThanOrEqual(0);
-      expect(s.left).toBeLessThanOrEqual(100);
-      expect(s.top).toBeGreaterThanOrEqual(0);
-      expect(s.top).toBeLessThanOrEqual(100);
-    }
-    // next seat clockwise from bottom-center is to the left on screen (dealing order)
-    expect(seats[3].left).toBeLessThan(50);
+  it('puts a single opponent opposite the hero', () => {
+    expect(seatLayout(2, 0)[1].left).toBeCloseTo(50, 5);
   });
 
-  it('with no hero seat, index 0 takes the bottom', () => {
-    expect(seatLayout(4, -1)[0].left).toBeCloseTo(50, 5);
+  it('gives a watcher a seat for everyone', () => {
+    const seats = seatLayout(6, -1, 'landscape');
+    expect(seats.every(Boolean)).toBe(true);
+    expect(seats[0].left).toBeLessThan(50);
   });
 
   it('is empty for no seats', () => {

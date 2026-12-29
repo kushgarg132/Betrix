@@ -17,6 +17,7 @@ export default function PokerTable() {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const desktop = useMediaQuery('(min-width: 1024px)');
+  const wide = useMediaQuery('(min-aspect-ratio: 1/1)');
   const connection = useConnectionStatus();
   const { sit, watch } = useLocation().state ?? {};
   const watching = !!watch;
@@ -49,7 +50,7 @@ export default function PokerTable() {
   if (t.status !== 'ready') {
     return (
       <div className="min-h-dvh flex flex-col items-center justify-center gap-6 p-6" aria-busy="true">
-        <Skeleton className="w-full max-w-sm aspect-[3/4] rounded-[50%]" />
+        <Skeleton className="w-full max-w-sm aspect-[3/4] rounded-full" />
         <p className="text-text-muted text-sm">{watching ? 'Opening the table…' : 'Taking a seat…'}</p>
       </div>
     );
@@ -75,14 +76,12 @@ export default function PokerTable() {
         isHost={isHost} onHost={() => setHostOpen(true)}
         onOpenChat={() => setChatOpen(true)} unread={t.chat.length - seenChat} />
       <div className="flex-1 flex min-h-0">
-        <main className="flex-1 flex flex-col min-h-0">
-          <div className="flex-1 flex items-center justify-center min-h-0 mx-4 mt-6 mb-16 lg:mb-10 [container-type:size]">
-            <div className="w-[min(100cqw,75cqh)] lg:w-[min(100cqw,160cqh)] max-w-md lg:max-w-4xl">
-              <TableScene game={t.game} heroIndex={t.heroIndex} hand={t.hand} shown={t.shown} reactions={t.reactions}
-                showdown={revealing ? revealPayload : null}
-                onShowdownDone={() => { setRevealing(false); setRevealPayload(null); t.clearShowdown(); }}
-                orientation={desktop ? 'landscape' : 'portrait'} />
-            </div>
+        <main className="flex-1 flex flex-col min-w-0 min-h-0">
+          <div className="flex-1 min-h-0 table-space">
+            <TableScene game={t.game} heroIndex={t.heroIndex} hand={t.hand} shown={t.shown} reactions={t.reactions}
+              showdown={revealing ? revealPayload : null}
+              onShowdownDone={() => { setRevealing(false); setRevealPayload(null); t.clearShowdown(); }}
+              orientation={wide ? 'landscape' : 'portrait'} />
           </div>
           {watching ? (
             <WatchBar game={t.game} onSit={() => navigate(`/game/${gameId}`, { replace: true, state: { sit: true } })} />

@@ -1,48 +1,28 @@
 import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { formatChips } from '@/lib/utils';
-import { HAND_RANK_LABEL } from '@/lib/showdown';
+import { describeHand } from '@/lib/handName';
 
-/**
- * Banner over the table center (rendered inside TableScene's box, not a modal). Auto-dismisses
- * after 3s or on tap; `showdown` is null-guarded by the caller so this only mounts while live.
- */
+/** Who won, in the place of the pot. Goes away after three seconds, or when tapped. */
 export default function ShowdownReveal({ showdown, onDone }) {
   useEffect(() => {
     const id = setTimeout(onDone, 3000);
     return () => clearTimeout(id);
   }, [showdown, onDone]);
 
-  const winners = showdown?.winners || [];
-  const bestHand = showdown?.bestHand;
-  const total = winners.reduce((sum, w) => sum + (w.lastWinAmount || 0), 0);
-  const winnerNames = winners.map((w) => w.name).join(' & ') || 'No one';
-  const sentence = `${winnerNames} ${winners.length > 1 ? 'split' : 'wins'} ${formatChips(total)}`;
+  const winners = showdown.winners || [];
+  const amount = formatChips(winners.reduce((sum, w) => sum + (w.lastWinAmount || 0), 0));
+  const names = `${winners.map((w) => w.name).join(' and ') || 'Nobody'} ${winners.length > 1 ? 'split' : 'wins'}`;
+  const how = showdown.bestHand ? describeHand(showdown.bestHand) : 'Everyone else folded';
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.85 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
-    >
-      <button
-        type="button"
-        onClick={onDone}
-        aria-label="Dismiss result"
-        className="pointer-events-auto flex flex-col items-center gap-1.5 px-6 py-4 rounded-2xl bg-seat border border-border-strong text-center"
-      >
-        <span className="text-sm font-semibold text-text">{sentence}</span>
-        {!bestHand && <span className="text-xs text-text-muted">Everyone else folded</span>}
-        {bestHand && (
-          <span
-            className="font-display text-2xl text-text"
-          >
-            {HAND_RANK_LABEL[bestHand.rank]}
-          </span>
-        )}
-      </button>
-      <div aria-live="polite" className="sr-only">{sentence}</div>
-    </motion.div>
+    <motion.button type="button" onClick={onDone} aria-label={`${names} ${amount}. ${how}. Dismiss result`}
+      initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, ease: 'easeOut' }}
+      className="pointer-events-auto cursor-pointer flex flex-col items-center max-w-full px-3">
+      <span className="t-name font-medium">{names}</span>
+      <span className="figure text-[5.4em] in-data-[shape=landscape]:text-[7.4em] leading-none">{amount}</span>
+      <span className="t-name font-medium mt-1">{how}</span>
+      <span aria-live="polite" className="sr-only">{names} {amount}</span>
+    </motion.button>
   );
 }

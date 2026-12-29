@@ -5,16 +5,11 @@ export function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
 
-function compact(n, div, suffix) {
-  return `${(n / div).toFixed(1).replace(/\.0$/, '')}${suffix}`;
-}
-
-// Play money: plain chip counts, never a currency sign.
+// Play money: plain chip counts, never a currency sign. In full below a million.
 export function formatChips(amount) {
   if (amount == null) return '—';
-  if (amount >= 1_000_000) return compact(amount, 1_000_000, 'M');
-  if (amount >= 1_000)     return compact(amount, 1_000, 'K');
-  return amount.toLocaleString();
+  if (amount >= 1_000_000) return `${Number((amount / 1_000_000).toFixed(2))}M`;
+  return amount.toLocaleString('en-US');
 }
 
 // Everyone buys in for 10,000, so the big blind goes up to 1,000

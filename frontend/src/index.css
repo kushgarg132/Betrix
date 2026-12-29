@@ -83,6 +83,61 @@ button, [role="button"], a, input, select, textarea {
   color: var(--color-text);
 }
 
+/* ─── The lit table ───────────────────────────────────── */
+@property --heat {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+/* One em is 10px on the drawing (390x594 upright, 1090x694 wide): everything on the table is sized in it. */
+.table-space { container-type: size; display: grid; place-items: center; }
+.table-box {
+  position: relative;
+  width: min(100cqw, 110cqh);
+  height: 100cqh;
+  font-size: min(100cqw / 39, 100cqh / 59.4, 13px);
+}
+.table-box[data-shape='landscape'] {
+  width: min(100cqw, 165cqh);
+  font-size: min(100cqw / 109, 100cqh / 69.4, 12px);
+}
+.table-box :is(.t-name) { font-size: max(12px, 1.4em); }
+.table-box :is(.t-note) { font-size: max(12px, 1.3em); }
+
+.table-rim {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  width: 128%;
+  height: 84%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: conic-gradient(from 270deg,
+    var(--color-oxblood) 0 min(var(--heat), 90deg),
+    var(--color-ember) min(var(--heat), 90deg) var(--heat),
+    #3d2519 var(--heat));
+  transition: --heat 600ms var(--ease-out-expo);
+}
+.table-box[data-shape='landscape'] .table-rim { top: 47.5%; width: 86.5%; height: 82%; }
+.table-rim::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 44%, #6b3a1e, #341a10 55%, #160c09);
+}
+.table-rim::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 44%, #a85a2c, #5a2c17 55%, #24120c);
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+.table-rim[data-won]::after { opacity: 1; }
+
 /* ─── Custom utilities ────────────────────────────────── */
 @layer utilities {
   .text-balance { text-wrap: balance; }
