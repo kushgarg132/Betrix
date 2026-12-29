@@ -45,7 +45,7 @@ export default function Profile() {
       ) : (
         <div className="space-y-6">
           <Drawing name="night" />
-          <p className="text-text-muted">Your results appear here after your first hand.</p>
+          <p className="text-text-muted">{isGuest ? 'Each night has its own recap. With an account, your totals over all nights appear here.' : 'Your results appear here after your first hand.'}</p>
         </div>
       )}
 

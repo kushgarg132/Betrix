@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@apollo/client/react';
 import { AuthContext } from '@/context/AuthContext';
@@ -20,7 +20,6 @@ export default function Home() {
   const { isLoggedIn, user } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
-  const starting = useRef(false); // a guest signed in by pressing "Start a night"
 
   const isMember = isLoggedIn && !!user && !user.roles?.includes('GUEST');
   const { data } = useQuery(GET_GAMES, { skip: !isLoggedIn, pollInterval: 30000 });
@@ -29,12 +28,12 @@ export default function Home() {
   const clubs = (isMember && clubData?.myClubs) || [];
   const { openCreate, createModal } = useCreateTable(clubs);
 
-  const session = useSignIn(() => {
+  const session = useSignIn((asGuest) => {
     // Google's full-page sign-in always returns here, also when it started from an invite
     const back = location.state?.from || sessionStorage.getItem('invite');
     sessionStorage.removeItem('invite');
-    if (back) navigate(back, { replace: true });
-    else if (starting.current) openCreate();
+    if (asGuest) openCreate(); // they pressed "Start a night"
+    else if (back) navigate(back, { replace: true });
   });
 
   // Installed app: back from Google's page with the token in the URL. A guest who chose Google is
@@ -84,7 +83,7 @@ export default function Home() {
               </>
             ) : (
               <>
-                <SignIn session={session} guestLabel="Start a night" onGuest={() => { starting.current = true; }} />
+                <SignIn session={session} guestLabel="Start a night" />
                 <div className="pt-3 space-y-2">
                   <p className="text-text-muted text-sm">Got a code from a friend?</p>
                   <CodeEntry />

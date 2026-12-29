@@ -51,7 +51,8 @@ export default function Night() {
   }
 
   const you = night.results.find((r) => r.isYou);
-  const headline = !you ? `${night.results[0]?.name} won the night`
+  const winner = night.results[0]?.net > 0 ? night.results[0] : null;
+  const headline = !you ? (winner ? `${winner.name} won the night` : 'Everyone broke even')
     : you.net > 0 ? `You won ${you.net.toLocaleString('en-US')}`
       : you.net < 0 ? `You lost ${(-you.net).toLocaleString('en-US')}` : 'You broke even';
 
@@ -63,7 +64,6 @@ export default function Night() {
     } catch (e) { toast.error(e.message); setOpening(false); }
   };
 
-  const winner = night.results[0]?.net > 0 ? night.results[0] : null;
   const row = 'inline-flex min-h-11 items-center text-sm underline underline-offset-4 decoration-border-strong hover:decoration-text';
 
   return (

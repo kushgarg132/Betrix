@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AuthContext } from '@/context/AuthContext';
@@ -35,6 +35,8 @@ export default function PokerTable() {
   const [revealPayload, setRevealPayload] = useState(null);
   const [lastHand, setLastHand] = useState(null);
 
+  const { clearShowdown } = t;
+  const endReveal = useCallback(() => { setRevealing(false); setRevealPayload(null); clearShowdown(); }, [clearShowdown]);
   useEffect(() => { if (t.showdown) { setRevealPayload(t.showdown); setLastHand(t.showdown); setRevealing(true); } }, [t.showdown]);
   useEffect(() => { if (chatOpen || desktop) setSeenChat(t.chat.length); }, [chatOpen, desktop, t.chat.length]);
   useEffect(() => {
@@ -84,7 +86,7 @@ export default function PokerTable() {
           <div className="flex-1 min-h-0 table-space">
             <TableScene game={t.game} heroIndex={t.heroIndex} hand={t.hand} shown={t.shown} reactions={t.reactions}
               showdown={revealing ? revealPayload : null}
-              onShowdownDone={() => { setRevealing(false); setRevealPayload(null); t.clearShowdown(); }}
+              onShowdownDone={endReveal}
               orientation={wide ? (short ? 'short' : 'landscape') : 'portrait'}>
               {!desktop && t.hero && <ReactButton onReact={react} />}
             </TableScene>

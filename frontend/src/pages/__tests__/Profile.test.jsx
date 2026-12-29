@@ -42,5 +42,6 @@ describe('Profile', () => {
     renderProfile({ name: 'Guest123', username: 'guest-abc', roles: ['GUEST'], handsPlayed: 0, handsWon: 0, winRate: 0, netProfit: 0 });
     expect(screen.getByText(/sign in with google to keep your results/i)).toBeInTheDocument();
     expect(screen.getByText('Guest')).toBeInTheDocument();
+    expect(screen.queryByText(/after your first hand/i)).not.toBeInTheDocument(); // a guest's profile never counts
   });
 });

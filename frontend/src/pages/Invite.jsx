@@ -24,8 +24,8 @@ export default function Invite() {
   const session = useSignIn(() => { sessionStorage.removeItem('invite'); enter(full || watching.current); });
 
   useEffect(() => {
-    if (!isLoggedIn) sessionStorage.setItem('invite', `/t/${code}`);
-  }, [isLoggedIn, code]);
+    if (!isLoggedIn && table) sessionStorage.setItem('invite', `/t/${code}`);
+  }, [isLoggedIn, !!table, code]);
 
   let body;
   if (error) {

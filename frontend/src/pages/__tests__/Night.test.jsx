@@ -63,6 +63,11 @@ describe('Night', () => {
     expect(screen.queryByText('won the night')).not.toBeInTheDocument();
   });
 
+  it('names no winner to someone who did not play when everyone broke even', async () => {
+    open([asked({ result: { data: { night: { ...night, results: [row('Asha', 0), row('Ravi', 0)] } } } })]);
+    expect(await screen.findByRole('heading', { name: 'Everyone broke even' })).toBeInTheDocument();
+  });
+
   it('offers guests to keep their results, and only the host with an account a club', async () => {
     open([asked({ result: { data: { night } } })]);
     expect(await screen.findByText(/keep your results/i)).toBeInTheDocument();

@@ -213,7 +213,7 @@ function MyMove({ game, hero, actions, disabled, myChips, currentBet, already, c
                 ))}
               </div>
               <Slider aria-label="Raise to" min={least} max={most} step={step} value={[amount]} disabled={disabled}
-                onValueChange={([v]) => pick(v + step > most ? most : v)}
+                onValueChange={([v]) => pick(v > amount && v + step > most ? most : v)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); raise(); } }} />
             </div>
           )}

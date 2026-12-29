@@ -61,7 +61,8 @@ under the action panel. There are three shapes, chosen by the shape of the scree
 
 - The **rim** shows how big the pot is: it fills with oxblood, then ember. When you win, the table lights up.
 - Friends sit on an arc: picture, name, chips, and in words what they are doing. The bet stands under the chips on
-  a phone and on the felt on a computer. It never covers a picture.
+  a phone and on the felt on a computer. It never covers a picture. On an upright phone the dealer and blind marks
+  sit on the outer side of the picture.
 - Your turn is an ember line along the top of the action panel. Someone else's is a ring round their picture.
 - The name of your hand is always in the panel. Winning cards rise with an ember ring and the rest go dim.
 

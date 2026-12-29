@@ -100,6 +100,16 @@ describe('Home, signed out', () => {
     expect(guestLogin).toHaveBeenLastCalledWith('Asha', '3');
   });
 
+  it('starts the night you asked for, not an invite you opened earlier', async () => {
+    guestLogin.mockResolvedValueOnce({ token: 'jwt-1' });
+    sessionStorage.setItem('invite', '/t/ABC234');
+    renderHome();
+    await userEvent.type(screen.getByLabelText(/your name/i), 'Asha');
+    await userEvent.click(screen.getByRole('button', { name: 'Start a night' }));
+    expect(await screen.findByRole('button', { name: 'Open the table' })).toBeInTheDocument();
+    expect(sessionStorage.getItem('invite')).toBeNull();
+  });
+
   it('shows why a sign-in failed', async () => {
     guestLogin.mockRejectedValueOnce(new Error('Guest login failed.'));
     renderHome();

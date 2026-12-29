@@ -71,6 +71,16 @@ describe('ActionBar', () => {
     expect(a.bet).toHaveBeenCalledWith(1000);
   });
 
+  it('steps down from all in with the arrow keys when the stack is uneven', async () => {
+    bar({ currentBet: 200, minRaiseAmount: 100, bigBlindAmount: 100, currentBettingRound: { bets: { p1: 0 } } }, { chips: 1070 }, actions());
+    await userEvent.click(screen.getByRole('button', { name: 'All in' }));
+    screen.getByRole('slider').focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('button', { name: /raise to 1,000/i })).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('button', { name: /^all in 1,070/i })).toBeInTheDocument();
+  });
+
   it('forgets the amount when the bet to beat changes', async () => {
     const { rerender } = bar(raised, {}, actions());
     await userEvent.click(screen.getByRole('button', { name: 'All in' }));

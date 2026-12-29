@@ -20,7 +20,13 @@ export default function PlayerSeat({ player, place, shape, isTurn, isDealer, isW
   // On the wide table there is room to put the bet on the felt, a fifth of the way to the middle
   const felt = landscape && { left: `${(50 - place.left) * 0.2}cqw`, top: `${(52 - place.top) * 0.24}cqh` };
 
-  const marker = (where) => <AnimatePresence>{bet > 0 && <span key="bet" className={cn('absolute', where)}><Bet amount={bet} /></span>}</AnimatePresence>;
+  // On an upright phone the two seats above the side ones lean their bets inwards, and marks sit on the
+  // outer side, so nothing covers the neighbour's picture
+  const side = Math.sign(Math.round(place.left - 50));
+  const nudge = Math.abs(place.left - 50) < 33 ? -8 * side : 0;
+  const outer = !short && !landscape && side && (side < 0 ? '-left-2' : '-right-2');
+
+  const marker = (where, style) => <AnimatePresence>{bet > 0 && <span key="bet" className={cn('absolute', where)} style={style}><Bet amount={bet} /></span>}</AnimatePresence>;
 
   return (
     <div role="group" aria-label={player.name} className="absolute z-10" style={{ left: `${place.left}%`, top: `${place.top}%` }}>
@@ -31,19 +37,18 @@ export default function PlayerSeat({ player, place, shape, isTurn, isDealer, isW
             <span className="size-full flex items-center justify-center font-medium text-[max(13px,2em)]"><PlayerAvatar avatar={player.avatar} name={player.name} /></span>
           </div>
           {isTurn && <TurnRing deadline={deadline} timeoutSeconds={usingTimeBank ? player.timeBankMs / 1000 : timeoutSeconds} />}
-          {isDealer && !cards?.length && <Dealer className="absolute -top-1 -right-2" />}
-          {blind && !cards?.length && <Blind kind={blind} className="absolute -top-1 -left-2" />}
+          {isDealer && !cards?.length && <Dealer className={cn('absolute -top-1', outer || '-right-2')} />}
+          {blind && !cards?.length && <Blind kind={blind} className={cn('absolute -top-1', outer || '-left-2')} />}
           {cards?.length > 0 && (
-            <div className="absolute inset-0 flex items-center justify-center gap-1">
+            <div className={cn('absolute inset-0 flex items-center gap-1', short ? 'justify-end' : 'justify-center')}>
               {cards.map((c, i) => c && (
                 <PokerCard key={i} card={c} className={landscape ? 'w-[4.6em]' : short ? 'w-[3em]' : 'w-[4.2em]'}
                   highlighted={!!highlight?.has(cardKey(c))} dimmed={!!highlight && !highlight.has(cardKey(c))} />
               ))}
             </div>
           )}
-          {short && marker('left-1/2 -bottom-2 -translate-x-1/2')}
         </div>
-        <div className={short ? 'w-[68px]' : 'contents'}>
+        <div className={short ? 'relative w-[68px]' : 'contents'}>
         <div className={cn('t-name leading-tight font-medium flex items-baseline gap-1', !short && 'mt-1.5', landscape ? 'max-w-[max(96px,9em)]' : 'max-w-[max(80px,6.4em)]', quiet ? 'text-text-muted' : 'text-text')}>
           <span className="truncate" title={player.name}>{player.name}</span>
           {player.isBot && <span className="text-xs text-text-muted font-normal">bot</span>}
@@ -51,8 +56,9 @@ export default function PlayerSeat({ player, place, shape, isTurn, isDealer, isW
         <div className="t-note leading-tight tabular-nums whitespace-nowrap text-text-muted">
           {state ? <span className={cn(!quiet && 'text-text')}>{state}</span> : formatChips(player.chips)}
         </div>
+        {short && marker('-left-1 top-full mt-0.5')}
         </div>
-        {!short && !landscape && marker('left-1/2 top-full mt-1 -translate-x-1/2')}
+        {!short && !landscape && marker('left-1/2 top-full mt-1 -translate-x-1/2', { marginLeft: nudge })}
       </div>
       <AnimatePresence>
         {bet > 0 && felt && <span key="bet" className="absolute" style={felt}><Bet amount={bet} className="-translate-x-1/2 -translate-y-1/2 text-[max(14px,2em)]" /></span>}

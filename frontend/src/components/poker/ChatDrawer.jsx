@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -42,13 +43,20 @@ function LastHand({ result }) {
 
 function ChatPanel({ messages, heroId, onSend, onReact, lastHand }) {
   const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
   const end = useRef(null);
   useEffect(() => { end.current?.scrollIntoView?.({ block: 'nearest' }); }, [messages.length]);
-  const send = (e) => {
+  const send = async (e) => {
     e.preventDefault();
-    if (!text.trim()) return;
-    onSend(text.trim());
-    setText('');
+    if (!text.trim() || sending) return;
+    setSending(true);
+    try {
+      await onSend(text.trim());
+      setText((now) => (now === text ? '' : now)); // they may have started the next one
+    } catch {
+      toast.error('Your message was not sent. Try again.');
+    }
+    setSending(false);
   };
   return (
     <div className="flex flex-col h-full min-h-0">

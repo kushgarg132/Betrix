@@ -13,12 +13,13 @@ vi.mock('react-router-dom', async () => {
   return { ...actual, useNavigate: () => navigate, useParams: () => ({ gameId: 'g1' }) };
 });
 
+const doneHandlers = vi.hoisted(() => []);
 const useGameMock = vi.fn();
 vi.mock('@/hooks/useGame', () => ({ useGame: (...args) => useGameMock(...args) }));
 vi.mock('@/hooks/useConnectionStatus', () => ({ useConnectionStatus: () => 'online' }));
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: () => false }));
 vi.mock('@/components/poker/TableScene', () => ({
-  default: ({ showdown, onShowdownDone }) => (
+  default: ({ showdown, onShowdownDone }) => { doneHandlers.push(onShowdownDone); return (
     <div>
       {showdown && (
         <div>
@@ -27,7 +28,7 @@ vi.mock('@/components/poker/TableScene', () => ({
         </div>
       )}
     </div>
-  ),
+  ); },
 }));
 vi.mock('@/components/poker/ActionBar', () => ({ default: () => <div>ActionBar</div> }));
 vi.mock('@/components/poker/TableTopBar', () => ({ default: () => <div>TopBar</div> }));
@@ -80,6 +81,17 @@ describe('PokerTable showdown reveal caching (I1)', () => {
     expect(screen.queryByText(/showdown:/i)).not.toBeInTheDocument();
     expect(clearShowdown).toHaveBeenCalled();
   });
+});
+
+it('does not restart the three seconds of a result when the table changes under it', () => {
+  doneHandlers.length = 0;
+  const clearShowdown = vi.fn();
+  const page = () => <MemoryRouter><AuthContext.Provider value={{ user: { username: 'alice' } }}><PokerTable /></AuthContext.Provider></MemoryRouter>;
+  useGameMock.mockReturnValue(baseT({ showdown: { marker: 'hand-1', winners: [] }, clearShowdown }));
+  const { rerender } = render(page());
+  useGameMock.mockReturnValue(baseT({ clearShowdown, game: { ...baseGame, status: 'FLOP_BETTING' } }));
+  rerender(page());
+  expect(new Set(doneHandlers).size).toBe(1); // ShowdownReveal's timer starts again when this changes
 });
 
 it('sends someone the host removed home at once, not after the hand', () => {

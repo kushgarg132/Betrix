@@ -14,18 +14,18 @@ const lastGuest = () => {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 };
 
-/** Stores the session, then calls onDone. Shared by the sign-in options and the return from Google's page. */
+/** Stores the session, then calls onDone(asGuest). Shared by the sign-in options and the return from Google's page. */
 export function useSignIn(onDone) {
   const { login } = useContext(AuthContext);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const signIn = async (getToken) => {
+  const signIn = async (getToken, asGuest = false) => {
     setError(null); setBusy(true);
     try {
       const { token } = await getToken();
       await login(token);
-      onDone();
+      onDone(asGuest);
     } catch (e) {
       setError(e.message || 'Sign-in failed. Try again.');
     } finally {
@@ -36,10 +36,10 @@ export function useSignIn(onDone) {
 }
 
 /**
- * Play as a guest with a name and a picture, or with Google. onGuest hears that the guest way was used;
+ * Play as a guest with a name and a picture, or with Google.
  * onWatch adds a second guest way in, and hears which one it was.
  */
-export default function SignIn({ session, guestLabel, onGuest, onWatch }) {
+export default function SignIn({ session, guestLabel, onWatch }) {
   const { signIn, busy, error, setError } = session;
   const { guestLogin, googleLogin } = useAuth();
   const [name, setName] = useState(() => lastGuest().name || '');
@@ -49,9 +49,8 @@ export default function SignIn({ session, guestLabel, onGuest, onWatch }) {
   const playAsGuest = (e) => {
     e.preventDefault();
     if (!ready || busy) return;
-    onGuest?.();
     localStorage.setItem(KEY, JSON.stringify({ name: name.trim(), avatar }));
-    signIn(() => guestLogin(name.trim(), avatar));
+    signIn(() => guestLogin(name.trim(), avatar), true);
   };
 
   return (

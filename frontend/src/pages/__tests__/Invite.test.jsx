@@ -45,6 +45,7 @@ describe('Invite', () => {
     open({ result: { data: { tableByCode: table } } });
     expect(await screen.findByRole('heading', { name: /asha/i })).toBeInTheDocument();
     expect(screen.getByText('50/100')).toBeInTheDocument();
+    expect(sessionStorage.getItem('invite')).toBe('/t/ABC234'); // Google's page comes back to Home
 
     await userEvent.type(screen.getByLabelText(/your name/i), 'Ravi');
     await userEvent.click(screen.getByRole('button', { name: /take a seat/i }));
@@ -77,5 +78,6 @@ describe('Invite', () => {
   it('explains a code that leads nowhere', async () => {
     open({ error: new Error('No table has this code. It may have closed.') });
     expect(await screen.findByText(/no table has this code/i)).toBeInTheDocument();
+    expect(sessionStorage.getItem('invite')).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ import { Bet, Blind, Dealer, ReactionBubble } from './TableMarks';
 /** Your own cards at the near edge of the table, with your bet and marks beside them. */
 export default function HeroCards({ shape, cards, folded, bet, isDealer, blind, highlight, reaction, children }) {
   return (
-    <div className={cn('absolute z-20 bottom-[1.5%] flex items-end justify-center gap-[1.2em]', shape === 'short' ? 'left-[62%] right-0' : 'inset-x-0')}>
+    <div className={cn('absolute z-20 bottom-[1.5%] flex items-end justify-center gap-[1.2em]', shape === 'short' ? 'left-[64%] right-0' : 'inset-x-0')}>
       <div className="flex-1 flex flex-wrap items-center justify-end gap-2 self-center">
         {isDealer && <Dealer />}
         {blind && <Blind kind={blind} />}

@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 const MIDDLE = {
   portrait: ['inset-x-[22%] top-[32%] h-[20%] justify-end', 'left-1/2 top-[54.5%] w-[28em]'],
   landscape: ['inset-x-[22%] top-[18%] h-[20%] justify-end', 'left-1/2 top-[40.5%] w-[46em]'],
-  short: ['left-[2%] w-[27%] top-[40%] h-[56%] justify-center', 'left-[46%] top-[45%] w-[29em]'],
+  short: ['left-[2%] w-[20%] top-[40%] h-[56%] justify-center', 'left-[41.5%] top-[45%] w-[29em]'],
 };
 
 /**
