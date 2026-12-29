@@ -1,86 +1,28 @@
 import React, { useContext } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutGrid, User, Shield, LogOut } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AuthContext } from '@/context/AuthContext';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import PlayerAvatar from '@/components/ui/player-avatar';
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel,
-} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { isChromeless, isAdminUser } from './BottomTabBar';
-
-const LINKS = [
-  { to: '/lobby', label: 'Lobby', Icon: LayoutGrid },
-  { to: '/profile', label: 'Profile', Icon: User },
-];
+import { menu } from './BottomTabBar';
 
 export default function TopBar() {
-  const { isLoggedIn, user, logout } = useContext(AuthContext);
+  const { isLoggedIn, user } = useContext(AuthContext);
   const { pathname } = useLocation();
-  const navigate = useNavigate();
-  if (!isLoggedIn || isChromeless(pathname)) return null;
-
-  const isAdmin = isAdminUser(user);
-  const handleLogout = () => {
-    logout();
-    navigate('/');
-  };
+  if (pathname.startsWith('/game/')) return null; // the table has its own bar
 
   return (
-    <header className="sticky top-0 z-40 h-14 flex items-center justify-between px-4 border-b border-border bg-surface/90 backdrop-blur">
-      <Link to="/lobby" className="font-display text-text">
-        BETRIX
-      </Link>
-
-      <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
-        {LINKS.map(({ to, label, Icon }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => cn(
-            'flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius)] text-sm font-medium',
-            isActive ? 'text-text' : 'text-text-muted hover:text-text')}>
-            <Icon size={16} aria-hidden="true" />
-            {label}
-          </NavLink>
-        ))}
-        {isAdmin && (
-          <NavLink to="/admin" className={({ isActive }) => cn(
-            'flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius)] text-sm font-medium',
-            isActive ? 'text-text' : 'text-text-muted hover:text-text')}>
-            <Shield size={16} aria-hidden="true" />
-            Admin
-          </NavLink>
-        )}
-      </nav>
-
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            aria-label="Account menu"
-            className="rounded-full p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
-          >
-            <Avatar className="h-8 w-8">
-              <AvatarFallback><PlayerAvatar avatar={user?.avatarUrl} name={user?.name} /></AvatarFallback>
-            </Avatar>
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
-          <DropdownMenuLabel>{user?.name}</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => navigate('/profile')}>
-            <User size={14} /> Profile
-          </DropdownMenuItem>
-          {isAdmin && (
-            <DropdownMenuItem onClick={() => navigate('/admin')}>
-              <Shield size={14} /> Admin
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={handleLogout} className="text-text ">
-            <LogOut size={14} /> Sign out
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+    <header className="relative z-10 w-full max-w-[90rem] mx-auto h-14 lg:h-19 shrink-0 flex items-center justify-between px-5 lg:px-16">
+      <Link to="/" className="font-display text-2xl lg:text-3xl inline-flex items-center min-h-11">Betrix</Link>
+      {isLoggedIn && (
+        <>
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-8">
+            {menu(user).map(({ to, label }) => (
+              <NavLink key={to} to={to} className={({ isActive }) => cn('inline-flex items-center min-h-11 text-[0.9375rem] font-medium',
+                isActive ? 'text-text' : 'text-text-muted hover:text-text')}>{label}</NavLink>
+            ))}
+          </nav>
+          <span className="lg:hidden text-text-muted text-sm truncate max-w-40">{user?.name}</span>
+        </>
+      )}
     </header>
   );
 }

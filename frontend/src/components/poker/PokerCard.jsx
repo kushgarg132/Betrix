@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { cn, SUIT_SYMBOLS, RANK_DISPLAY, isSuitRed } from '@/lib/utils';
 
-const SIZES = { xs: 'w-8 rounded-[4px]', sm: 'w-13 rounded-[7px]', md: 'w-21 rounded-[10px]', lg: 'w-[110px] lg:w-[132px] rounded-[13px]' };
+const SIZES = { none: '', xs: 'w-8 rounded-[4px]', sm: 'w-13 rounded-[7px]', md: 'w-21 rounded-[10px]', lg: 'w-[110px] lg:w-[132px] rounded-[13px]' };
 const words = (text) => text[0] + text.slice(1).toLowerCase();
 
 /**

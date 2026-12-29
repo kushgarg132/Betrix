@@ -41,7 +41,7 @@ export default function Night() {
           <div className="py-16 text-center space-y-4">
             <h1 className="text-xl font-semibold text-text">You cannot see this night</h1>
             <p className="text-text-muted text-sm">A recap is for the people who played, and for the members of its club.</p>
-            <Link to="/lobby" className="inline-flex h-11 items-center text-text text-sm">Go to the lobby</Link>
+            <Link to="/" className="inline-flex h-11 items-center text-text text-sm">Go home</Link>
           </div>
         ) : <Skeleton className="h-96 w-full" aria-busy="true" />}
       </PageWrapper>
@@ -105,7 +105,7 @@ export default function Night() {
         <p className="text-text-muted text-sm text-center">Everyone who taps it sits at the same new table.</p>
         <div className="flex justify-center gap-6">
           {night.clubId && <Link to={`/club/${night.clubId}`} className="inline-flex h-11 items-center text-text text-sm">Go to the club</Link>}
-          <Link to="/lobby" className="inline-flex h-11 items-center text-text text-sm">Lobby</Link>
+          <Link to="/" className="inline-flex h-11 items-center text-text text-sm">Home</Link>
         </div>
       </div>
 

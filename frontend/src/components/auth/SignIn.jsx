@@ -5,7 +5,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
 import { GUEST_PICTURES } from '@/components/ui/player-avatar';
 import GoogleSignInButton from './GoogleSignInButton';
 import { cn } from '@/lib/utils';
@@ -36,8 +35,11 @@ export function useSignIn(onDone) {
   return { signIn, busy, error, setError };
 }
 
-/** Play as a guest with a name and a picture, or with Google. onWatch adds a second way in, and hears which one was used. */
-export default function SignIn({ session, guestLabel = 'Play as guest', onWatch }) {
+/**
+ * Play as a guest with a name and a picture, or with Google. onGuest hears that the guest way was used;
+ * onWatch adds a second guest way in, and hears which one it was.
+ */
+export default function SignIn({ session, guestLabel, onGuest, onWatch }) {
   const { signIn, busy, error, setError } = session;
   const { guestLogin, googleLogin } = useAuth();
   const [name, setName] = useState(() => lastGuest().name || '');
@@ -47,27 +49,28 @@ export default function SignIn({ session, guestLabel = 'Play as guest', onWatch 
   const playAsGuest = (e) => {
     e.preventDefault();
     if (!ready || busy) return;
+    onGuest?.();
     localStorage.setItem(KEY, JSON.stringify({ name: name.trim(), avatar }));
     signIn(() => guestLogin(name.trim(), avatar));
   };
 
   return (
-    <div className="w-full max-w-xs flex flex-col gap-3">
+    <div className="w-full flex flex-col gap-4">
       <form className="flex flex-col gap-3" onSubmit={playAsGuest}>
         <div className="space-y-1.5">
           <Label htmlFor="guest-name">Your name</Label>
-          <Input id="guest-name" value={name} maxLength={16} autoComplete="nickname" className="h-11"
+          <Input id="guest-name" value={name} maxLength={16} autoComplete="nickname" 
             onChange={(e) => setName(e.target.value)} />
         </div>
         <fieldset>
           <legend className="sr-only">Your picture</legend>
-          <div className="grid grid-cols-6 gap-1.5">
+          <div className="grid grid-cols-6 gap-2">
             {GUEST_PICTURES.map((Picture, i) => {
               const id = String(i + 1);
               return (
                 <label key={id} className={cn(
-                  'h-11 flex items-center justify-center rounded-[var(--radius)] border cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-text',
-                  avatar === id ? 'border-text bg-surface-warm text-text' : 'border-border text-text-muted hover:text-text')}>
+                  'h-11 flex items-center justify-center rounded-full border cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-text',
+                  avatar === id ? 'border-text bg-seat text-text' : 'border-border text-text-muted hover:text-text')}>
                   <input type="radio" name="avatar" className="sr-only" aria-label={`Picture ${id}`}
                     checked={avatar === id} onChange={() => setAvatar(id)} />
                   <Picture size={20} aria-hidden="true" />
@@ -85,9 +88,6 @@ export default function SignIn({ session, guestLabel = 'Play as guest', onWatch 
         )}
       </form>
 
-      <div className="flex items-center gap-3 text-text-muted text-xs">
-        <Separator className="flex-1 w-auto" /> or <Separator className="flex-1 w-auto" />
-      </div>
 
       <GoogleSignInButton onCredential={(idToken) => signIn(() => googleLogin(idToken))} onError={setError} />
 

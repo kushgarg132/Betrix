@@ -40,11 +40,9 @@ describe('GameCard join button', () => {
     expect(button).toBeEnabled();
   });
 
-  it('renders one seat dot per seat, filled for taken seats', () => {
-    render(<MemoryRouter><GameCard game={baseGame} onJoin={() => {}} /></MemoryRouter>);
-    const dots = screen.getAllByTestId('seat-dot');
-    expect(dots).toHaveLength(6);
-    expect(dots.filter((d) => d.dataset.filled === 'true')).toHaveLength(2);
+  it('says how many seats are taken', () => {
+    renderCard(baseGame);
+    expect(screen.getByText(/2 of 6 seated/)).toBeInTheDocument();
   });
 
   it('shows blinds without a currency sign', () => {

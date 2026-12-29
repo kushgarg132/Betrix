@@ -5,7 +5,7 @@ import { AuthContext } from '@/context/AuthContext';
 import { TABLE_BY_CODE } from '@/graphql/queries';
 import SignIn, { useSignIn } from '@/components/auth/SignIn';
 import CodeEntry from '@/components/lobby/CodeEntry';
-import Person from '@/components/ui/person';
+import SmallTable from '@/components/lobby/SmallTable';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatBlinds } from '@/lib/utils';
@@ -29,48 +29,41 @@ export default function Invite() {
   let body;
   if (error) {
     body = (
-      <div className="w-full max-w-xs space-y-4 text-center">
-        <h1 className="text-xl font-semibold text-text">Table not found</h1>
-        <p className="text-text-muted text-sm">{error.message}</p>
+      <div className="space-y-4">
+        <h1 className="font-display text-4xl">Table not found</h1>
+        <p className="text-text-muted">{error.message}</p>
         <CodeEntry />
-        <Link to="/" className="inline-flex h-11 items-center text-text text-sm">Go to the start page</Link>
+        <Link to="/" className="inline-flex min-h-11 items-center underline underline-offset-4 decoration-border-strong hover:decoration-text">Go home</Link>
       </div>
     );
   } else if (!table) {
-    body = <Skeleton className="h-64 w-full max-w-xs" aria-busy="true" />;
+    body = <Skeleton className="h-96 w-full" aria-busy="true" />;
   } else {
     body = (
       <>
-        <div className="w-full max-w-xs space-y-4">
-          <div>
-            <h1 className="font-display text-2xl text-text">{table.hostName}&rsquo;s table</h1>
-            <p className="text-text-muted text-sm mt-1">
-              Blinds <span className="tabular-nums">{formatBlinds(table.smallBlindAmount, table.bigBlindAmount)}</span>
-            </p>
-          </div>
-          {table.players.length === 0
-            ? <p className="text-text-muted text-sm">Nobody is seated yet.</p>
-            : (
-              <ul className="space-y-2" aria-label="Players">
-                {table.players.map((p) => (
-                  <li key={p.name}><Person name={p.name} avatar={p.avatar} note={p.isBot && 'bot'} /></li>
-                ))}
-              </ul>
-            )}
+        <SmallTable players={table.players}>
+          <span className="figure text-3xl sm:text-4xl">{formatBlinds(table.smallBlindAmount, table.bigBlindAmount)}</span>
+          <span className="text-text-muted text-sm">blinds</span>
+        </SmallTable>
+        <div className="mt-4 mb-6">
+          <h1 className="font-display text-4xl sm:text-5xl leading-none break-words">{table.hostName}&rsquo;s table</h1>
+          <p className="text-text-muted mt-3">
+            {full ? 'This table is full. You can still watch.' : table.players.length === 0 ? 'Nobody is seated yet. Play money only.'
+              : `${table.playerCount} of ${table.maxPlayers} seats taken. Play money only.`}
+          </p>
         </div>
-        {full && <p className="text-text">This table is full.</p>}
         {!isLoggedIn ? (
           <SignIn session={session} guestLabel={full ? 'Just watch' : 'Take a seat'}
             onWatch={full ? undefined : (watch) => { watching.current = watch; }} />
         ) : (
-          <div className="w-full max-w-xs flex flex-col gap-2">
+          <div className="flex flex-col gap-2">
             {!full && <Button size="lg" onClick={() => enter(false)}>{table.isYourGame ? 'Back to your seat' : 'Take a seat'}</Button>}
-            {!table.isYourGame && <Button variant="ghost" onClick={() => enter(true)}>Just watch</Button>}
+            {!table.isYourGame && <Button size="lg" variant={full ? 'default' : 'ghost'} onClick={() => enter(true)}>Just watch</Button>}
           </div>
         )}
       </>
     );
   }
 
-  return <main className="min-h-dvh flex flex-col items-center justify-center gap-8 px-4 py-8">{body}</main>;
+  return <main className="flex-1 w-full max-w-md mx-auto px-5 pt-4 pb-12 lg:pt-8">{body}</main>;
 }

@@ -93,6 +93,12 @@ button, [role="button"], a, input, select, textarea {
   initial-value: 0deg;
 }
 
+/* One em is a 43rd of the lamp's width, also for whatever stands in its light */
+@layer components {
+  .lamp { position: relative; container-type: inline-size; aspect-ratio: 430 / 345; }
+  .lamp > * { font-size: calc(100cqw / 43); }
+}
+
 /* One em is 10px on the drawing (390x594 upright, 1090x694 wide): everything on the table is sized in it. */
 .table-space { container-type: size; display: grid; place-items: center; }
 .table-box {
@@ -160,8 +166,10 @@ button, [role="button"], a, input, select, textarea {
   }
   .scrollbar-none::-webkit-scrollbar { display: none; }
 
-  .figure, .font-display { word-spacing: 0.12em; }
+  .figure, .font-display { word-spacing: 0.05em; }
   .figure { font-family: var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+  .net { display: inline-block; }
+  .net::first-letter { font-family: var(--font-sans); font-size: 0.75em; } /* Gloock's plus and minus are hairlines */
   .alert  { border-left: 3px solid var(--color-oxblood); padding-left: 0.75rem; color: var(--color-text); }
 }
 

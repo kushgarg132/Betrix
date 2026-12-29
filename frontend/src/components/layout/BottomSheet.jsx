@@ -10,8 +10,10 @@ export default function BottomSheet({ open, onClose, title, children, className 
     } else {
       document.body.style.overflow = '';
     }
-    return () => { document.body.style.overflow = ''; };
-  }, [open]);
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    if (open) window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+  }, [open, onClose]);
 
   return (
     <AnimatePresence>
@@ -29,6 +31,7 @@ export default function BottomSheet({ open, onClose, title, children, className 
 
           {/* Sheet */}
           <motion.div
+            role="dialog" aria-modal="true" aria-label={title}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}

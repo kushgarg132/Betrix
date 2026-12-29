@@ -1,10 +1,10 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Routes, Route } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'sonner';
 import PokerTable from './pages/PokerTable';
 import Home from './pages/Home';
-import GameLobby from './pages/GameLobby';
+import Clubs from './pages/Clubs';
 import TopBar from './components/layout/TopBar';
 import BottomTabBar from './components/layout/BottomTabBar';
 import Profile from './pages/Profile';
@@ -28,7 +28,8 @@ function App() {
             <Route path="/c/:code" element={<JoinClub />} />
             <Route path="/night/:id" element={<ProtectedRoute><Night /></ProtectedRoute>} />
             <Route path="/club/:id" element={<ProtectedRoute><Club /></ProtectedRoute>} />
-            <Route path="/lobby"   element={<ProtectedRoute><GameLobby /></ProtectedRoute>} />
+            <Route path="/clubs"   element={<ProtectedRoute><Clubs /></ProtectedRoute>} />
+            <Route path="/lobby"   element={<Navigate to="/" replace />} />
             <Route path="/game/:gameId" element={<ProtectedRoute><PokerTable /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/admin"   element={<AdminRoute><AdminPanel /></AdminRoute>} />

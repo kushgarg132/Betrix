@@ -19,9 +19,9 @@ export default function CodeEntry() {
         maxLength={6}
         value={code}
         onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
-        className="flex-1 h-11"
+        className="flex-1 min-w-0 h-13"
       />
-      <Button type="submit" variant="outline" disabled={!ready}>Open table</Button>
+      <Button type="submit" variant="surface" size="lg" disabled={!ready} aria-label="Join with the code">Join</Button>
     </form>
   );
 }

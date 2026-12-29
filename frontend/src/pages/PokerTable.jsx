@@ -39,7 +39,7 @@ export default function PokerTable() {
   useEffect(() => { if (chatOpen || desktop) setSeenChat(t.chat.length); }, [chatOpen, desktop, t.chat.length]);
   useEffect(() => {
     if (t.status === 'recap') navigate(`/night/${gameId}`, { replace: true });
-    if (t.status === 'error') { toast.error(t.error); navigate('/lobby', { replace: true }); }
+    if (t.status === 'error') { toast.error(t.error); navigate('/', { replace: true }); }
   }, [t.status]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // removed by the host during a hand: the server keeps the seat, folded, until the hand is over
@@ -47,7 +47,7 @@ export default function PokerTable() {
     if (t.status !== 'ready' || leaving.current || !(t.closed || gone)) return;
     if (t.recap && !watching) { navigate(`/night/${gameId}`, { replace: true }); return; }
     toast.info(t.closed ? 'This table has closed. Thanks for playing.' : 'You are no longer seated at this table.');
-    navigate('/lobby', { replace: true });
+    navigate('/', { replace: true });
   }, [t.status, t.heroIndex, t.hero?.leaving, t.closed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (t.status !== 'ready') {
@@ -62,10 +62,10 @@ export default function PokerTable() {
   const isHost = t.game.hostUsername === user?.username;
   const leave = async () => {
     leaving.current = true;
-    if (watching) { navigate('/lobby', { replace: true }); return; }
+    if (watching) { navigate('/', { replace: true }); return; }
     let recap = false;
     try { recap = await t.actions.leave(); } catch (e) { toast.error(e.message); }
-    navigate(recap ? `/night/${gameId}` : '/lobby', { replace: true }); // going back must not take the seat again
+    navigate(recap ? `/night/${gameId}` : '/', { replace: true }); // going back must not take the seat again
   };
 
   const react = (reaction) => t.actions.react(reaction).catch((e) => toast.error(e.message));

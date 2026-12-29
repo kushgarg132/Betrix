@@ -1,13 +1,13 @@
 import re
-from common import SITE, B, code, raise_, story, turn
+from common import HOME, SITE, B, code, raise_, story, turn
 
 
 def play(person, shot):
     h=person('host'); f=person('friend',1440,900)
     h.goto(SITE); shot(h,'n-home')
-    h.get_by_label('Your name').fill('Asha'); h.locator('label:has(input[aria-label="Picture 3"])').click(); B(h,'Play as guest').click(); h.wait_for_url('**/lobby')
-    shot(h,'n-lobby')
-    B(h,'Create table').last.click(); h.get_by_text('50/100').click(); h.wait_for_timeout(400); shot(h,'n-create'); B(h,'Create Table',exact=True).last.click(); h.wait_for_url('**/game/**')
+    h.get_by_label('Your name').fill('Asha'); h.locator('label:has(input[aria-label="Picture 3"])').click(); B(h,'Start a night').click()
+    B(h,'Open the table').wait_for()
+    h.wait_for_timeout(400); shot(h,'n-create'); B(h,'Open the table').click(); h.wait_for_url('**/game/**')
     CODE=code(h); shot(h,'n-wait'); print('code',CODE); h.set_viewport_size({'width':360,'height':640}); h.wait_for_timeout(300); shot(h,'n-wait-small'); h.set_viewport_size({'width':375,'height':812})
     f.goto(SITE+'/t/'+CODE.lower()); f.get_by_label('Your name').fill('asha'); shot(f,'n-invite'); B(f,'Take a seat').click(); f.wait_for_url('**/game/**')
     f.get_by_text('Waiting for Asha to start').wait_for(); print('second asha:', h.get_by_text('asha 2').first.is_visible())
@@ -32,7 +32,7 @@ def play(person, shot):
     B(h,'Run the table').click(); h.wait_for_timeout(400); shot(h,'n-host'); B(h,'100/200').click(); B(h,'Pause after this hand').click(); h.wait_for_timeout(500); h.keyboard.press('Escape')
     f.wait_for_timeout(500); print('notice',f.get_by_text('pauses the game').is_visible())
     # friend leaves and returns
-    B(f,'Leave table').click(); B(f,'Leave',exact=True).click(); f.wait_for_url('**/lobby'); f.wait_for_timeout(500); print('lobby private for others:', f.get_by_test_id('seat-dot').count())
+    B(f,'Leave table').click(); B(f,'Leave',exact=True).click(); f.wait_for_url(HOME); f.wait_for_timeout(500); print('private for others:', f.get_by_role('heading',name='Open tables').count()==0)
     f.goto(SITE+'/t/'+CODE); B(f,re.compile('Take a seat|Back to')).click(); f.wait_for_url('**/game/**'); f.wait_for_timeout(1200); shot(f,'n-back')
     B(h,'Start hand').click(); turn(h,f); print('blinds now','100/200' in f.locator('body').inner_text())
     B(h,'Run the table').click(); B(h,'End the night').click(); B(h,'Tap again to end the night').click()

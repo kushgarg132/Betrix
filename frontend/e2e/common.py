@@ -6,6 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TMP = os.path.join(HERE, '.tmp', '')  # screenshots, throwaway keys, logs; not in git
 os.makedirs(TMP, exist_ok=True)
 SITE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:5173'
+HOME = re.compile(r'^https?://[^/]+/$')
 API = 'http://localhost:18083' if 'localhost' in SITE else 'https://betrix.161.118.167.148.nip.io'
 CHROMIUM = os.environ.get('CHROMIUM')  # unset: the one Playwright installed
 

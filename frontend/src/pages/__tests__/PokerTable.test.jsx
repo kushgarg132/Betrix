@@ -82,9 +82,9 @@ describe('PokerTable showdown reveal caching (I1)', () => {
   });
 });
 
-it('sends someone the host removed back to the lobby at once, not after the hand', () => {
+it('sends someone the host removed home at once, not after the hand', () => {
   navigate.mockClear();
   useGameMock.mockReturnValue(baseT({ hero: { ...baseGame.players[0], leaving: true } }));
   renderTable();
-  expect(navigate).toHaveBeenCalledWith('/lobby', { replace: true });
+  expect(navigate).toHaveBeenCalledWith('/', { replace: true });
 });

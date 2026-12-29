@@ -1,9 +1,11 @@
 import React, { useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '@/context/AuthContext';
 import PageWrapper from '@/components/layout/PageWrapper';
 import KeepResults from '@/components/auth/KeepResults';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import PlayerAvatar from '@/components/ui/player-avatar';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatChips } from '@/lib/utils';
@@ -20,7 +22,8 @@ function StatTile({ label, value, valueClassName }) {
 }
 
 export default function Profile() {
-  const { user } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   if (!user) {
     return (
@@ -67,6 +70,7 @@ export default function Profile() {
         {isGuest && (
           <KeepResults returnTo="/profile" />
         )}
+        <Button variant="surface" onClick={() => { logout(); navigate('/'); }}>Sign out</Button>
       </div>
     </PageWrapper>
   );

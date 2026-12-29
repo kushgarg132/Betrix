@@ -52,7 +52,7 @@ export default function Club() {
           <div className="py-16 text-center space-y-4">
             <h1 className="text-xl font-semibold text-text">You are not in this club</h1>
             <p className="text-text-muted text-sm">Ask a member for the club link.</p>
-            <Link to="/lobby" className="inline-flex h-11 items-center text-text text-sm">Go to the lobby</Link>
+            <Link to="/" className="inline-flex h-11 items-center text-text text-sm">Go home</Link>
           </div>
         ) : <Skeleton className="h-96 w-full" aria-busy="true" />}
       </PageWrapper>
@@ -64,7 +64,7 @@ export default function Club() {
     .then(() => { if (done) toast.success(done); return refetch(); })
     .catch((e) => toast.error(e.message));
   const goodbye = (mutate) => mutate({ variables: { clubId: id } })
-    .then(() => navigate('/lobby', { replace: true }))
+    .then(() => navigate('/clubs', { replace: true }))
     .catch((e) => toast.error(e.message));
 
   return (
