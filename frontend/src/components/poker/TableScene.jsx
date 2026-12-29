@@ -8,7 +8,7 @@ import { showdownHighlight, winnerIds } from '@/lib/showdown';
 
 /**
  * The felt + seats. `heroIndex`/`hand` come from useGame (Task 10); `showdown` (null outside a
- * reveal) drives the winning-cards highlight, winner glow, opponents' revealed hole cards, and
+ * reveal) drives the winning-cards highlight, winner ring, opponents' revealed hole cards, and
  * the reveal banner itself.
  */
 export default function TableScene({ game, heroIndex, hand, shown = {}, reactions = {}, showdown = null, onShowdownDone, orientation = 'portrait' }) {
@@ -24,9 +24,9 @@ export default function TableScene({ game, heroIndex, hand, shown = {}, reaction
         className="absolute inset-[8%] rounded-[50%]"
         style={{
           background:
-            'radial-gradient(ellipse at center, color-mix(in oklab, var(--color-neon-cyan) 8%, var(--color-table-floor)) 0%, var(--color-table-floor) 70%)',
-          border: '2px solid var(--color-table-rail)',
-          boxShadow: 'var(--glow-md), inset 0 0 60px rgb(0 0 0 / 0.6)',
+            'radial-gradient(ellipse at center, color-mix(in oklab, var(--color-ember) 8%, var(--color-surface)) 0%, var(--color-surface) 70%)',
+          border: '2px solid var(--color-border-strong)',
+          boxShadow: 'inset 0 0 60px rgb(0 0 0 / 0.6)',
         }}
       />
 

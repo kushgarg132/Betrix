@@ -1,6 +1,6 @@
 {
   "short_name": "Betrix",
-  "name": "Betrix Poker — Premium Texas Hold'em",
+  "name": "Betrix",
   "icons": [
     {
       "src": "favicon.png",
@@ -20,6 +20,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#0f1117",
-  "background_color": "#0f1117"
+  "theme_color": "#0b0605",
+  "background_color": "#0b0605"
 }

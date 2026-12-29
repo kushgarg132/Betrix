@@ -22,7 +22,7 @@ export default function NightList({ nights }) {
                 </span>
               </span>
               {you && (
-                <span className={cn('font-mono tabular-nums', you.net > 0 ? 'text-success' : 'text-text-muted')}>
+                <span className={cn('tabular-nums', you.net > 0 ? 'text-text' : 'text-text-muted')}>
                   {formatNet(you.net)}
                 </span>
               )}

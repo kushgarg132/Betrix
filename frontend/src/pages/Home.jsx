@@ -42,8 +42,7 @@ export default function Home() {
     <div className="min-h-dvh flex flex-col items-center justify-center gap-8 px-4 py-8">
       <div className="flex flex-col items-center gap-3 text-center">
         <h1
-          className="font-display text-5xl font-bold text-neon-cyan neon-flicker"
-          style={{ textShadow: 'var(--glow-md)' }}
+          className="font-display text-5xl text-text"
         >
           BETRIX
         </h1>

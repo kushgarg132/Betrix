@@ -30,7 +30,7 @@ export default function TopBar() {
 
   return (
     <header className="sticky top-0 z-40 h-14 flex items-center justify-between px-4 border-b border-border bg-surface/90 backdrop-blur">
-      <Link to="/lobby" className="font-display font-bold text-neon-cyan">
+      <Link to="/lobby" className="font-display text-text">
         BETRIX
       </Link>
 
@@ -38,7 +38,7 @@ export default function TopBar() {
         {LINKS.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} className={({ isActive }) => cn(
             'flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius)] text-sm font-medium',
-            isActive ? 'text-neon-cyan' : 'text-text-muted hover:text-text')}>
+            isActive ? 'text-text' : 'text-text-muted hover:text-text')}>
             <Icon size={16} aria-hidden="true" />
             {label}
           </NavLink>
@@ -46,7 +46,7 @@ export default function TopBar() {
         {isAdmin && (
           <NavLink to="/admin" className={({ isActive }) => cn(
             'flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius)] text-sm font-medium',
-            isActive ? 'text-neon-cyan' : 'text-text-muted hover:text-text')}>
+            isActive ? 'text-text' : 'text-text-muted hover:text-text')}>
             <Shield size={16} aria-hidden="true" />
             Admin
           </NavLink>
@@ -57,7 +57,7 @@ export default function TopBar() {
         <DropdownMenuTrigger asChild>
           <button
             aria-label="Account menu"
-            className="rounded-full p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan"
+            className="rounded-full p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
           >
             <Avatar className="h-8 w-8">
               <AvatarFallback><PlayerAvatar avatar={user?.avatarUrl} name={user?.name} /></AvatarFallback>
@@ -76,7 +76,7 @@ export default function TopBar() {
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={handleLogout} className="text-danger focus:text-danger focus:bg-danger-muted">
+          <DropdownMenuItem onClick={handleLogout} className="text-text ">
             <LogOut size={14} /> Sign out
           </DropdownMenuItem>
         </DropdownMenuContent>

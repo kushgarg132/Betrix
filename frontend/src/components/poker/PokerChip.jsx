@@ -5,10 +5,10 @@ import { cn, formatChips } from '@/lib/utils';
 // Denomination -> chip token. Literal class names (not built from a template string) so
 // Tailwind's scanner can see them.
 const CHIP_TIERS = [
-  { min: 0,   className: 'bg-chip-1 border-chip-1/50' },
-  { min: 25,  className: 'bg-chip-2 border-chip-2/50' },
-  { min: 100, className: 'bg-chip-3 border-chip-3/50' },
-  { min: 500, className: 'bg-chip-4 border-chip-4/50' },
+  { min: 0,   className: 'bg-ember border-ember/50' },
+  { min: 25,  className: 'bg-ember border-ember/50' },
+  { min: 100, className: 'bg-ember border-ember/50' },
+  { min: 500, className: 'bg-ember border-ember/50' },
 ];
 
 function chipClassName(amount) {
@@ -33,7 +33,7 @@ export default function PokerChip({ amount, size = 'md', animate = false, classN
       title={label}
     >
       <div className="absolute inset-1 rounded-full border border-dashed border-background/40" />
-      <span className="relative z-10 font-mono tabular">{label}</span>
+      <span className="relative z-10 tabular-nums">{label}</span>
     </div>
   );
 

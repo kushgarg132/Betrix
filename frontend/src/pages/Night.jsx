@@ -41,7 +41,7 @@ export default function Night() {
           <div className="py-16 text-center space-y-4">
             <h1 className="text-xl font-semibold text-text">You cannot see this night</h1>
             <p className="text-text-muted text-sm">A recap is for the people who played, and for the members of its club.</p>
-            <Link to="/lobby" className="inline-flex h-11 items-center text-neon-cyan text-sm">Go to the lobby</Link>
+            <Link to="/lobby" className="inline-flex h-11 items-center text-text text-sm">Go to the lobby</Link>
           </div>
         ) : <Skeleton className="h-96 w-full" aria-busy="true" />}
       </PageWrapper>
@@ -67,7 +67,7 @@ export default function Night() {
         <p className="text-text-muted text-sm">
           {nightDate(night)}, {length(night)}, {night.hands} {night.hands === 1 ? 'hand' : 'hands'}, blinds {formatBlinds(night.smallBlindAmount, night.bigBlindAmount)}
         </p>
-        <h1 className="font-display text-3xl font-bold text-text mt-1">{headline}</h1>
+        <h1 className="font-display text-3xl text-text mt-1">{headline}</h1>
       </header>
 
       <ol className="divide-y divide-border border-y border-border" aria-label="Results">
@@ -79,7 +79,7 @@ export default function Night() {
                 Won {r.handsWon} of {r.handsPlayed}, bought in for {r.buyIns.toLocaleString('en-US')}
               </span>
             </span>
-            <span className={cn('font-mono tabular-nums text-base', r.net > 0 ? 'text-success' : 'text-text-muted')}>{formatNet(r.net)}</span>
+            <span className={cn('tabular-nums text-base', r.net > 0 ? 'text-text' : 'text-text-muted')}>{formatNet(r.net)}</span>
           </li>
         ))}
       </ol>
@@ -87,7 +87,7 @@ export default function Night() {
       <dl className="space-y-5">
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-text-muted text-sm">Biggest pot, {night.biggestPotBy}</dt>
-          <dd className="font-mono tabular-nums text-xl text-text">{night.biggestPot.toLocaleString('en-US')}</dd>
+          <dd className="tabular-nums text-xl text-text">{night.biggestPot.toLocaleString('en-US')}</dd>
         </div>
         {night.bestHand && (
           <div className="space-y-2">
@@ -104,8 +104,8 @@ export default function Night() {
         <Button size="lg" className="w-full" onClick={again} disabled={opening}>Play again</Button>
         <p className="text-text-muted text-sm text-center">Everyone who taps it sits at the same new table.</p>
         <div className="flex justify-center gap-6">
-          {night.clubId && <Link to={`/club/${night.clubId}`} className="inline-flex h-11 items-center text-neon-cyan text-sm">Go to the club</Link>}
-          <Link to="/lobby" className="inline-flex h-11 items-center text-neon-cyan text-sm">Lobby</Link>
+          {night.clubId && <Link to={`/club/${night.clubId}`} className="inline-flex h-11 items-center text-text text-sm">Go to the club</Link>}
+          <Link to="/lobby" className="inline-flex h-11 items-center text-text text-sm">Lobby</Link>
         </div>
       </div>
 

@@ -7,9 +7,9 @@ import { Button } from '@/components/ui/button';
 import { ADD_BOT } from '@/graphql/mutations';
 
 const DIFFICULTIES = [
-  { value: 'EASY',   label: 'Easy',   color: 'text-success border-success/40 bg-success/10 hover:bg-success/20' },
-  { value: 'MEDIUM', label: 'Medium', color: 'text-warning border-warning/40 bg-warning/10 hover:bg-warning/20' },
-  { value: 'HARD',   label: 'Hard',   color: 'text-danger  border-danger/40  bg-danger/10  hover:bg-danger/20'  },
+  { value: 'EASY',   label: 'Easy',   color: 'text-text border-border-strong bg-surface-warm hover:bg-surface-warm' },
+  { value: 'MEDIUM', label: 'Medium', color: 'text-text border-border-strong bg-surface-warm hover:bg-surface-warm' },
+  { value: 'HARD',   label: 'Hard',   color: 'text-text  border-border-strong  bg-surface-warm  hover:bg-surface-warm'  },
 ];
 
 export default function AddBotButton({ gameId, disabled }) {
@@ -27,7 +27,7 @@ export default function AddBotButton({ gameId, disabled }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-text-dim uppercase tracking-wider">Difficulty</p>
+      <p className="text-xs font-semibold text-text-muted">Difficulty</p>
       <div className="flex gap-1">
         {DIFFICULTIES.map(d => (
           <button

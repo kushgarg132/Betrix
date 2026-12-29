@@ -47,7 +47,7 @@ export default function GoogleSignInButton({ onCredential, onError }) {
         type="button"
         disabled={!CLIENT_ID}
         onClick={() => window.location.assign(buildRedirectUrl(CLIENT_ID))}
-        className="flex h-11 w-full items-center justify-center gap-3 rounded-full border border-[#8e918f] bg-[#131314] px-4 text-sm font-medium text-[#e3e3e3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan disabled:opacity-40"
+        className="flex h-11 w-full items-center justify-center gap-3 rounded-full border border-[#8e918f] bg-[#131314] px-4 text-sm font-medium text-[#e3e3e3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text disabled:opacity-40"
       >
         <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />

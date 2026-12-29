@@ -8,7 +8,7 @@ export default function LiveTable({ table }) {
   const navigate = useNavigate();
   const full = table.playerCount >= table.maxPlayers && !table.isYourGame;
   return (
-    <div className="flex items-center justify-between gap-3 p-4 rounded-[var(--radius-lg)] border border-neon-cyan/40 bg-surface">
+    <div className="flex items-center justify-between gap-3 p-4 rounded-[var(--radius-lg)] border border-border-strong bg-surface">
       <span className="min-w-0">
         <span className="block text-text text-sm font-semibold truncate">{table.hostName}&rsquo;s table is open</span>
         <span className="block text-text-muted text-sm truncate">

@@ -36,7 +36,7 @@ const DropdownMenuItem = React.forwardRef(({ className, inset, ...props }, ref) 
     className={cn(
       'relative flex cursor-pointer select-none items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-sm text-text',
       'transition-colors duration-100',
-      'focus:bg-surface-overlay focus:text-text outline-none',
+      'focus:bg-seat focus:text-text outline-none',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       inset && 'pl-8',
       className
@@ -58,7 +58,7 @@ DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 const DropdownMenuLabel = React.forwardRef(({ className, inset, ...props }, ref) => (
   <DropdownMenuPrimitive.Label
     ref={ref}
-    className={cn('px-2 py-1.5 text-xs font-semibold text-text-dim uppercase tracking-wider', inset && 'pl-8', className)}
+    className={cn('px-2 py-1.5 text-xs font-semibold text-text-muted', inset && 'pl-8', className)}
     {...props}
   />
 ));

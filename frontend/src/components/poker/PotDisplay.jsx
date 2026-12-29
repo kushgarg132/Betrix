@@ -22,17 +22,17 @@ export default function PotDisplay({ pot, pots }) {
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.25 }}
         className={cn(
-          'px-4 py-1.5 rounded-full bg-surface-overlay/80 border text-center',
+          'px-4 py-1.5 rounded-full bg-seat border text-center',
           // Glow is a live-state signal (no pot yet = resting UI, not a win/active pot).
-          pot > 0 ? 'border-neon-magenta/40 glow-magenta' : 'border-border'
+          pot > 0 ? 'border-border-strong' : 'border-border'
         )}
       >
-        <span className="text-xs text-text-muted uppercase tracking-widest mr-1.5">Pot</span>
-        <span className="font-mono tabular font-bold text-neon-magenta text-sm">{formatChips(pot)}</span>
+        <span className="text-xs text-text-muted mr-1.5">Pot</span>
+        <span className="tabular-nums font-bold text-text text-sm">{formatChips(pot)}</span>
       </motion.div>
 
       {sidePots.map((p, i) => (
-        <div key={i} className="text-xs text-text-dim font-mono tabular">
+        <div key={i} className="text-xs text-text-muted tabular-nums">
           Side pot {i + 1}: {formatChips(p.amount)}
         </div>
       ))}

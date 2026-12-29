@@ -20,7 +20,7 @@ export default function KeepResults({ returnTo, onDone = () => {}, text = 'Sign 
     <div className="bg-surface border border-border rounded-[var(--radius-xl)] p-5 space-y-3">
       <p className="text-text text-sm text-center">{text}</p>
       <GoogleSignInButton onCredential={(idToken) => signIn(() => googleLogin(idToken))} onError={setError} />
-      {error && <p role="alert" className="text-danger text-sm text-center">{error}</p>}
+      {error && <p role="alert" className="alert text-sm">{error}</p>}
     </div>
   );
 }

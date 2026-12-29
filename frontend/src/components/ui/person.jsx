@@ -9,7 +9,7 @@ export default function Person({ name, avatar, note }) {
         <PlayerAvatar avatar={avatar} name={name} />
       </span>
       <span className="truncate">{name}</span>
-      {note && <span className="text-text-dim text-xs shrink-0">{note}</span>}
+      {note && <span className="text-text-muted text-xs shrink-0">{note}</span>}
     </span>
   );
 }

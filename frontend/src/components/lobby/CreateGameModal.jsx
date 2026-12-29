@@ -54,11 +54,11 @@ function CreateGameForm({ onSubmit, loading, error, clubs = [], clubId: initialC
               className={cn(
                 'py-3 px-4 rounded-[var(--radius-lg)] border text-sm font-semibold transition-all duration-150 text-center',
                 isSelected
-                  ? 'border-neon-cyan bg-neon-cyan/10 text-neon-cyan shadow-[var(--glow-sm)]'
-                  : 'border-border bg-surface-elevated text-text-muted hover:border-neon-cyan/40 hover:text-text'
+                  ? 'border-text bg-surface-warm text-text'
+                  : 'border-border bg-surface-elevated text-text-muted hover:border-border-strong hover:text-text'
               )}
             >
-              <span className="font-mono tabular-nums">{p.small}/{p.big}</span>
+              <span className="tabular-nums">{p.small}/{p.big}</span>
             </button>
           );
         })}
@@ -69,8 +69,8 @@ function CreateGameForm({ onSubmit, loading, error, clubs = [], clubId: initialC
           className={cn(
             'col-span-2 py-3 px-4 rounded-[var(--radius-lg)] border text-sm font-semibold transition-all duration-150',
             custom
-              ? 'border-neon-cyan bg-neon-cyan/10 text-neon-cyan'
-              : 'border-dashed border-border text-text-dim hover:border-neon-cyan/40 hover:text-text'
+              ? 'border-text bg-surface-warm text-text'
+              : 'border-dashed border-border text-text-muted hover:border-border-strong hover:text-text'
           )}
         >
           Custom blinds
@@ -104,11 +104,11 @@ function CreateGameForm({ onSubmit, loading, error, clubs = [], clubId: initialC
 
       <label className="flex items-center justify-between gap-3 min-h-11 text-sm text-text cursor-pointer">
         Show in the open list, so anyone can join
-        <input type="checkbox" className="size-5 accent-neon-cyan" checked={publicTable}
+        <input type="checkbox" className="size-5 accent-ember" checked={publicTable}
           onChange={(e) => setPublicTable(e.target.checked)} />
       </label>
 
-      {err && <p className="text-danger text-sm">{err}</p>}
+      {err && <p className="alert text-sm">{err}</p>}
 
       <Button onClick={handleCreate} disabled={loading} className="w-full" size="lg">
         {loading ? 'Creating…' : 'Create Table'}

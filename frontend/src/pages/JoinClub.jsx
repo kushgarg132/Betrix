@@ -34,18 +34,18 @@ export default function JoinClub() {
           <>
             <h1 className="text-xl font-semibold text-text">Club not found</h1>
             <p className="text-text-muted text-sm">{error.message}</p>
-            <Link to="/" className="inline-flex h-11 items-center text-neon-cyan text-sm">Go to the start page</Link>
+            <Link to="/" className="inline-flex h-11 items-center text-text text-sm">Go to the start page</Link>
           </>
         ) : !club ? <Skeleton className="h-40 w-full" aria-busy="true" /> : (
           <>
             <div>
-              <h1 className="font-display text-2xl font-bold text-text">{club.name}</h1>
+              <h1 className="font-display text-2xl text-text">{club.name}</h1>
               <p className="text-text-muted text-sm mt-1">{club.memberCount} {club.memberCount === 1 ? 'member' : 'members'}</p>
             </div>
             {club.isMember ? <Button size="lg" className="w-full" onClick={() => navigate(`/club/${club.id}`)}>Open the club</Button>
               : signedIn ? <Button size="lg" className="w-full" onClick={join} disabled={loading}>Join the club</Button>
                 : <KeepResults returnTo={`/c/${code}`} onDone={join} text="Members sign in with Google, so their results are kept" />}
-            {joinError && <p role="alert" className="text-danger text-sm">{joinError}</p>}
+            {joinError && <p role="alert" className="alert text-sm">{joinError}</p>}
           </>
         )}
       </div>

@@ -57,10 +57,10 @@ export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner,
         {isTurn && <TurnRing deadline={deadline} timeoutSeconds={usingTimeBank ? player.timeBankMs / 1000 : timeoutSeconds} isHero={isHero} />}
         <div className={cn(
           'w-12 h-12 rounded-full flex items-center justify-center border-2 bg-surface-elevated overflow-hidden',
-          isWinner ? 'border-neon-magenta glow-magenta'
-            : isHero ? 'border-neon-cyan glow-cyan' : 'border-border-strong'
+          isWinner ? 'border-text'
+            : isHero ? 'border-text' : 'border-border-strong'
         )}>
-          <span className={cn('size-full flex items-center justify-center font-bold text-sm', isHero ? 'text-neon-cyan' : 'text-text')}>
+          <span className={cn('size-full flex items-center justify-center font-bold text-sm', isHero ? 'text-text' : 'text-text')}>
             <PlayerAvatar avatar={player.avatar} name={player.name} />
           </span>
         </div>
@@ -74,16 +74,16 @@ export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner,
 
         {/* Blind marker */}
         {blind && (
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40">
+          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold bg-surface-warm text-text border border-border-strong">
             {BLIND_LABELS[blind]}
           </div>
         )}
       </div>
 
       {/* Name + chips */}
-      <div className="px-2.5 py-1 rounded-full bg-surface-overlay/80 border border-border text-center min-w-[80px] max-w-[110px]">
+      <div className="px-2.5 py-1 rounded-full bg-seat border border-border text-center min-w-[80px] max-w-[110px]">
         <div className="flex items-center justify-center gap-1">
-          <span title={player.name} className={cn('text-xs font-semibold truncate', isHero ? 'text-neon-cyan' : 'text-text')}>
+          <span title={player.name} className={cn('text-xs font-semibold truncate', isHero ? 'text-text' : 'text-text')}>
             {player.name}
           </span>
           {isBot && (
@@ -97,7 +97,7 @@ export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner,
           initial={{ scale: 1.25 }}
           animate={{ scale: 1 }}
           transition={{ duration: 0.35 }}
-          className="font-mono tabular text-xs text-text-muted"
+          className="tabular-nums text-xs text-text-muted"
         >
           {formatChips(player.chips)}
         </motion.div>
@@ -106,7 +106,7 @@ export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner,
       {/* Status tags */}
       {isTurn && usingTimeBank && <Badge variant="warning">TIME BANK</Badge>}
       {isAllIn && !hasFolded && !isSittingOut && (
-        <Badge className="border-neon-magenta/40 bg-neon-magenta/15 text-neon-magenta">ALL IN</Badge>
+        <Badge className="border-border-strong bg-surface-warm text-text">ALL IN</Badge>
       )}
       {isSittingOut && !hasFolded && (
         <Badge variant="surface">AWAY</Badge>

@@ -138,11 +138,11 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
 
           <div className="flex gap-2">
             {broke ? (
-              <Button variant="success" className="flex-1" disabled={disabled} onClick={() => run(actions.rebuy())}>
+              <Button variant="default" className="flex-1" disabled={disabled} onClick={() => run(actions.rebuy())}>
                 Rebuy {BUY_IN.toLocaleString('en')} chips
               </Button>
             ) : hero?.isSittingOut ? (
-              <Button variant="success" className="flex-1" disabled={disabled} onClick={() => run(actions.sitIn())}>
+              <Button variant="default" className="flex-1" disabled={disabled} onClick={() => run(actions.sitIn())}>
                 Sit in
               </Button>
             ) : (
@@ -193,7 +193,7 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
                     onClick={() => setRaiseAmount(snap)}
                     className={`flex-1 h-11 flex items-center justify-center rounded-[var(--radius)] text-xs font-semibold border transition-all duration-150 ${
                       raiseAmount === snap
-                        ? 'bg-neon-cyan text-text-inverse border-neon-cyan'
+                        ? 'bg-ember text-ember-ink border-text'
                         : 'bg-surface text-text-muted border-border hover:text-text'
                     }`}
                   >
@@ -210,10 +210,10 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
                 className="mb-3"
               />
               <div className="flex items-center justify-between">
-                <span className="text-text-dim text-xs">Raise to</span>
-                <span className="text-neon-cyan font-bold text-lg">{formatChips(raiseAmount)}</span>
+                <span className="text-text-muted text-xs">Raise to</span>
+                <span className="text-text font-bold text-lg">{formatChips(raiseAmount)}</span>
               </div>
-              <Button className="w-full h-11 mt-3 glow-cyan" disabled={disabled} onClick={handleRaiseSubmit}>
+              <Button className="w-full h-11 mt-3" disabled={disabled} onClick={handleRaiseSubmit}>
                 {raiseAmount === maxRaise ? 'All in' : 'Raise to'} {formatChips(raiseAmount)}
               </Button>
             </motion.div>
@@ -243,7 +243,7 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
 
           <Button
             variant="default"
-            className="h-14 font-bold text-base glow-cyan"
+            className="h-14 font-bold text-base"
             disabled={disabled || !canRaise}
             aria-label="Raise"
             onClick={handleRaiseOpen}

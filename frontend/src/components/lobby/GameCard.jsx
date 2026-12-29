@@ -13,13 +13,13 @@ export default function GameCard({ game, onJoin }) {
     <div
       className={cn(
         'flex items-center gap-3 p-3 rounded-xl bg-surface border border-border',
-        isYourGame && 'border-neon-cyan/40'
+        isYourGame && 'border-border-strong'
       )}
     >
       <div className="min-w-0 flex-1">
         <div className="font-display text-sm text-text truncate">Table #{id?.slice(-4)}</div>
         <div className="flex items-center gap-2 mt-1">
-          <span className="font-mono tabular-nums text-sm text-text-muted">
+          <span className="tabular-nums text-sm text-text-muted">
             {formatBlinds(smallBlindAmount, bigBlindAmount)}
           </span>
           <Badge variant={STATUS_BADGE_VARIANT[status] || 'surface'}>
@@ -37,7 +37,7 @@ export default function GameCard({ game, onJoin }) {
             key={i}
             data-testid="seat-dot"
             data-filled={i < playerCount}
-            className={cn('h-2 w-2 rounded-full', i < playerCount ? 'bg-neon-cyan' : 'bg-border-strong')}
+            className={cn('h-2 w-2 rounded-full', i < playerCount ? 'bg-ember' : 'bg-border-strong')}
           />
         ))}
       </div>

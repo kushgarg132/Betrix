@@ -13,8 +13,8 @@ import { formatChips } from '@/lib/utils';
 function StatTile({ label, value, valueClassName }) {
   return (
     <div className="bg-surface border border-border rounded-[var(--radius-xl)] p-4">
-      <div className={`font-mono tabular-nums text-2xl font-bold ${valueClassName || 'text-text'}`}>{value}</div>
-      <div className="text-text-dim text-xs mt-1">{label}</div>
+      <div className={`tabular-nums text-2xl font-bold ${valueClassName || 'text-text'}`}>{value}</div>
+      <div className="text-text-muted text-xs mt-1">{label}</div>
     </div>
   );
 }
@@ -43,11 +43,11 @@ export default function Profile() {
       <div className="max-w-2xl mx-auto space-y-4 py-4">
         {/* Header */}
         <div className="flex items-center gap-4">
-          <Avatar className="h-16 w-16 border-2 border-neon-cyan/40">
+          <Avatar className="h-16 w-16 border-2 border-border-strong">
             <AvatarFallback className="text-xl font-display"><PlayerAvatar avatar={user.avatarUrl} name={user.name || user.username} /></AvatarFallback>
           </Avatar>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="font-display text-2xl font-bold text-text">{user.name}</h1>
+            <h1 className="font-display text-2xl text-text">{user.name}</h1>
             {isGuest && <Badge variant="surface">Guest</Badge>}
           </div>
         </div>
@@ -60,7 +60,7 @@ export default function Profile() {
           <StatTile
             label="Net Result"
             value={formatChips(netProfit)}
-            valueClassName={netProfit >= 0 ? 'text-success' : 'text-danger'}
+            valueClassName={netProfit >= 0 ? 'text-text' : 'text-text'}
           />
         </div>
 

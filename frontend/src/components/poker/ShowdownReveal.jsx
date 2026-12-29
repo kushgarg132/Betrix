@@ -30,14 +30,13 @@ export default function ShowdownReveal({ showdown, onDone }) {
         type="button"
         onClick={onDone}
         aria-label="Dismiss result"
-        className="pointer-events-auto flex flex-col items-center gap-1.5 px-6 py-4 rounded-2xl bg-surface-overlay/90 border border-neon-magenta/40 glow-magenta text-center"
+        className="pointer-events-auto flex flex-col items-center gap-1.5 px-6 py-4 rounded-2xl bg-seat border border-border-strong text-center"
       >
         <span className="text-sm font-semibold text-text">{sentence}</span>
         {!bestHand && <span className="text-xs text-text-muted">Everyone else folded</span>}
         {bestHand && (
           <span
-            className="font-display text-2xl text-neon-magenta"
-            style={{ textShadow: '0 0 14px var(--color-neon-magenta)' }}
+            className="font-display text-2xl text-text"
           >
             {HAND_RANK_LABEL[bestHand.rank]}
           </span>

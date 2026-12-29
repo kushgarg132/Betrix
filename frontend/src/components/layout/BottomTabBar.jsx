@@ -25,7 +25,7 @@ export default function BottomTabBar() {
           <li key={to} className="flex-1">
             <NavLink to={to} className={({ isActive }) => cn(
               'flex flex-col items-center justify-center gap-1 h-16 text-xs',
-              isActive ? 'text-neon-cyan' : 'text-text-muted hover:text-text')}>
+              isActive ? 'text-text' : 'text-text-muted hover:text-text')}>
               <Icon size={22} aria-hidden="true" />
               {label}
             </NavLink>

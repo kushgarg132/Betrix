@@ -66,8 +66,8 @@ export default function SignIn({ session, guestLabel = 'Play as guest', onWatch 
               const id = String(i + 1);
               return (
                 <label key={id} className={cn(
-                  'h-11 flex items-center justify-center rounded-[var(--radius)] border cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-neon-cyan',
-                  avatar === id ? 'border-neon-cyan bg-neon-cyan/10 text-neon-cyan' : 'border-border text-text-muted hover:text-text')}>
+                  'h-11 flex items-center justify-center rounded-[var(--radius)] border cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-text',
+                  avatar === id ? 'border-text bg-surface-warm text-text' : 'border-border text-text-muted hover:text-text')}>
                   <input type="radio" name="avatar" className="sr-only" aria-label={`Picture ${id}`}
                     checked={avatar === id} onChange={() => setAvatar(id)} />
                   <Picture size={20} aria-hidden="true" />
@@ -85,13 +85,13 @@ export default function SignIn({ session, guestLabel = 'Play as guest', onWatch 
         )}
       </form>
 
-      <div className="flex items-center gap-3 text-text-dim text-xs">
+      <div className="flex items-center gap-3 text-text-muted text-xs">
         <Separator className="flex-1 w-auto" /> or <Separator className="flex-1 w-auto" />
       </div>
 
       <GoogleSignInButton onCredential={(idToken) => signIn(() => googleLogin(idToken))} onError={setError} />
 
-      {error && <p role="alert" className="text-danger text-sm text-center">{error}</p>}
+      {error && <p role="alert" className="alert text-sm">{error}</p>}
     </div>
   );
 }

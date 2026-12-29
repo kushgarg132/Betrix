@@ -13,7 +13,7 @@ export default function NotFound() {
           <PokerCard faceDown className="rotate-[-8deg]" />
           <PokerCard faceDown className="rotate-[8deg]" />
         </div>
-        <h1 className="font-display text-2xl font-bold text-text">This hand folded</h1>
+        <h1 className="font-display text-2xl text-text">This hand folded</h1>
         <p className="text-text-muted text-sm max-w-xs">
           The page you're looking for doesn't exist or has been moved.
         </p>

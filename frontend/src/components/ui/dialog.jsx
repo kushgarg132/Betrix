@@ -44,7 +44,7 @@ const DialogContent = React.forwardRef(({ className, children, showClose = true,
     >
       {children}
       {showClose && (
-        <DialogClose className="absolute right-4 top-4 rounded-[var(--radius-sm)] p-1 text-text-dim hover:text-text hover:bg-surface-overlay transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan">
+        <DialogClose className="absolute right-2 top-2 rounded-full size-11 flex items-center justify-center text-text-muted hover:text-text hover:bg-seat transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text">
           <X size={18} />
           <span className="sr-only">Close</span>
         </DialogClose>
@@ -65,7 +65,7 @@ const DialogFooter = ({ className, ...props }) => (
 const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn('text-lg font-semibold text-text leading-none', className)}
+    className={cn('font-display text-2xl text-text leading-tight', className)}
     {...props}
   />
 ));

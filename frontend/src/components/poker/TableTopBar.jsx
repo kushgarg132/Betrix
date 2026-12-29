@@ -16,9 +16,9 @@ export default function TableTopBar({ game, status, isHost, onHost, watching, on
         <LogOut size={18} />
       </Button>
 
-      <div className="flex-1 flex items-center justify-center gap-2 font-mono text-sm text-text-muted">
+      <div className="flex-1 flex items-center justify-center gap-2 text-sm text-text-muted">
         <span className="text-text">{game?.code}</span>
-        <span className="text-text-dim">{formatBlinds(game?.smallBlindAmount, game?.bigBlindAmount)}</span>
+        <span className="text-text-muted">{formatBlinds(game?.smallBlindAmount, game?.bigBlindAmount)}</span>
       </div>
 
       <ConnectionPill status={status} />
@@ -40,7 +40,7 @@ export default function TableTopBar({ game, status, isHost, onHost, watching, on
         onClick={onOpenChat}
       >
         <MessageSquare size={18} />
-        {unread > 0 && <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-neon-magenta" />}
+        {unread > 0 && <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-ember" />}
       </Button>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>

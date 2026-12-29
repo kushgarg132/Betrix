@@ -19,7 +19,7 @@ export default function CodeEntry() {
         maxLength={6}
         value={code}
         onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
-        className="flex-1 h-11 font-mono"
+        className="flex-1 h-11"
       />
       <Button type="submit" variant="outline" disabled={!ready}>Open table</Button>
     </form>

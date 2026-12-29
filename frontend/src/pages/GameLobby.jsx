@@ -38,7 +38,7 @@ export default function GameLobby() {
   return (
     <PageWrapper className="space-y-8 pb-40">
       <div>
-        <h1 className="font-display text-2xl font-bold text-text mb-4">Lobby</h1>
+        <h1 className="font-display text-2xl text-text mb-4">Lobby</h1>
         <div className="max-w-sm"><CodeEntry /></div>
       </div>
 
@@ -49,7 +49,7 @@ export default function GameLobby() {
           <div className="flex gap-2 flex-wrap">
             {clubs.map((c) => (
               <Link key={c.id} to={`/club/${c.id}`}
-                className="inline-flex items-center min-h-11 px-4 rounded-[var(--radius)] border border-border-strong bg-surface-elevated text-text text-sm hover:border-neon-cyan/40">
+                className="inline-flex items-center min-h-11 px-4 rounded-[var(--radius)] border border-border-strong bg-surface-elevated text-text text-sm hover:border-border-strong">
                 {c.name}
               </Link>
             ))}
@@ -90,7 +90,7 @@ export default function GameLobby() {
         </section>
       )}
 
-      <Button onClick={openCreate} size="lg" className="glow-cyan fixed right-4 bottom-20 lg:bottom-6 z-30 gap-2" aria-label="Create table">
+      <Button onClick={openCreate} size="lg" className="fixed right-4 bottom-20 lg:bottom-6 z-30 gap-2" aria-label="Create table">
         <Plus size={18} />
         Create table
       </Button>

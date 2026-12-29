@@ -21,7 +21,7 @@ export default function ClubNameForm({ action, initial = '', onSave }) {
           value={name} onChange={(e) => setName(e.target.value)} />
         <Button type="submit" variant="outline" disabled={busy || name.trim().length < 2}>{action}</Button>
       </div>
-      {error && <p role="alert" className="text-danger text-sm">{error}</p>}
+      {error && <p role="alert" className="alert text-sm">{error}</p>}
     </form>
   );
 }

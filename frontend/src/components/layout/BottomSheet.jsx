@@ -49,10 +49,10 @@ export default function BottomSheet({ open, onClose, title, children, className 
             {/* Header */}
             {title && (
               <div className="flex items-center justify-between px-5 py-3 border-b border-border shrink-0">
-                <h3 className="font-semibold text-text">{title}</h3>
+                <h3 className="font-display text-2xl text-text">{title}</h3>
                 <button
                   onClick={onClose}
-                  className="p-1.5 rounded-[var(--radius-sm)] text-text-dim hover:text-text hover:bg-surface-elevated transition-colors"
+                  className="size-11 flex items-center justify-center rounded-full text-text-muted hover:text-text hover:bg-surface-elevated transition-colors"
                   aria-label="Close"
                 >
                   <X size={18} />

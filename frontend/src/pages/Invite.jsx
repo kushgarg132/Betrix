@@ -33,7 +33,7 @@ export default function Invite() {
         <h1 className="text-xl font-semibold text-text">Table not found</h1>
         <p className="text-text-muted text-sm">{error.message}</p>
         <CodeEntry />
-        <Link to="/" className="inline-flex h-11 items-center text-neon-cyan text-sm">Go to the start page</Link>
+        <Link to="/" className="inline-flex h-11 items-center text-text text-sm">Go to the start page</Link>
       </div>
     );
   } else if (!table) {
@@ -43,9 +43,9 @@ export default function Invite() {
       <>
         <div className="w-full max-w-xs space-y-4">
           <div>
-            <h1 className="font-display text-2xl font-bold text-text">{table.hostName}&rsquo;s table</h1>
+            <h1 className="font-display text-2xl text-text">{table.hostName}&rsquo;s table</h1>
             <p className="text-text-muted text-sm mt-1">
-              Blinds <span className="font-mono tabular-nums">{formatBlinds(table.smallBlindAmount, table.bigBlindAmount)}</span>
+              Blinds <span className="tabular-nums">{formatBlinds(table.smallBlindAmount, table.bigBlindAmount)}</span>
             </p>
           </div>
           {table.players.length === 0

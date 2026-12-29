@@ -22,7 +22,7 @@ export default function TurnRing({ deadline, timeoutSeconds, size = 56, isHero =
   const { fraction, urgent, remainingMs } = turnProgress(deadline, timeoutSeconds, now);
   const r = size / 2 - 3;
   const c = 2 * Math.PI * r;
-  const color = urgent ? 'var(--color-warning)' : 'var(--color-neon-cyan)';
+  const color = urgent ? 'var(--color-oxblood)' : 'var(--color-ember)';
 
   return (
     <svg width={size} height={size} className="absolute -inset-1 -rotate-90 pointer-events-none" aria-hidden="true">

@@ -25,20 +25,20 @@ function TableRow({ game, onDelete }) {
       exit={{ opacity: 0 }}
       className="border-b border-border hover:bg-surface-elevated/30 transition-colors group"
     >
-      <td className="px-4 py-3 text-xs font-mono text-text-dim">{game.id?.slice(0, 12)}…</td>
+      <td className="px-4 py-3 text-xs text-text-muted">{game.id?.slice(0, 12)}…</td>
       <td className="px-4 py-3">
         <Badge variant={STATUS_BADGE_VARIANT[game.status] || 'surface'}>{game.status}</Badge>
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center gap-1.5 text-sm text-text">
           <Users size={13} className="text-text-muted" />
-          {game.playerCount}<span className="text-text-dim">/{game.maxPlayers}</span>
+          {game.playerCount}<span className="text-text-muted">/{game.maxPlayers}</span>
         </div>
       </td>
-      <td className="px-4 py-3 font-mono tabular-nums text-sm text-text font-semibold">
+      <td className="px-4 py-3 tabular-nums text-sm text-text font-semibold">
         {formatBlinds(game.smallBlindAmount, game.bigBlindAmount)}
       </td>
-      <td className="px-4 py-3 text-xs text-text-dim">
+      <td className="px-4 py-3 text-xs text-text-muted">
         {game.createdAt ? new Date(game.createdAt).toLocaleDateString() : '—'}
       </td>
       <td className="px-4 py-3 text-right">
@@ -46,7 +46,7 @@ function TableRow({ game, onDelete }) {
           variant="ghost"
           size="icon"
           onClick={() => onDelete(game)}
-          className="text-text-dim hover:text-danger hover:bg-danger-muted transition-colors"
+          className="text-text-muted hover:text-text transition-colors"
           aria-label={`Delete game ${game.id?.slice(0, 8)}`}
         >
           <Trash2 size={14} />
@@ -105,11 +105,11 @@ export default function AdminPanel() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-[var(--radius-lg)] bg-neon-cyan/10 border border-neon-cyan/40 flex items-center justify-center">
-            <Shield size={18} className="text-neon-cyan" />
+          <div className="w-9 h-9 rounded-[var(--radius-lg)] bg-surface-warm border border-border-strong flex items-center justify-center">
+            <Shield size={18} className="text-text" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold text-text">Admin Panel</h1>
+            <h1 className="font-display text-2xl text-text">Admin Panel</h1>
             <p className="text-text-muted text-xs">
               {loading ? 'Loading…' : `${data?.games?.length ?? 0} total tables`}
             </p>
@@ -122,7 +122,7 @@ export default function AdminPanel() {
 
       {/* Search */}
       <div className="relative mb-5 max-w-xs">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-dim" />
+        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
         <Input
           placeholder="Search by ID or status…"
           value={search}
@@ -142,7 +142,7 @@ export default function AdminPanel() {
             <thead>
               <tr className="border-b border-border bg-surface-elevated/50">
                 {['Game ID', 'Status', 'Players', 'Blinds', 'Created', ''].map(col => (
-                  <th key={col} className="px-4 py-3 text-left text-xs font-semibold text-text-dim uppercase tracking-wider">
+                  <th key={col} className="px-4 py-3 text-left text-xs font-semibold text-text-muted">
                     {col}
                   </th>
                 ))}
@@ -153,7 +153,7 @@ export default function AdminPanel() {
                 [...Array(5)].map((_, i) => <TableRowSkeleton key={i} />)
               ) : games.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-text-dim text-sm">
+                  <td colSpan={6} className="px-4 py-12 text-center text-text-muted text-sm">
                     {search ? 'No tables match your search.' : 'No tables found.'}
                   </td>
                 </tr>
@@ -167,7 +167,7 @@ export default function AdminPanel() {
         </div>
 
         {!loading && games.length > 0 && (
-          <div className="px-4 py-3 border-t border-border text-xs text-text-dim">
+          <div className="px-4 py-3 border-t border-border text-xs text-text-muted">
             Showing {games.length} {search ? 'matching ' : ''}table{games.length !== 1 ? 's' : ''}
           </div>
         )}
@@ -180,7 +180,7 @@ export default function AdminPanel() {
             <DialogTitle>Delete Table</DialogTitle>
             <DialogDescription>
               This will permanently delete table{' '}
-              <span className="font-mono text-text">{deleteTarget?.id?.slice(0, 12)}…</span>.
+              <span className="text-text">{deleteTarget?.id?.slice(0, 12)}…</span>.
               This action cannot be undone.
             </DialogDescription>
           </DialogHeader>

@@ -27,9 +27,9 @@ export default function PokerCard({
         'relative rounded-[var(--radius-sm)] border shadow-lg select-none overflow-hidden transition-transform',
         small ? 'w-8 h-11' : 'w-14 h-20',
         faceDown
-          ? 'border-neon-cyan/40 bg-surface-overlay'
+          ? 'border-border-strong bg-seat'
           : 'border-border-strong bg-text',
-        highlighted && '-translate-y-2 glow-magenta ring-2 ring-neon-magenta',
+        highlighted && '-translate-y-2 ring-2 ring-text',
         dimmed && 'opacity-40',
         className
       )}
@@ -37,7 +37,7 @@ export default function PokerCard({
         perspective: '600px',
         ...(faceDown ? {
           backgroundImage:
-            'repeating-linear-gradient(45deg, color-mix(in oklab, var(--color-neon-cyan) 12%, transparent) 0 4px, transparent 4px 8px)',
+            'repeating-linear-gradient(45deg, color-mix(in oklab, var(--color-ember) 12%, transparent) 0 4px, transparent 4px 8px)',
         } : null),
       }}
     >
@@ -47,7 +47,7 @@ export default function PokerCard({
           <div className={cn(
             'absolute top-1 left-1.5 flex flex-col leading-none',
             pipSize,
-            red ? 'text-danger' : 'text-background'
+            red ? 'text-text' : 'text-background'
           )}>
             <span className="font-bold">{rankStr}</span>
             <span>{symbol}</span>
@@ -58,7 +58,7 @@ export default function PokerCard({
             className={cn(
               'absolute inset-0 flex items-center justify-center',
               small ? 'text-base' : 'text-xl',
-              red ? 'text-danger' : 'text-background'
+              red ? 'text-text' : 'text-background'
             )}
           >
             {symbol}
@@ -69,7 +69,7 @@ export default function PokerCard({
             className={cn(
               'absolute bottom-1 right-1.5 flex flex-col leading-none rotate-180',
               pipSize,
-              red ? 'text-danger' : 'text-background'
+              red ? 'text-text' : 'text-background'
             )}
           >
             <span className="font-bold">{rankStr}</span>

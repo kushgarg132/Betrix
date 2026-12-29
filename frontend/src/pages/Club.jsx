@@ -52,7 +52,7 @@ export default function Club() {
           <div className="py-16 text-center space-y-4">
             <h1 className="text-xl font-semibold text-text">You are not in this club</h1>
             <p className="text-text-muted text-sm">Ask a member for the club link.</p>
-            <Link to="/lobby" className="inline-flex h-11 items-center text-neon-cyan text-sm">Go to the lobby</Link>
+            <Link to="/lobby" className="inline-flex h-11 items-center text-text text-sm">Go to the lobby</Link>
           </div>
         ) : <Skeleton className="h-96 w-full" aria-busy="true" />}
       </PageWrapper>
@@ -70,7 +70,7 @@ export default function Club() {
   return (
     <PageWrapper className="max-w-2xl space-y-10 pb-24">
       <header className="space-y-4">
-        <h1 className="font-display text-3xl font-bold text-text break-words">{club.name}</h1>
+        <h1 className="font-display text-3xl text-text break-words">{club.name}</h1>
         {club.liveTables.length > 0 && (
           <ul className="space-y-2">{club.liveTables.map((t) => <li key={t.id}><LiveTable table={t} /></li>)}</ul>
         )}
@@ -101,7 +101,7 @@ export default function Club() {
                       {r.nights} {r.nights === 1 ? 'night' : 'nights'}, best {formatNet(r.bestNight)}
                     </span>
                   </span>
-                  <span className={cn('font-mono tabular-nums text-base', r.net > 0 ? 'text-success' : 'text-text-muted')}>{formatNet(r.net)}</span>
+                  <span className={cn('tabular-nums text-base', r.net > 0 ? 'text-text' : 'text-text-muted')}>{formatNet(r.net)}</span>
                 </li>
               ))}
             </ol>

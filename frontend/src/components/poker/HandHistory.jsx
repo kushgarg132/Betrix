@@ -18,7 +18,7 @@ function Cards({ cards }) {
   return (
     <span className="inline-flex gap-1">
       {cards.map((c) => (
-        <span key={c.rank + c.suit} className={cn('rounded bg-text px-1.5 py-0.5 text-xs font-bold tabular-nums', isSuitRed(c.suit) ? 'text-danger' : 'text-background')}>
+        <span key={c.rank + c.suit} className={cn('rounded bg-card-face px-1.5 py-0.5 text-xs font-bold tabular-nums', isSuitRed(c.suit) ? 'text-card-red' : 'text-card-black')}>
           {RANK_DISPLAY[c.rank] || c.rank}{SUIT_SYMBOLS[c.suit]}
         </span>
       ))}
@@ -31,7 +31,7 @@ function HandRow({ hand }) {
   const you = hand.players.find((p) => p.isYou);
   return (
     <details className="group">
-      <summary className="flex items-center justify-between gap-3 min-h-12 py-2 cursor-pointer list-none text-sm focus-visible:outline-2 focus-visible:outline-neon-cyan">
+      <summary className="flex items-center justify-between gap-3 min-h-12 py-2 cursor-pointer list-none text-sm focus-visible:outline-2 focus-visible:outline-text">
         <span className="min-w-0">
           <span className="block text-text">Hand {hand.number}</span>
           <span className="block text-text-muted text-xs truncate">
@@ -77,7 +77,7 @@ export default function HandHistory({ gameId, live }) {
 
   data.hands.forEach((h) => seen.current.set(h.number, h));
   const hands = [...seen.current.values()].sort((a, b) => b.number - a.number);
-  if (!hands.length) return <p className="text-text-dim text-xs text-center mt-6">Finished hands appear here</p>;
+  if (!hands.length) return <p className="text-text-muted text-xs text-center mt-6">Finished hands appear here</p>;
 
   const more = async () => {
     const { data: next } = await fetchMore({
