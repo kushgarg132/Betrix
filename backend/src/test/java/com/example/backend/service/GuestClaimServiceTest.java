@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 /** "Keep my results": a guest signs in with Google and nothing they did is lost, or taken by anyone else. */
 class GuestClaimServiceTest extends TableHarness {
 
+    private final HandHistoryService handHistory = mock(HandHistoryService.class);
     private GuestClaimService service;
 
     @BeforeEach
@@ -25,7 +26,7 @@ class GuestClaimServiceTest extends TableHarness {
         when(tokens.validateToken("account-token")).thenReturn(true);
         when(tokens.getUsernameFromToken("account-token")).thenReturn("google-9");
         when(repo.findAll()).thenAnswer(i -> List.copyOf(store.values()));
-        service = new GuestClaimService(claims, nights, repo, tokens, locks);
+        service = new GuestClaimService(claims, nights, repo, tokens, locks, handHistory);
     }
 
     private String tableWithAsha() {
@@ -66,6 +67,7 @@ class GuestClaimServiceTest extends TableHarness {
         assertTrue(night.resultOf("guest-1").isEmpty());
         assertEquals("Asha", night.resultOf("google-1").orElseThrow().getName());
         assertEquals("google-1", night.getHostUsername());
+        org.mockito.Mockito.verify(handHistory).renamePlayer("guest-1", "google-1");
     }
 
     @Test

@@ -200,6 +200,8 @@ public class BettingManager {
             game.getLastActions().put(player.getUsername(), Game.PlayerAction.RAISE);
         }
 
+        logAction(game, player, amount == 0 ? 0 : betPlacedTotal);
+
         if (betPlacedTotal > game.getCurrentBet()) {
             long raiseSize = betPlacedTotal - game.getCurrentBet();
             long minRaise = game.getMinRaiseAmount() > 0 ? game.getMinRaiseAmount() : game.getBigBlindAmount();
@@ -228,6 +230,18 @@ public class BettingManager {
         logger.debug("Bet placed. Updated game state: {}", game);
     }
 
+    /** For the hand history. The board tells the street: the round's own type is set only after the blinds are in. */
+    private static void logAction(Game game, Player player, long amount) {
+        BettingRound.RoundType street = switch (game.getCommunityCards().size()) {
+            case 0 -> BettingRound.RoundType.PRE_FLOP;
+            case 3 -> BettingRound.RoundType.FLOP;
+            case 4 -> BettingRound.RoundType.TURN;
+            default -> BettingRound.RoundType.RIVER;
+        };
+        game.getHandLog().add(new HandAction(player.getName(), street,
+                game.getLastActions().get(player.getUsername()), amount));
+    }
+
     /**
      * Fold a player whose turn it is not (they are leaving the table). Unlike fold(), the turn stays
      * with whoever is to act.
@@ -237,6 +251,7 @@ public class BettingManager {
         player.setHasFolded(true);
         player.setActive(false);
         game.getLastActions().put(player.getUsername(), Game.PlayerAction.FOLD);
+        logAction(game, player, 0);
     }
 
     public void fold(Game game, Player player) {
@@ -246,6 +261,7 @@ public class BettingManager {
         player.setHasFolded(true);
         player.setActive(false);
         game.getLastActions().put(player.getUsername(), Game.PlayerAction.FOLD);
+        logAction(game, player, 0);
 
         // Move to next player after fold
         game.moveToNextPlayer();

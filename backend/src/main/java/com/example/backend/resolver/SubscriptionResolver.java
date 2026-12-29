@@ -31,7 +31,9 @@ public class SubscriptionResolver {
     private static final Map<String, Sinks.Many<GameUpdate>> playerSinks = new ConcurrentHashMap<>();
 
     @SubscriptionMapping
-    public Flux<GameUpdate> gameUpdated(@Argument String gameId) {
+    public Flux<GameUpdate> gameUpdated(@Argument String gameId,
+            @ContextValue(name = WebSocketAuthInterceptor.USERNAME, required = false) String wsUsername) {
+        gameValidatorService.requireViewer(gameValidatorService.validateGameExists(gameId), caller(wsUsername));
         return listen(getOrCreateGameSink(gameId), gameId);
     }
 
@@ -40,11 +42,14 @@ public class SubscriptionResolver {
             @ContextValue(name = WebSocketAuthInterceptor.USERNAME, required = false) String wsUsername) {
         // private stream (hole cards): only the seat's own owner may listen, identified from
         // whichever side actually carries auth for this transport (see WebSocketAuthInterceptor)
-        String caller = wsUsername != null ? wsUsername : CurrentUser.username();
         Game game = gameValidatorService.validateGameExists(gameId);
-        String playerId = gameValidatorService.requireOwnPlayer(game, caller).getId();
+        String playerId = gameValidatorService.requireOwnPlayer(game, caller(wsUsername)).getId();
         String key = gameId + ":" + playerId;
         return listen(getOrCreatePlayerSink(key), gameId);
+    }
+
+    private static String caller(String wsUsername) {
+        return wsUsername != null ? wsUsername : CurrentUser.username();
     }
 
     // Merge subscribes in order: the sink first, so nothing is lost between SUBSCRIBED and the first update.

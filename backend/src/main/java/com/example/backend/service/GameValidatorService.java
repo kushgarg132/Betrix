@@ -67,6 +67,13 @@ public class GameValidatorService {
         }
     }
 
+    /** Watching needs a sign-in, guest or not. Someone the host removed is out for the night. */
+    public void requireViewer(Game game, String username) {
+        if (username == null || game.getRemovedUsernames().contains(username)) {
+            throw new AccessDeniedException("You cannot watch this table");
+        }
+    }
+
     /** Only the host runs the table. */
     public void requireHost(Game game, String username) {
         if (username == null || !username.equals(game.getHostUsername())) {

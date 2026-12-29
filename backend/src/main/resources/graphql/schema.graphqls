@@ -70,6 +70,8 @@ enum GameUpdateType {
   CHAT_MESSAGE
   TABLE_CLOSED
   AUTO_OPTIONS
+  REACTION
+  CARDS_SHOWN
   """First on every stream: updates from here on arrive, so fetch the table now."""
   SUBSCRIBED
 }
@@ -223,6 +225,44 @@ type ClubMember {
 }
 
 """A finished game: the recap."""
+enum Reaction {
+  NICE_HAND
+  WELL_PLAYED
+  WOW
+  OUCH
+  BLUFF
+  HURRY_UP
+}
+
+"""A finished hand. Cards that were folded or not shown are left out, except your own."""
+type Hand {
+  number: Int!
+  endedAt: DateTime!
+  board: [Card!]!
+  pot: Int!
+  players: [HandPlayer!]!
+  actions: [HandAction!]!
+}
+
+type HandPlayer {
+  name: String!
+  avatar: String
+  isYou: Boolean!
+  cards: [Card!]!
+  shown: Boolean!
+  folded: Boolean!
+  won: Int!
+  rank: HandRank
+}
+
+"""amount is the player's total bet on that street, 0 for check and fold."""
+type HandAction {
+  name: String!
+  street: String!
+  action: String!
+  amount: Int!
+}
+
 type Night {
   id: ID!
   clubId: ID
@@ -374,6 +414,9 @@ type Query {
   """Your last ten nights."""
   myNights: [Night!]!
 
+  """Hands of a night, newest first, 20 at a time; before = the lowest number you have."""
+  hands(gameId: ID!, before: Int): [Hand!]!
+
   """Get a single game (spectator view — hands hidden)."""
   game(id: ID!): Game
 
@@ -476,6 +519,12 @@ type Mutation {
 
   """The next table with the same stakes and club. Everyone who asks gets the same one."""
   playAgain(nightId: ID!): TablePreview!
+
+  """The winner of a hand everyone else folded shows their cards, until the next hand is dealt."""
+  showCards(gameId: ID!): Boolean!
+
+  """One every 2 seconds; false when it came too soon."""
+  react(gameId: ID!, reaction: Reaction!): Boolean!
 
   """Add an AI bot player to a game (host only)."""
   addBot(gameId: ID!, difficulty: BotDifficulty): Player!

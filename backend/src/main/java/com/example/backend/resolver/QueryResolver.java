@@ -66,6 +66,7 @@ public class QueryResolver {
     @QueryMapping
     @PreAuthorize("isAuthenticated()")
     public Game game(@Argument String id) {
+        gameValidatorService.requireViewer(gameValidatorService.validateGameExists(id), CurrentUser.username());
         return gameService.getGameForPlayer(id, null);
     }
 

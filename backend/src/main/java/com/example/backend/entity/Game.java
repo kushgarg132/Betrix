@@ -3,6 +3,7 @@ package com.example.backend.entity;
 import com.example.backend.model.BettingRound;
 import com.example.backend.model.Card;
 import com.example.backend.model.Deck;
+import com.example.backend.model.HandAction;
 import com.example.backend.model.LedgerEntry;
 import com.example.backend.model.NightRecord;
 import com.example.backend.model.Player;
@@ -90,6 +91,8 @@ public class Game {
     @JsonIgnore
     private NightRecord nightRecord = new NightRecord();
     @JsonIgnore
+    private List<HandAction> handLog = new ArrayList<>(); // this hand's actions, for the hand history
+    @JsonIgnore
     private Set<String> removedUsernames = new HashSet<>();
 
     public enum GameStatus {
@@ -167,6 +170,7 @@ public class Game {
         this.handsPlayed = game.getHandsPlayed();
         game.getLedger().forEach((username, entry) -> this.ledger.put(username, new LedgerEntry(entry)));
         this.nightRecord = new NightRecord(game.getNightRecord());
+        this.handLog.addAll(game.getHandLog());
         this.removedUsernames.addAll(game.getRemovedUsernames());
     }
 
@@ -346,6 +350,7 @@ public class Game {
         copy.setDeck(null);
         copy.setLedger(new LinkedHashMap<>());
         copy.setRemovedUsernames(new HashSet<>());
+        copy.setHandLog(new ArrayList<>());
         return copy;
     }
 
@@ -453,6 +458,7 @@ public class Game {
         currentBettingRound = new BettingRound();
         currentBet = 0;
         lastActions.clear();
+        handLog.clear();
         players.forEach(Player::reset);
         // The button and blinds only move between players who are dealt in (not sitting out, have chips)
         dealerPosition = nextDealtIn(dealerPosition);

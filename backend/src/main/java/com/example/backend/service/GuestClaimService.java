@@ -23,6 +23,7 @@ public class GuestClaimService {
     private final GameRepository games;
     private final JwtTokenProvider tokens;
     private final GameLocks locks;
+    private final HandHistoryService handHistory;
 
     /** The guest token proves who the guest was. A guest belongs to the first account that claims it. */
     public void claim(String guestToken, String username) {
@@ -54,5 +55,6 @@ public class GuestClaimService {
                 nights.save(night);
             }));
         }
+        handHistory.renamePlayer(guest, username);
     }
 }

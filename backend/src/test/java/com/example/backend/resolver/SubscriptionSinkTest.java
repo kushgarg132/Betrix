@@ -1,6 +1,7 @@
 package com.example.backend.resolver;
 
 import com.example.backend.model.GameUpdate;
+import com.example.backend.service.GameValidatorService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import reactor.core.Disposable;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
 
 class SubscriptionSinkTest {
 
@@ -49,7 +51,7 @@ class SubscriptionSinkTest {
     @Test
     void aStreamSaysWhenItIsListening() {
         List<GameUpdate> received = new CopyOnWriteArrayList<>();
-        new SubscriptionResolver(null).gameUpdated("g1").subscribe(u -> {
+        new SubscriptionResolver(mock(GameValidatorService.class)).gameUpdated("g1", "asha").subscribe(u -> {
             if (u.getType() == GameUpdate.GameUpdateType.SUBSCRIBED) {
                 SubscriptionResolver.publishGameUpdate("g1", update("g1"));
             }

@@ -119,6 +119,10 @@ public class GameLifecycleService {
 
             Game game = gameValidatorService.validateGameExists(gameId);
 
+            if (game.getRemovedUsernames().contains(username)) {
+                throw new GameStateException("The host removed you from this table");
+            }
+
             // Already seated: a page reload, or coming back before the hand they left has ended
             Player seated = game.getPlayerByUsername(username);
             if (seated != null) {
@@ -127,9 +131,6 @@ public class GameLifecycleService {
                     gameRepository.save(game);
                 }
                 return getGameForPlayer(game, seated.getId());
-            }
-            if (game.getRemovedUsernames().contains(username)) {
-                throw new GameStateException("The host removed you from this table");
             }
             gameValidatorService.validateGameNotFull(game);
 

@@ -82,6 +82,21 @@ class GameHostServiceTest extends TableHarness {
     }
 
     @Test
+    void aPlayerRemovedDuringAHandCannotComeBackByReloading() {
+        String id = table(5000, 5000);
+        lifecycle.joinGame(id, "guest-1", null);
+        hands.startNewHand(id);
+
+        host.removePlayer(id, "p0", seat(id, "guest-1").getId());
+        assertThrows(RuntimeException.class, () -> lifecycle.joinGame(id, "guest-1", null));
+        while (game(id).handInProgress()) {
+            actions.fold(id, current(id).getId());
+        }
+
+        assertNull(seat(id, "guest-1"));
+    }
+
+    @Test
     void endingTheNightLetsTheHandFinish() {
         String id = table(5000, 5000);
         hands.startNewHand(id);
