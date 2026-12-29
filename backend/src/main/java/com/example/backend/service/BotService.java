@@ -32,6 +32,9 @@ public class BotService {
 
     private final ConcurrentHashMap<String, Set<String>> activeBots = new ConcurrentHashMap<>();
 
+    // Latest announced turn per game. The same turn can be announced more than once; only the last one is played.
+    private final ConcurrentHashMap<String, Long> latestTurn = new ConcurrentHashMap<>();
+
     // A bot turn can wait seconds on an external API. Keep that off the shared scheduler, whose
     // threads also fire player timeouts and hand starts.
     private final AtomicInteger botThreadCount = new AtomicInteger();
@@ -102,9 +105,13 @@ public class BotService {
             int botIndex = findBotIndex(game, botId);
             if (botIndex < 0) continue;
             if (game.getCurrentPlayerIndex() == botIndex && isBotTurn(game, botIndex)) {
+                long turn = latestTurn.merge(gameId, 1L, Long::sum);
                 long delayMs = 1200 + (long) (Math.random() * 1800);
                 try {
                     taskScheduler.schedule(() -> botTurns.execute(() -> {
+                        if (latestTurn.get(gameId) != turn) {
+                            return;
+                        }
                         try {
                             botActionService.takeTurn(gameId, botId);
                         } catch (Exception e) {

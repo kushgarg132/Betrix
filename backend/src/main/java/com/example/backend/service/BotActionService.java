@@ -1,5 +1,10 @@
 package com.example.backend.service;
 
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.Collections;
+import java.util.ArrayList;
+import com.example.backend.model.HandResult;
+import com.example.backend.model.Card;
 import com.example.backend.entity.Game;
 import com.example.backend.model.Player;
 import com.example.backend.repository.GameRepository;
@@ -22,6 +27,9 @@ public class BotActionService {
     private static final String GEMINI_URL =
             "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent";
 
+    private static final int SIMULATIONS = 200;
+
+    private final HandEvaluator handEvaluator = new HandEvaluator();
     private final GameService gameService;
     private final GameRepository gameRepository;
     private final RestClient geminiClient;
@@ -69,6 +77,9 @@ public class BotActionService {
             String modelId = "HARD".equals(difficulty) ? hardModel : model;
 
             GeminiAction action = callGemini(modelId, buildSystemPrompt(difficulty), buildGameStatePrompt(game, bot));
+            if (action == null) {
+                action = localAction(game, bot, difficulty);
+            }
             executeAction(gameId, game, bot, action);
         } catch (Exception e) {
             logger.error("Bot turn error for player {} in game {}: {}", botPlayerId, gameId, e.getMessage());
@@ -130,14 +141,15 @@ public class BotActionService {
         return sb.toString();
     }
 
+    /** Null when Gemini is off, over budget or failing: the caller then plays the hand locally. */
     private GeminiAction callGemini(String model, String system, String user) {
         if (!geminiEnabled || apiKey == null || apiKey.isBlank()) {
-            logger.debug("Gemini is disabled or API key not set, bot using random fallback");
-            return randomFallbackAction();
+            logger.debug("Gemini is disabled or API key not set, bot playing locally");
+            return null;
         }
         if (!budget.tryAcquire()) {
-            logger.debug("Gemini call budget used up for this minute, bot using random fallback");
-            return randomFallbackAction();
+            logger.debug("Gemini call budget used up for this minute, bot playing locally");
+            return null;
         }
         try {
             Map<String, Object> body = Map.of(
@@ -160,8 +172,8 @@ public class BotActionService {
             String text = root.at("/candidates/0/content/parts/0/text").asText();
             return objectMapper.readValue(text, GeminiAction.class);
         } catch (Exception e) {
-            logger.warn("Gemini call failed: {} — using random fallback", e.getMessage());
-            return randomFallbackAction();
+            logger.warn("Gemini call failed: {} — playing locally", e.getMessage());
+            return null;
         }
     }
 
@@ -211,12 +223,65 @@ public class BotActionService {
                 : 0L;
     }
 
-    private GeminiAction randomFallbackAction() {
-        double r = Math.random();
-        // Bias toward CALL/CHECK; only fold ~15% of the time
-        if (r < 0.15) return new GeminiAction("FOLD", 0);
-        if (r < 0.75) return new GeminiAction("CALL", 0);
-        return new GeminiAction("CHECK", 0);
+    /**
+     * Plays the cards: estimate the chance to win by dealing out the rest of the hand, then compare it with
+     * the price of a call. Weaker levels misjudge their chances more and bluff less.
+     */
+    private GeminiAction localAction(Game game, Player bot, String difficulty) {
+        double noise = switch (difficulty) { case "EASY" -> 0.12; case "HARD" -> 0.02; default -> 0.06; };
+        double bluff = switch (difficulty) { case "EASY" -> 0.02; case "HARD" -> 0.10; default -> 0.06; };
+        int opponents = (int) game.getPlayers().stream()
+                .filter(p -> p.isActive() && !p.isHasFolded() && !p.getId().equals(bot.getId())).count();
+
+        double winChance = winChance(bot.getHand(), game.getCommunityCards(), Math.max(1, opponents))
+                + (Math.random() * 2 - 1) * noise;
+        double fairShare = 1.0 / (Math.max(1, opponents) + 1);
+        long toCall = callAmount(game, bot);
+        double price = toCall <= 0 ? 0 : (double) toCall / (game.getPot() + toCall);
+
+        boolean strong = winChance > fairShare * 1.4 && winChance > price + 0.1;
+        if ((strong && Math.random() < 0.7) || (toCall <= 0 && Math.random() < bluff)) {
+            long size = Math.max(game.getBigBlindAmount(), Math.round(game.getPot() * (0.4 + Math.random() * 0.4)));
+            return new GeminiAction("RAISE", (int) (game.getCurrentBet() + size));
+        }
+        if (toCall <= 0) {
+            return new GeminiAction("CHECK", 0);
+        }
+        // a big part of the stack needs a hand that is actually ahead, not just a good price
+        double margin = toCall > bot.getChips() / 3 ? 0.08 : 0;
+        return new GeminiAction(winChance >= price + margin ? "CALL" : "FOLD", 0);
+    }
+
+    /** Share of random run-outs this hand wins or ties, against random opponent cards. */
+    private double winChance(List<Card> hand, List<Card> board, int opponents) {
+        List<Card> unseen = new ArrayList<>();
+        for (Card.Suit suit : Card.Suit.values()) {
+            for (Card.Rank rank : Card.Rank.values()) {
+                Card card = new Card(suit, rank);
+                if (!hand.contains(card) && !board.contains(card)) {
+                    unseen.add(card);
+                }
+            }
+        }
+        int wins = 0;
+        for (int i = 0; i < SIMULATIONS; i++) {
+            Collections.shuffle(unseen, ThreadLocalRandom.current());
+            int next = 0;
+            List<Card> full = new ArrayList<>(board);
+            while (full.size() < 5) {
+                full.add(unseen.get(next++));
+            }
+            HandResult mine = handEvaluator.evaluateHand(hand, full);
+            boolean best = true;
+            for (int o = 0; o < opponents && best; o++) {
+                List<Card> theirs = List.of(unseen.get(next++), unseen.get(next++));
+                best = HandEvaluator.compare(mine, handEvaluator.evaluateHand(theirs, full)) >= 0;
+            }
+            if (best) {
+                wins++;
+            }
+        }
+        return (double) wins / SIMULATIONS;
     }
 
     record GeminiAction(String action, int amount) {}

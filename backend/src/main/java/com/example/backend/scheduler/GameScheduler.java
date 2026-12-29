@@ -146,7 +146,7 @@ public class GameScheduler {
     }
 
     /**
-     * Delete games idle for >24h where all players are guests (username starts with "guest-").
+     * Delete games idle for >24h. Chips belong to the table (play money), so nothing of value is lost.
      * Runs at 3 AM daily.
      */
     @Scheduled(cron = "0 0 3 * * *")
@@ -155,8 +155,6 @@ public class GameScheduler {
             java.time.OffsetDateTime cutoff = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).minusHours(24);
             List<Game> stale = gameRepository.findAll().stream()
                     .filter(g -> g.getUpdatedAt() != null && g.getUpdatedAt().isBefore(cutoff))
-                    .filter(g -> g.getPlayers().isEmpty()
-                            || g.getPlayers().stream().allMatch(p -> com.example.backend.security.PlayerIdentity.isGuest(p.getUsername())))
                     .toList();
 
             for (Game g : stale) {
@@ -272,6 +270,7 @@ public class GameScheduler {
 
             // Replaces whatever timeout the game had, whichever player it was for
             long epoch = cancelGameTimeout(gameId);
+            timeBankStartTimes.remove(gameId + ":" + playerId); // a new turn has not used its time bank yet
 
             // Schedule the player timeout after delay
             ScheduledFuture<?> future = taskScheduler.schedule(() -> {
@@ -329,10 +328,14 @@ public class GameScheduler {
                         return; // Return early, don't fold yet
                     }
 
-                    // Auto-fold the player (either time bank was 0, or time bank just expired)
-                    gameService.fold(gameId, playerId);
-                    logger.info("Auto-folded player {} in game {} after timeout delay (and any time bank)", playerId,
-                            gameId);
+                    // Out of time (and time bank): check if that is free, otherwise fold
+                    long inThisRound = game.getCurrentBettingRound().getBets().getOrDefault(playerId, 0L);
+                    if (inThisRound >= game.getCurrentBet()) {
+                        gameService.check(gameId, playerId);
+                    } else {
+                        gameService.fold(gameId, playerId);
+                    }
+                    logger.info("Player {} in game {} ran out of time", playerId, gameId);
                 } else {
                     logger.debug("Skipping timeout for player {} in game {}: no longer their turn", playerId, gameId);
                 }

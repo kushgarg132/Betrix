@@ -22,8 +22,8 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public void createGame(BlindPayload payload) {
-        lifecycleService.createGame(payload);
+    public Game createGame(BlindPayload payload) {
+        return lifecycleService.createGame(payload);
     }
 
     @Override

@@ -65,6 +65,7 @@ class GameSchedulerTimeoutTest {
     @Test
     void timeoutFiresAndFoldsThePlayerWhoseTurnItIs() {
         game.setCurrentPlayerIndex(1);
+        game.setCurrentBet(20); // y is facing a bet
         scheduler.schedulePlayerTimeout(game.getId(), y.getId());
 
         scheduledRunnables(1).get(0).run();
@@ -138,6 +139,17 @@ class GameSchedulerTimeoutTest {
         action.join(5000);
         timerThread.join(5000);
 
+        verify(gameService, never()).fold(anyString(), anyString());
+    }
+
+    @Test
+    void timeoutChecksInsteadOfFoldingWhenCheckingIsFree() {
+        game.setCurrentPlayerIndex(1);
+        scheduler.schedulePlayerTimeout(game.getId(), y.getId());
+
+        scheduledRunnables(1).get(0).run();
+
+        verify(gameService).check(game.getId(), y.getId());
         verify(gameService, never()).fold(anyString(), anyString());
     }
 }

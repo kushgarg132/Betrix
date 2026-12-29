@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -109,5 +110,27 @@ class GameRecoveryTest {
         when(repo.findAll()).thenThrow(new RuntimeException("no Atlas"));
 
         recovery.recover(); // must not throw
+    }
+
+    @Test
+    void aGameSavedInShowdownIsPutBackToWaiting() {
+        Game g = game(Game.GameStatus.SHOWDOWN, 0, new Player("a", "a", 1000), new Player("b", "b", 1000));
+
+        recoverAll(g);
+
+        assertEquals(Game.GameStatus.WAITING, g.getStatus());
+        verify(repo).save(g);
+    }
+
+    @Test
+    void aTableWithOnlyBotsLeftIsDeleted() {
+        Player bot = new Player("Bot", "bot-1", 1000);
+        bot.setBot(true);
+        Game g = game(Game.GameStatus.FLOP_BETTING, 0, bot);
+
+        recoverAll(g);
+
+        verify(repo).delete(g);
+        verify(scheduler, never()).schedulePlayerTimeout(anyString(), anyString());
     }
 }

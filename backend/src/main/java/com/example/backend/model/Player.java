@@ -1,5 +1,6 @@
 package com.example.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -7,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+// Live updates send this class as plain JSON, where Lombok's isBot() would become "bot": the @JsonProperty
+// names keep the flags identical to the GraphQL schema.
 @Data
 @NoArgsConstructor
 public class Player {
@@ -15,13 +18,16 @@ public class Player {
     private String username;
     private List<Card> hand;
     private long chips;
+    @JsonProperty("isActive")
     private boolean isActive;
     private long currentBet;
     private boolean hasFolded;
     private long lastWinAmount; // Amount won in the last hand
+    @JsonProperty("isSittingOut")
     private boolean isSittingOut;
     private HandResult bestHand; // Best hand for the player
     private long timeBankMs;
+    @JsonProperty("isBot")
     private boolean isBot = false;
     private String botDifficulty;
     // Left the table mid-hand: stays seated (folded) until the hand ends, because the chips they put in
@@ -92,6 +98,12 @@ public class Player {
         currentBet += amount;
     }
 
+    /** Chips nobody called come back out of the pot. */
+    public void takeBack(long amount) {
+        chips += amount;
+        currentBet -= amount;
+    }
+
     public void awardPot(long amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("Award amount cannot be negative");
@@ -105,6 +117,7 @@ public class Player {
      * 
      * @return true if player has no chips left
      */
+    @JsonProperty("isAllIn")
     public boolean isAllIn() {
         return isActive() && !hasFolded && chips == 0;
     }

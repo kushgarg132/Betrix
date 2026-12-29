@@ -281,4 +281,30 @@ public class HandEvaluator {
         
         return true;
     }
+
+    // Compare two hand results
+    public static int compare(HandResult result1, HandResult result2) {
+        // First compare hand ranks
+        int rankComparison = result1.getRank().ordinal() - result2.getRank().ordinal();
+        if (rankComparison != 0) {
+            return rankComparison;
+        }
+
+        // If ranks are the same, compare high cards
+        List<Card> highCards1 = result1.getHighCards();
+        List<Card> highCards2 = result2.getHighCards();
+
+        int minSize = Math.min(highCards1.size(), highCards2.size());
+
+        for (int i = 0; i < minSize; i++) {
+            int valueComparison = highCards1.get(i).getRank().getValue() -
+                    highCards2.get(i).getRank().getValue();
+            if (valueComparison != 0) {
+                return valueComparison;
+            }
+        }
+
+        // If we get here, the hands are identical in rank
+        return 0;
+    }
 }

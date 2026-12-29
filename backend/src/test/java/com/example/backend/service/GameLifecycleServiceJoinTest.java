@@ -77,8 +77,8 @@ class GameLifecycleServiceJoinTest {
         payload.setSmallBlindAmount(10);
         payload.setBigBlindAmount(20);
 
-        service.createGame(payload);
+        Game created = service.createGame(payload);
 
-        verify(repo).save(any(Game.class));
+        verify(repo).save(created); // the caller gets its own table, not whichever is last in the list
     }
 }

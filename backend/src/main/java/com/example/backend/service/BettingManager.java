@@ -55,8 +55,12 @@ public class BettingManager {
         
         game.getCurrentBettingRound().setRoundType(roundType);
 
-        String currentPlayerId = game.getPlayers().get(game.getCurrentPlayerIndex()).getId();
-        gameScheduler.schedulePlayerTimeout(game.getId(), currentPlayerId);
+        if (game.getStatus() != Game.GameStatus.PRE_FLOP_BETTING && areAllActivePlayersAllIn(game)) {
+            endTurns(game); // the board is running out: nobody has a decision left
+        } else {
+            String currentPlayerId = game.getPlayers().get(game.getCurrentPlayerIndex()).getId();
+            gameScheduler.schedulePlayerTimeout(game.getId(), currentPlayerId);
+        }
 
         // Publish event for round started
         eventPublisher.publishEvent(new RoundStartedEvent(game.getId(), game, roundType));
@@ -137,9 +141,15 @@ public class BettingManager {
         // Cancel any existing player timeouts as they don't apply when all-in
         String playerId = game.getPlayers().get(game.getCurrentPlayerIndex()).getId();
         gameScheduler.cancelPlayerTimeout(game.getId(), playerId);
+        endTurns(game);
 
         // Schedule the next step immediately (or with small delay)
         gameScheduler.scheduleAllInAction(game.getId());
+    }
+
+    private static void endTurns(Game game) {
+        game.setCurrentPlayerIndex(-1);
+        game.setCurrentPlayerActionDeadline(null);
     }
 
     /**
@@ -259,6 +269,11 @@ public class BettingManager {
     }
 
     public void handleCurrentBettingRound(Game game, String playerId) {
+        // Run-out in progress (someone left during it): this round's bets are already in the pots and the
+        // next card is already scheduled, so the only thing that can change is the hand ending early.
+        if (game.getCurrentPlayerIndex() < 0 && getActivePlayerCount(game) > 1) {
+            return;
+        }
         // Check if betting round is complete
         if (isBettingRoundComplete(game)) {
             gameScheduler.cancelPlayerTimeout(game.getId(), playerId);
@@ -289,17 +304,18 @@ public class BettingManager {
             return true;
         }
 
-        // Check if all active players have acted and bet the same amount
+        // Only players with chips left have anything to decide: an all-in player is done for the hand, and
+        // a lone player with chips only has to match the bet (there is nobody left to bet against)
+        List<Player> deciding = game.getPlayers().stream()
+                .filter(p -> p.isActive() && !p.isHasFolded() && p.getChips() > 0)
+                .toList();
         long targetBet = game.getCurrentBet();
-        for (Player player : game.getPlayers()) {
-            if (!player.isActive() || player.isHasFolded())
-                continue;
-
+        for (Player player : deciding) {
             long playerBet = game.getCurrentBettingRound().getBets().getOrDefault(player.getId(), 0L);
             Game.PlayerAction lastAction = game.getLastActions().get(player.getUsername());
 
-            if (lastAction == null || notAllowedStatus.contains(lastAction) ||
-                    (playerBet < targetBet && player.getChips() > 0 && lastAction != Game.PlayerAction.ALL_IN)) {
+            boolean hasActed = lastAction != null && !notAllowedStatus.contains(lastAction);
+            if (playerBet < targetBet || (deciding.size() > 1 && !hasActed)) {
                 logger.debug("Betting round complete status: false");
                 return false;
             }
@@ -322,7 +338,9 @@ public class BettingManager {
                 .toList();
 
         if (activePlayers.isEmpty()) {
-            logger.warn("No active players, unusual case");
+            // Everyone left. Returning here used to leave the table in SHOWDOWN forever.
+            logger.warn("Hand in game {} ended with nobody left in it", game.getId());
+            finishHand(game);
             return;
         }
 
@@ -348,12 +366,7 @@ public class BettingManager {
             ));
 
             // Reset pot and set status to WAITING
-            game.setPot(0);
-            game.getPots().clear();
-            game.getPots().add(new Pot(0));
-            game.removeLeavingPlayers();
-            game.setStatus(Game.GameStatus.WAITING);
-            gameScheduler.scheduleNextHand(game.getId());
+            finishHand(game);
 
             logger.debug("Single player awarded pot: {}", winner);
             return;
@@ -384,12 +397,11 @@ public class BettingManager {
 
                 // Find eligible players for this pot
                 List<Player> eligiblePlayers = activePlayers.stream()
-                        .filter(p -> pot.getEligiblePlayerIds().isEmpty() || pot.isPlayerEligible(p.getId()))
+                        .filter(p -> pot.isPlayerEligible(p.getId()))
                         .toList();
 
                 if (eligiblePlayers.isEmpty()) {
-                    logger.warn("No eligible players for pot {}, unusual case", potIndex);
-                    continue;
+                    eligiblePlayers = activePlayers; // everyone who built this pot has folded or left
                 }
 
                 logger.debug("Pot {} has {} eligible players and amount {}",
@@ -399,7 +411,7 @@ public class BettingManager {
                 HandResult bestResult = null;
                 for (Player player : eligiblePlayers) {
                     HandResult result = player.getBestHand();
-                    if (bestResult == null || compareHandResults(result, bestResult) > 0) {
+                    if (bestResult == null || HandEvaluator.compare(result, bestResult) > 0) {
                         bestResult = result;
                     }
                 }
@@ -408,7 +420,7 @@ public class BettingManager {
                 List<Player> potWinners = new ArrayList<>();
                 for (Player player : eligiblePlayers) {
                     HandResult result = player.getBestHand();
-                    if (compareHandResults(result, bestResult) == 0) {
+                    if (HandEvaluator.compare(result, bestResult) == 0) {
                         potWinners.add(player);
                     }
                 }
@@ -452,7 +464,7 @@ public class BettingManager {
             for (Player winner : allWinners) {
                 HandResult winnerHand = winner.getBestHand();
                 if (bestOverallHand == null || (winnerHand != null &&
-                        compareHandResults(winnerHand, bestOverallHand) > 0)) {
+                        HandEvaluator.compare(winnerHand, bestOverallHand) > 0)) {
                     bestOverallHand = winnerHand;
                 }
             }
@@ -466,25 +478,24 @@ public class BettingManager {
             ));
 
             // Reset pot and set status to WAITING
-            game.setPot(0);
-            game.getPots().clear();
-            game.getPots().add(new Pot(0));
-            game.removeLeavingPlayers();
-            game.setStatus(Game.GameStatus.WAITING);
-            gameScheduler.scheduleNextHand(game.getId());
+            finishHand(game);
 
         } catch (Exception e) {
             logger.error("Error evaluating hands: {}", e.getMessage(), e);
             // Cannot judge who won, but the chips are real: split the pot evenly rather than destroy
             // it, and still move the game on instead of leaving it stuck forever.
             splitPotEvenlyAsFallback(game, activePlayers);
-            game.setPot(0);
-            game.getPots().clear();
-            game.getPots().add(new Pot(0));
-            game.removeLeavingPlayers();
-            game.setStatus(Game.GameStatus.WAITING);
-            gameScheduler.scheduleNextHand(game.getId());
+            finishHand(game);
         }
+    }
+
+    private void finishHand(Game game) {
+        game.setPot(0);
+        game.getPots().clear();
+        game.getPots().add(new Pot(0));
+        game.removeLeavingPlayers();
+        game.setStatus(Game.GameStatus.WAITING);
+        gameScheduler.scheduleNextHand(game.getId());
     }
 
     private void splitPotEvenlyAsFallback(Game game, List<Player> players) {
@@ -512,32 +523,6 @@ public class BettingManager {
         return ordered;
     }
 
-    // Compare two hand results
-    private int compareHandResults(HandResult result1, HandResult result2) {
-        // First compare hand ranks
-        int rankComparison = result1.getRank().ordinal() - result2.getRank().ordinal();
-        if (rankComparison != 0) {
-            return rankComparison;
-        }
-
-        // If ranks are the same, compare high cards
-        List<Card> highCards1 = result1.getHighCards();
-        List<Card> highCards2 = result2.getHighCards();
-
-        int minSize = Math.min(highCards1.size(), highCards2.size());
-
-        for (int i = 0; i < minSize; i++) {
-            int valueComparison = highCards1.get(i).getRank().getValue() -
-                    highCards2.get(i).getRank().getValue();
-            if (valueComparison != 0) {
-                return valueComparison;
-            }
-        }
-
-        // If we get here, the hands are identical in rank
-        return 0;
-    }
-
     public int getActivePlayerCount(Game game) {
         return (int) game.getPlayers().stream()
                 .filter(Player::isActive)
@@ -562,6 +547,8 @@ public class BettingManager {
      */
     private void updatePotAmounts(Game game) {
         logger.info("Updating pot amounts for game with ID: {}", game.getId());
+
+        returnUncalledChips(game);
 
         // 1. Snapshot current round bets
         Map<String, Long> currentRoundBets = new HashMap<>(game.getCurrentBettingRound().getBets());
@@ -615,34 +602,45 @@ public class BettingManager {
         }
     }
 
-    private void addToCorrectPot(Game game, long amount, Set<String> eligiblePlayers) {
-        if (game.getPots().isEmpty()) {
-            game.getPots().add(new Pot(0));
-        }
-
-        Pot currentPot = game.getPots().get(game.getPots().size() - 1);
-        Set<String> currentEligible = currentPot.getEligiblePlayerIds();
-
-        // If the current pot is empty (amount 0) and has no specific eligibility (or we
-        // just created it),
-        // we can use it.
-        // Wait, 'new Pot(0)' creates empty set??
-        // Pot constructor: this.eligiblePlayerIds = new HashSet<>();
-
-        if (currentPot.getAmount() == 0 && currentEligible.isEmpty()) {
-            currentPot.addAmount(amount);
-            eligiblePlayers.forEach(currentPot::addEligiblePlayer);
+    /**
+     * Whatever the biggest bettor put in beyond the next biggest bet was never at risk: give it back
+     * before the pots are built, so it is not "won" at showdown.
+     */
+    private void returnUncalledChips(Game game) {
+        Map<String, Long> bets = game.getCurrentBettingRound().getBets();
+        Player top = game.getPlayers().stream()
+                .max(Comparator.comparingLong(p -> bets.getOrDefault(p.getId(), 0L))).orElse(null);
+        if (top == null) {
             return;
         }
+        long called = game.getPlayers().stream().filter(p -> p != top)
+                .mapToLong(p -> bets.getOrDefault(p.getId(), 0L)).max().orElse(0);
+        long uncalled = bets.getOrDefault(top.getId(), 0L) - called;
+        if (uncalled <= 0) {
+            return;
+        }
+        top.takeBack(uncalled);
+        bets.put(top.getId(), called);
+        game.setPot(game.getPot() - uncalled);
+    }
 
-        // If the eligible players strictly match the current active pot, add to it.
-        if (currentEligible.equals(eligiblePlayers)) {
-            currentPot.addAmount(amount);
+    private void addToCorrectPot(Game game, long amount, Set<String> eligiblePlayers) {
+        // A fold does not split a pot: compare against the players of the last pot who are still in
+        Set<String> folded = game.getPlayers().stream().filter(Player::isHasFolded)
+                .map(Player::getId).collect(Collectors.toSet());
+        Pot last = game.getPots().isEmpty() ? null : game.getPots().get(game.getPots().size() - 1);
+        if (last != null) {
+            last.getEligiblePlayerIds().removeAll(folded);
+        }
+
+        if (last != null && last.getAmount() == 0) {
+            last.getEligiblePlayerIds().clear();
+            last.getEligiblePlayerIds().addAll(eligiblePlayers);
+            last.addAmount(amount);
+        } else if (last != null && last.getEligiblePlayerIds().equals(eligiblePlayers)) {
+            last.addAmount(amount);
         } else {
-            // Eligibility changed -> New Side Pot
-            Pot sidePot = new Pot(amount);
-            eligiblePlayers.forEach(sidePot::addEligiblePlayer);
-            game.getPots().add(sidePot);
+            game.getPots().add(new Pot(amount, eligiblePlayers));
         }
     }
 

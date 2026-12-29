@@ -62,4 +62,28 @@ class BotServiceThreadingTest {
         assertTrue(ranOn.get().startsWith("bot-turn-"), "ran on " + ranOn.get());
         bots.shutdown();
     }
+
+    /** One turn can be announced by several events (action, sit out, new street); the bot must still act once. */
+    @Test
+    void aTurnAnnouncedTwiceIsPlayedOnce() {
+        TaskScheduler scheduler = mock(TaskScheduler.class);
+        BotActionService actions = mock(BotActionService.class);
+        BotService bots = new BotService(mock(GameLifecycleService.class), mock(GameRepository.class), actions,
+                scheduler, new GameLocks());
+        Game game = new Game(10, 20);
+        Player bot = new Player("Bot", "bot-1", 1000);
+        bot.setBot(true);
+        game.getPlayers().add(bot);
+        game.setCurrentPlayerIndex(0);
+        bots.registerExistingBots(game);
+
+        bots.onGameUpdate(game.getId(), game);
+        bots.onGameUpdate(game.getId(), game);
+        ArgumentCaptor<Runnable> tasks = ArgumentCaptor.forClass(Runnable.class);
+        verify(scheduler, org.mockito.Mockito.times(2)).schedule(tasks.capture(), any(Instant.class));
+        tasks.getAllValues().forEach(Runnable::run);
+
+        verify(actions, org.mockito.Mockito.after(300).times(1)).takeTurn(game.getId(), bot.getId());
+        bots.shutdown();
+    }
 }

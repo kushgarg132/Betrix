@@ -111,7 +111,7 @@ public class Game {
         this.status = game.getStatus() != null ? game.getStatus() : GameStatus.WAITING;
         this.currentBettingRound = game.getCurrentBettingRound();
         this.dealerPosition = game.getDealerPosition();
-        this.currentPlayerIndex = game.getCurrentPlayerIndex() != -1 ? game.getCurrentPlayerIndex() : 0;
+        this.currentPlayerIndex = game.getCurrentPlayerIndex(); // -1: nobody is on turn
         this.createdAt = game.getCreatedAt() != null ? game.getCreatedAt() : OffsetDateTime.now(ZoneOffset.UTC);
         this.updatedAt = game.getUpdatedAt() != null ? game.getUpdatedAt() : OffsetDateTime.now(ZoneOffset.UTC);
         this.currentBet = game.getCurrentBet() != -1 ? game.getCurrentBet() : 0;
@@ -236,6 +236,11 @@ public class Game {
         });
         copy.setDeck(null);
         return copy;
+    }
+
+    /** A table without people closes; bots do not play on among themselves. */
+    public boolean hasNoPeople() {
+        return players.stream().allMatch(p -> p.isBot() || p.isLeaving());
     }
 
     public boolean hasPlayer(String username) {

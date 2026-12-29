@@ -4,6 +4,7 @@ import com.example.backend.entity.Game;
 import com.example.backend.event.CardsDealtEvent;
 import com.example.backend.exception.GameStateException;
 import com.example.backend.event.GameStartedEvent;
+import com.example.backend.event.PlayerActionEvent;
 import com.example.backend.model.Card;
 import com.example.backend.model.Player;
 import com.example.backend.publisher.GameEventPublisher;
@@ -36,28 +37,29 @@ public class GameHandService {
         try {
             Game game = gameValidatorService.validateGameExists(gameId);
 
-            // Auto-kick players with insufficient chips
-            List<Player> toKick = new ArrayList<>();
-            for (Player player : game.getPlayers()) {
-                if (player.getChips() < game.getBigBlindAmount()) {
-                    toKick.add(player);
-                }
+            if (game.getStatus() != Game.GameStatus.WAITING) {
+                throw new GameStateException("Game already in progress");
             }
-            for (Player player : toKick) {
-                logger.info("Auto-kicking player {} due to insufficient funds", player.getUsername());
-                gameLifecycleService.leaveGame(gameId, player.getId());
+
+            // Players who cannot cover the big blind give up their seat. Removed from this very object:
+            // going through leaveGame changed another copy, and saving this one brought them back.
+            List<Player> broke = game.getPlayers().stream()
+                    .filter(p -> p.getChips() < game.getBigBlindAmount()).toList();
+            broke.forEach(p -> game.removePlayer(p.getId()));
+            if (game.hasNoPeople()) {
+                gameLifecycleService.closeTable(game);
+                return;
+            }
+            if (!broke.isEmpty()) {
+                gameRepository.save(game);
+                broke.forEach(p -> eventPublisher.publishEvent(new PlayerActionEvent(
+                        gameId, p, PlayerActionEvent.ActionType.LEAVE, null, new Game(game))));
             }
 
             long activePlayersCount = game.getPlayers().stream().filter(p -> !p.isSittingOut()).count();
             if (activePlayersCount < 2) {
-                logger.warn("Not enough active players. Setting game back to WAITING.");
-                game.setStatus(Game.GameStatus.WAITING);
-                gameRepository.save(game);
+                logger.debug("Not enough active players in game {} to start a hand", gameId);
                 return;
-            }
-
-            if (game.getStatus() != Game.GameStatus.WAITING) {
-                throw new GameStateException("Game already in progress");
             }
 
             game.resetForNewHand();

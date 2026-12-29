@@ -147,6 +147,8 @@ type Game {
   maxPlayers: Int!
   playerCount: Int!
   isGameFull: Boolean!
+  """The least a raise must add on top of currentBet."""
+  minRaiseAmount: Int!
 }
 
 """Lightweight game summary for the lobby — avoids sending full player data."""

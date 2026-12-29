@@ -45,7 +45,7 @@ public class GameActionService {
             gameScheduler.schedulePlayerTimeout(game.getId(), currentPlayerId);
 
             eventPublisher.publishEvent(new PlayerActionEvent(
-                    gameId, player, PlayerActionEvent.ActionType.BET, amount, new Game(game)));
+                    gameId, player, PlayerActionEvent.ActionType.BET, amount, snapshot(game)));
 
             bettingManager.handleCurrentBettingRound(game, playerId);
 
@@ -81,7 +81,7 @@ public class GameActionService {
             gameScheduler.schedulePlayerTimeout(game.getId(), currentPlayerId);
 
             eventPublisher.publishEvent(new PlayerActionEvent(
-                    gameId, player, PlayerActionEvent.ActionType.CHECK, 0L, new Game(game)));
+                    gameId, player, PlayerActionEvent.ActionType.CHECK, 0L, snapshot(game)));
 
             bettingManager.handleCurrentBettingRound(game, playerId);
 
@@ -107,7 +107,7 @@ public class GameActionService {
             bettingManager.foldWithoutTurn(game, player);
 
             eventPublisher.publishEvent(new PlayerActionEvent(
-                    gameId, player, PlayerActionEvent.ActionType.FOLD, null, new Game(game)));
+                    gameId, player, PlayerActionEvent.ActionType.FOLD, null, snapshot(game)));
 
             bettingManager.handleCurrentBettingRound(game, playerId);
 
@@ -138,7 +138,7 @@ public class GameActionService {
             gameScheduler.schedulePlayerTimeout(game.getId(), currentPlayerId);
 
             eventPublisher.publishEvent(new PlayerActionEvent(
-                    gameId, player, PlayerActionEvent.ActionType.FOLD, null, new Game(game)));
+                    gameId, player, PlayerActionEvent.ActionType.FOLD, null, snapshot(game)));
 
             bettingManager.handleCurrentBettingRound(game, playerId);
 
@@ -152,5 +152,15 @@ public class GameActionService {
                 throw new RuntimeException("Failed to fold", e);
             }
         }
+    }
+
+    /** State to announce after an action. When the action closed the round, nobody is on turn until the next
+     * street: without this the next seat (or bot) was told to act on a round that was already over. */
+    private Game snapshot(Game game) {
+        Game copy = new Game(game);
+        if (bettingManager.isBettingRoundComplete(game)) {
+            copy.setCurrentPlayerIndex(-1);
+        }
+        return copy;
     }
 }

@@ -51,6 +51,17 @@ public class GameRecovery {
                 if (game == null) {
                     return;
                 }
+                if (game.hasNoPeople()) {
+                    gameRepository.delete(game);
+                    logger.info("Removed game {}: nobody is seated", gameId);
+                    return;
+                }
+                if (game.getStatus() == Game.GameStatus.SHOWDOWN) {
+                    // the hand is over but was never closed; the periodic job starts the next one
+                    game.removeLeavingPlayers();
+                    game.setStatus(Game.GameStatus.WAITING);
+                    gameRepository.save(game);
+                }
                 botService.registerExistingBots(game);
                 if (!BETTING.contains(game.getStatus())) {
                     return;

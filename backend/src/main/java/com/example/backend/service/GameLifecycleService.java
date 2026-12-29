@@ -45,7 +45,7 @@ public class GameLifecycleService {
         return games;
     }
 
-    public void createGame(BlindPayload payload) {
+    public Game createGame(BlindPayload payload) {
         int small = payload.getSmallBlindAmount();
         int big = payload.getBigBlindAmount();
         if (small < 1 || big < small || big > MAX_BLIND) {
@@ -54,6 +54,7 @@ public class GameLifecycleService {
         Game game = new Game(payload.getSmallBlindAmount(), payload.getBigBlindAmount());
         gameRepository.save(game);
         logger.debug("Game created with ID: {}", game.getId());
+        return game;
     }
 
     public Game getGameForPlayer(Game activeGame, String playerId) {
@@ -84,11 +85,17 @@ public class GameLifecycleService {
             }
 
             Game game = gameValidatorService.validateGameExists(gameId);
-            gameValidatorService.validateGameNotFull(game);
 
-            if (game.hasPlayer(username)) {
-                return getGameForPlayer(game, game.getPlayerByUsername(username).getId());
+            // Already seated: a page reload, or coming back before the hand they left has ended
+            Player seated = game.getPlayerByUsername(username);
+            if (seated != null) {
+                if (seated.isLeaving()) {
+                    seated.setLeaving(false);
+                    gameRepository.save(game);
+                }
+                return getGameForPlayer(game, seated.getId());
             }
+            gameValidatorService.validateGameNotFull(game);
 
             String displayName = com.example.backend.security.PlayerIdentity.isBot(username) ? "Bot" : "Guest";
             Player player = isGuest
@@ -140,10 +147,8 @@ public class GameLifecycleService {
 
             game.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
 
-            if (game.getPlayers().isEmpty()) {
-                gameRepository.delete(game);
-                SubscriptionResolver.cleanupGameSinks(gameId);
-                logger.info("Game '{}' deleted as all players left", gameId);
+            if (game.hasNoPeople()) {
+                closeTable(game);
                 return;
             }
 
@@ -154,6 +159,13 @@ public class GameLifecycleService {
             logger.error("Error leaving game: {}", e.getMessage());
             throw new RuntimeException("Failed to leave game", e);
         }
+    }
+
+    /** Pending timers for the table find no game and do nothing. */
+    public void closeTable(Game game) {
+        gameRepository.delete(game);
+        SubscriptionResolver.cleanupGameSinks(game.getId());
+        logger.info("Game '{}' closed: nobody is left at the table", game.getId());
     }
 
     private static boolean handInProgress(Game game) {

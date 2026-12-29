@@ -91,9 +91,7 @@ public class MutationResolver {
         BlindPayload payload = new BlindPayload();
         payload.setSmallBlindAmount(input.get("smallBlindAmount"));
         payload.setBigBlindAmount(input.get("bigBlindAmount"));
-        gameService.createGame(payload);
-        var games = gameService.getAllGames();
-        return games.getLast();
+        return gameService.createGame(payload);
     }
 
     @MutationMapping

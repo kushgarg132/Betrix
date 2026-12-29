@@ -144,4 +144,38 @@ class BotActionServiceGeminiTest {
 
         verify(gameService).placeBet(game.getId(), bot.getId(), 80L); // to 100 total = 80 more
     }
+
+    /** With no API the bot plays its cards, not dice: it never folds aces and never pays off a big bet with rags. */
+    @Test
+    void theLocalBotPlaysItsCards() {
+        game.setStatus(Game.GameStatus.PRE_FLOP_BETTING);
+        game.setCurrentBet(20);
+        game.setPot(30);
+        bot.setHand(new ArrayList<>(List.of(new Card(Suit.SPADES, Rank.ACE), new Card(Suit.HEARTS, Rank.ACE))));
+        for (String level : List.of("EASY", "MEDIUM", "HARD")) {
+            bot.setBotDifficulty(level);
+            for (int i = 0; i < 15; i++) {
+                service("", false, 30).takeTurn(game.getId(), bot.getId());
+            }
+        }
+        verify(gameService, Mockito.never()).fold(game.getId(), bot.getId());
+
+        Mockito.clearInvocations(gameService);
+        game.setCurrentBet(1000);
+        game.setPot(1030);
+        bot.setHand(new ArrayList<>(List.of(new Card(Suit.SPADES, Rank.SEVEN), new Card(Suit.HEARTS, Rank.TWO))));
+        for (int i = 0; i < 20; i++) {
+            service("", false, 30).takeTurn(game.getId(), bot.getId());
+        }
+        verify(gameService, Mockito.times(20)).fold(game.getId(), bot.getId());
+    }
+
+    @Test
+    void theLocalBotNeverFoldsWhenCheckingIsFree() {
+        bot.setHand(new ArrayList<>(List.of(new Card(Suit.SPADES, Rank.SEVEN), new Card(Suit.HEARTS, Rank.TWO))));
+        for (int i = 0; i < 40; i++) {
+            service("", false, 30).takeTurn(game.getId(), bot.getId());
+        }
+        verify(gameService, Mockito.never()).fold(game.getId(), bot.getId());
+    }
 }

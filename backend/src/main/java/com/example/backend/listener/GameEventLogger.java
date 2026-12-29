@@ -124,13 +124,14 @@ public class GameEventLogger {
                             .collect(Collectors.toSet());
 
             for (Player player : event.getGame().getPlayers()) {
-                if (player.isBot()) continue;
+                boolean dealtIn = player.getHand() != null && !player.getHand().isEmpty();
+                if (player.isBot() || !dealtIn) continue;
                 userRepository.findByUsername(player.getUsername()).ifPresent(user -> {
                     user.setHandsPlayed(user.getHandsPlayed() + 1);
                     if (winnerUsernames.contains(player.getUsername())) {
                         user.setHandsWon(user.getHandsWon() + 1);
-                        user.setNetProfit((int) (user.getNetProfit() + player.getLastWinAmount()));
                     }
+                    user.setNetProfit((int) (user.getNetProfit() + player.getLastWinAmount() - player.getCurrentBet()));
                     userRepository.save(user);
                 });
             }

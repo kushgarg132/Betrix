@@ -9,7 +9,7 @@ import java.util.List;
 public interface GameService {
     List<Game> getAllGames();
 
-    void createGame(BlindPayload payload);
+    Game createGame(BlindPayload payload);
 
     Game joinGame(String gameId, String username);
 
