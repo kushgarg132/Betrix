@@ -4,6 +4,7 @@ import com.example.backend.model.BettingRound;
 import com.example.backend.model.Card;
 import com.example.backend.model.Deck;
 import com.example.backend.model.LedgerEntry;
+import com.example.backend.model.NightRecord;
 import com.example.backend.model.Player;
 import com.example.backend.model.Pot;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -74,6 +75,7 @@ public class Game {
     // The night: one Game document from "start a game" until the table closes
     @Indexed(unique = true, sparse = true)
     private String code; // what friends type or open to find the table
+    private String clubId; // the club this night belongs to, or null
     private String hostUsername;
     private String hostName;
     private boolean publicTable; // listed for everyone; otherwise only people with the code find it
@@ -85,6 +87,8 @@ public class Game {
     private int handsPlayed;
     @JsonIgnore
     private Map<String, LedgerEntry> ledger = new LinkedHashMap<>(); // by username, everyone who sat down tonight
+    @JsonIgnore
+    private NightRecord nightRecord = new NightRecord();
     @JsonIgnore
     private Set<String> removedUsernames = new HashSet<>();
 
@@ -151,6 +155,7 @@ public class Game {
         this.playerActionTimeoutSeconds = game.getPlayerActionTimeoutSeconds();
         this.autoStart = game.isAutoStart();
         this.code = game.getCode();
+        this.clubId = game.getClubId();
         this.hostUsername = game.getHostUsername();
         this.hostName = game.getHostName();
         this.publicTable = game.isPublicTable();
@@ -161,6 +166,7 @@ public class Game {
         this.usingTimeBank = game.isUsingTimeBank();
         this.handsPlayed = game.getHandsPlayed();
         game.getLedger().forEach((username, entry) -> this.ledger.put(username, new LedgerEntry(entry)));
+        this.nightRecord = new NightRecord(game.getNightRecord());
         this.removedUsernames.addAll(game.getRemovedUsernames());
     }
 
@@ -208,8 +214,10 @@ public class Game {
     /** Adds a player who has bought in for this much tonight, now or earlier. */
     public void seat(Player player, long buyIns) {
         players.add(player);
-        ledger.put(player.getUsername(),
-                new LedgerEntry(player.getName(), player.getAvatar(), buyIns, player.getChips()));
+        LedgerEntry before = ledger.get(player.getUsername());
+        ledger.put(player.getUsername(), new LedgerEntry(player.getName(), player.getAvatar(), buyIns,
+                player.getChips(), before == null ? 0 : before.getHandsPlayed(),
+                before == null ? 0 : before.getHandsWon()));
     }
 
     /** More chips from the bank, on the player's account. */
@@ -219,6 +227,35 @@ public class Game {
         if (entry != null) {
             entry.setBuyIns(entry.getBuyIns() + amount);
         }
+    }
+
+    /**
+     * A guest became an account: seat, chips and host role move along. Returns false when the guest is not at this
+     * table, or the account already is; two lines of one person are merged when the night is recorded.
+     */
+    public boolean renamePlayer(String from, String to) {
+        boolean banned = removedUsernames.contains(from) && removedUsernames.add(to);
+        if (!ledger.containsKey(from) || ledger.containsKey(to)) {
+            return banned;
+        }
+        ledger.put(to, ledger.remove(from));
+        Player seated = getPlayerByUsername(from);
+        if (seated != null) {
+            seated.setUsername(to);
+        }
+        if (from.equals(hostUsername)) {
+            hostUsername = to;
+        }
+        if (from.equals(smallBlindUserId)) {
+            smallBlindUserId = to;
+        }
+        if (from.equals(bigBlindUserId)) {
+            bigBlindUserId = to;
+        }
+        if (lastActions.containsKey(from)) {
+            lastActions.put(to, lastActions.remove(from));
+        }
+        return true;
     }
 
     /** When the host has left, whoever has been seated longest takes over. Never a bot. */

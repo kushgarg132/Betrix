@@ -34,7 +34,7 @@ class GameLifecycleServiceJoinTest {
         repo = mock(GameRepository.class);
         users = mock(UserRepository.class);
         service = new GameLifecycleService(users, repo, new GameValidatorService(repo, users),
-                mock(GameEventPublisher.class), mock(GameActionService.class));
+                mock(GameEventPublisher.class), mock(GameActionService.class), mock(NightService.class));
         ReflectionTestUtils.setField(service, "buyIn", 5000L);
         game = new Game(10, 20);
         when(repo.findById(game.getId())).thenReturn(Optional.of(game));
@@ -66,7 +66,7 @@ class GameLifecycleServiceJoinTest {
             BlindPayload payload = new BlindPayload();
             payload.setSmallBlindAmount(b[0]);
             payload.setBigBlindAmount(b[1]);
-            assertThrows(IllegalArgumentException.class, () -> service.createGame(payload, "alice", "Alice", false), b[0] + "/" + b[1]);
+            assertThrows(IllegalArgumentException.class, () -> service.createGame(payload, "alice", "Alice", false, null), b[0] + "/" + b[1]);
         }
         verify(repo, never()).save(any());
     }
@@ -77,7 +77,7 @@ class GameLifecycleServiceJoinTest {
         payload.setSmallBlindAmount(10);
         payload.setBigBlindAmount(20);
 
-        Game created = service.createGame(payload, "alice", "Alice", false);
+        Game created = service.createGame(payload, "alice", "Alice", false, null);
 
         verify(repo).save(created); // the caller gets its own table, not whichever is last in the list
     }

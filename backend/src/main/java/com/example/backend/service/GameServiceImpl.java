@@ -23,8 +23,9 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public Game createGame(BlindPayload payload, String hostUsername, String hostName, boolean publicTable) {
-        return lifecycleService.createGame(payload, hostUsername, hostName, publicTable);
+    public Game createGame(BlindPayload payload, String hostUsername, String hostName, boolean publicTable,
+            String clubId) {
+        return lifecycleService.createGame(payload, hostUsername, hostName, publicTable, clubId);
     }
 
     @Override

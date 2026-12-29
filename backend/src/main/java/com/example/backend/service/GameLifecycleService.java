@@ -36,6 +36,7 @@ public class GameLifecycleService {
     private final GameValidatorService gameValidatorService;
     private final GameEventPublisher eventPublisher;
     private final GameActionService gameActionService;
+    private final NightService nightService;
 
     // No 0/O, 1/I/L: people read codes to each other
     private static final String CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -61,12 +62,18 @@ public class GameLifecycleService {
         }
     }
 
+    static String newCode(int length) {
+        return RNG.ints(length, 0, CODE_ALPHABET.length()).mapToObj(i -> CODE_ALPHABET.substring(i, i + 1))
+                .collect(java.util.stream.Collectors.joining());
+    }
+
     /** The table waits, paused, until the host starts it: friends need time to arrive. */
-    public Game createGame(BlindPayload payload, String hostUsername, String hostName, boolean publicTable) {
+    public Game createGame(BlindPayload payload, String hostUsername, String hostName, boolean publicTable,
+            String clubId) {
         validateBlinds(payload.getSmallBlindAmount(), payload.getBigBlindAmount());
         Game game = new Game(payload.getSmallBlindAmount(), payload.getBigBlindAmount());
-        game.setCode(RNG.ints(6, 0, CODE_ALPHABET.length()).mapToObj(i -> CODE_ALPHABET.substring(i, i + 1))
-                .collect(java.util.stream.Collectors.joining()));
+        game.setCode(newCode(6));
+        game.setClubId(clubId);
         game.setHostUsername(hostUsername);
         game.setHostName(hostName);
         game.setPublicTable(publicTable);
@@ -221,11 +228,15 @@ public class GameLifecycleService {
         }
     }
 
-    /** Pending timers for the table find no game and do nothing. */
+    /**
+     * The only way a table ends. The results are saved first: if that fails, the table is still there to try again.
+     * Pending timers for the table find no game and do nothing.
+     */
     public void closeTable(Game game) {
+        boolean recap = nightService.record(game);
         gameRepository.delete(game);
         SubscriptionResolver.publishGameUpdate(game.getId(), GameUpdate.builder().gameId(game.getId())
-                .type(GameUpdate.GameUpdateType.TABLE_CLOSED).timestamp(OffsetDateTime.now(ZoneOffset.UTC)).build());
+                .type(GameUpdate.GameUpdateType.TABLE_CLOSED).payload(java.util.Map.of("recap", recap)).timestamp(OffsetDateTime.now(ZoneOffset.UTC)).build());
         SubscriptionResolver.cleanupGameSinks(game.getId());
         logger.info("Game '{}' closed", game.getId());
     }

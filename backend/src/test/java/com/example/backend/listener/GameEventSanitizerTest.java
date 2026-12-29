@@ -86,7 +86,8 @@ class GameEventSanitizerTest {
     @Test
     void perPlayerViewShowsYourOwnCardsAndOthersOnlyAtARealShowdown() {
         GameLifecycleService service = new GameLifecycleService(mock(UserRepository.class), mock(GameRepository.class),
-                mock(GameValidatorService.class), mock(GameEventPublisher.class), mock(GameActionService.class));
+                mock(GameValidatorService.class), mock(GameEventPublisher.class), mock(GameActionService.class),
+                mock(com.example.backend.service.NightService.class));
 
         // mid-hand: only alice's own cards
         Game midHand = service.getGameForPlayer(game(Game.GameStatus.FLOP_BETTING), alice.getId());
@@ -99,7 +100,8 @@ class GameEventSanitizerTest {
     @Test
     void atShowdownYouStillSeeYourOwnFoldedCardsButNotOtherFoldedPlayers() {
         GameLifecycleService service = new GameLifecycleService(mock(UserRepository.class), mock(GameRepository.class),
-                mock(GameValidatorService.class), mock(GameEventPublisher.class), mock(GameActionService.class));
+                mock(GameValidatorService.class), mock(GameEventPublisher.class), mock(GameActionService.class),
+                mock(com.example.backend.service.NightService.class));
         alice.setHasFolded(true);
         carol.setHasFolded(true);
         // bob is the only one left and alice + carol folded: nobody else is revealed to alice except herself

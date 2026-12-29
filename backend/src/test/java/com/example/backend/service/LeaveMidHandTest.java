@@ -51,7 +51,7 @@ class LeaveMidHandTest {
         GameValidatorService validator = new GameValidatorService(repo, users);
         BettingManager betting = new BettingManager(publisher, new HandEvaluator(), scheduler);
         actions = new GameActionService(repo, validator, betting, publisher, scheduler);
-        lifecycle = new GameLifecycleService(users, repo, validator, publisher, actions);
+        lifecycle = new GameLifecycleService(users, repo, validator, publisher, actions, mock(NightService.class));
 
         // b beats c; a is weakest
         a = seat("a", card(Rank.TWO, Suit.CLUBS), card(Rank.THREE, Suit.DIAMONDS));

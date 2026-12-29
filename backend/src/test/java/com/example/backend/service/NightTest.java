@@ -179,7 +179,7 @@ class NightTest extends TableHarness {
         blinds.setSmallBlindAmount(600);
         blinds.setBigBlindAmount(1200);
 
-        assertThrows(IllegalArgumentException.class, () -> lifecycle.createGame(blinds, "p0", null, false));
+        assertThrows(IllegalArgumentException.class, () -> lifecycle.createGame(blinds, "p0", null, false, null));
     }
 
     /** Whatever people do over a night, the chips always equal the buy-ins. */

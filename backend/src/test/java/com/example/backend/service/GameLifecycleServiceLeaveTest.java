@@ -30,7 +30,8 @@ class GameLifecycleServiceLeaveTest {
         GameActionService actions = mock(GameActionService.class);
         GameValidatorService validator = new GameValidatorService(repo, mock(UserRepository.class));
         GameLifecycleService service = new GameLifecycleService(
-                mock(UserRepository.class), repo, validator, mock(GameEventPublisher.class), actions);
+                mock(UserRepository.class), repo, validator, mock(GameEventPublisher.class), actions,
+                mock(NightService.class));
 
         Game game = new Game(10, 20);
         Player a = new Player("a", "a", 1000);

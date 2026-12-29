@@ -37,7 +37,7 @@ class GameHostServiceTest extends TableHarness {
         BlindPayload blinds = new BlindPayload();
         blinds.setSmallBlindAmount(50);
         blinds.setBigBlindAmount(100);
-        Game g = lifecycle.createGame(blinds, "guest-h", "Asha", false);
+        Game g = lifecycle.createGame(blinds, "guest-h", "Asha", false, null);
         lifecycle.joinGame(g.getId(), "guest-h", null);
         assertThrows(RuntimeException.class, () -> host.start(g.getId(), "guest-h"), "one player is not enough");
         lifecycle.joinGame(g.getId(), "guest-2", null);

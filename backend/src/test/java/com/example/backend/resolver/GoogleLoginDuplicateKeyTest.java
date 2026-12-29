@@ -40,7 +40,8 @@ class GoogleLoginDuplicateKeyTest {
                 mock(com.example.backend.repository.UserRepository.class));
         mutations = new MutationResolver(mock(JwtTokenProvider.class), userService, mock(GameService.class),
                 mock(GameNotificationService.class), mock(BotService.class), validator, new AuthRateLimiter(1000),
-                verifier);
+                verifier, mock(com.example.backend.service.ClubService.class),
+                mock(com.example.backend.service.GuestClaimService.class));
     }
 
     @Test
@@ -50,7 +51,7 @@ class GoogleLoginDuplicateKeyTest {
         when(userService.signInWithGoogle(any())).thenThrow(new DuplicateKeyException("email index"));
 
         GraphqlErrorException thrown = assertThrows(GraphqlErrorException.class,
-                () -> mutations.googleLogin("token"));
+                () -> mutations.googleLogin("token", null));
 
         assertEquals("UNAUTHORIZED", thrown.getErrorType().toString());
         assertEquals("Could not sign in with this Google account. Try again.", thrown.getMessage());

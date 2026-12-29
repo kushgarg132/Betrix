@@ -30,7 +30,8 @@ class GameHandServiceBlindsTest {
         GameValidatorService validator = new GameValidatorService(repo, users);
         BettingManager betting = new BettingManager(publisher, new HandEvaluator(), scheduler);
         GameActionService actions = new GameActionService(repo, validator, betting, publisher, scheduler);
-        GameLifecycleService lifecycle = new GameLifecycleService(users, repo, validator, publisher, actions);
+        GameLifecycleService lifecycle = new GameLifecycleService(users, repo, validator, publisher, actions,
+                mock(NightService.class));
         hands = new GameHandService(repo, validator, betting, publisher, lifecycle, scheduler);
     }
 

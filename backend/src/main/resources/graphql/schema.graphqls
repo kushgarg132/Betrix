@@ -193,6 +193,74 @@ type TablePreview {
   players: [TableGuest!]!
 }
 
+type ClubPreview {
+  id: ID!
+  name: String!
+  memberCount: Int!
+  isMember: Boolean!
+}
+
+"""A group of friends with its own nights and leaderboard. Only members can see it."""
+type Club {
+  id: ID!
+  name: String!
+  joinCode: String!
+  isOwner: Boolean!
+  members: [ClubMember!]!
+  """Games being played right now."""
+  liveTables: [TablePreview!]!
+}
+
+type ClubMember {
+  id: ID!
+  name: String!
+  avatar: String
+  isOwner: Boolean!
+  isYou: Boolean!
+  joinedAt: DateTime!
+}
+
+"""A finished game: the recap."""
+type Night {
+  id: ID!
+  clubId: ID
+  startedAt: DateTime!
+  endedAt: DateTime!
+  hands: Int!
+  smallBlindAmount: Int!
+  bigBlindAmount: Int!
+  biggestPot: Int!
+  biggestPotBy: String
+  """The best hand anyone showed."""
+  bestHand: HandResult
+  bestHandBy: String
+  """You hosted it, you are signed in, and it is not in a club yet."""
+  canSaveAsClub: Boolean!
+  """Best result first."""
+  results: [NightResult!]!
+}
+
+type NightResult {
+  name: String!
+  avatar: String
+  isBot: Boolean!
+  isYou: Boolean!
+  buyIns: Int!
+  chips: Int!
+  net: Int!
+  handsPlayed: Int!
+  handsWon: Int!
+}
+
+type LeaderboardRow {
+  name: String!
+  avatar: String
+  isYou: Boolean!
+  nights: Int!
+  net: Int!
+  bestNight: Int!
+}
+
 type TableGuest {
   name: String!
   avatar: String
@@ -263,6 +331,8 @@ input BlindInput {
   bigBlindAmount: Int!
   """List the table for everyone. Private by default."""
   publicTable: Boolean
+  """Play as a night of this club. Members only."""
+  clubId: ID
 }
 
 input PlayerActionInput {
@@ -281,6 +351,26 @@ type Query {
 
   """Look up a private table by its 6-character code. Needs no sign-in."""
   tableByCode(code: String!): TablePreview!
+
+  """The clubs you belong to."""
+  myClubs: [Club!]!
+
+  club(id: ID!): Club!
+
+  """What a club link shows. Needs no sign-in."""
+  clubByCode(code: String!): ClubPreview!
+
+  """The club's last 50 nights, newest first."""
+  clubNights(clubId: ID!): [Night!]!
+
+  """Best total first. Leave out days for all time."""
+  leaderboard(clubId: ID!, days: Int): [LeaderboardRow!]!
+
+  """A recap, for the people who played and the members of its club."""
+  night(id: ID!): Night!
+
+  """Your last ten nights."""
+  myNights: [Night!]!
 
   """Get a single game (spectator view — hands hidden)."""
   game(id: ID!): Game
@@ -307,8 +397,9 @@ type Mutation {
   """Create a guest session. Returns JWT."""
   guestLogin(name: String, avatar: String): AuthPayload!
 
-  """Sign in with a Google ID token (from Google Identity Services). Returns JWT."""
-  googleLogin(idToken: String!): AuthPayload!
+  """Sign in with a Google ID token (from Google Identity Services). Returns JWT. With the guest token
+  you had before, that guest's seat and results move to the account."""
+  googleLogin(idToken: String!, guestToken: String): AuthPayload!
 
   """Create a new poker game with specified blinds."""
   createGame(input: BlindInput!): Game!
@@ -360,6 +451,29 @@ type Mutation {
 
   """Change what the server does for you. Leave out what should stay as it is."""
   setAutoOptions(gameId: ID!, action: AutoAction, callAmount: Int, autoRebuy: Boolean): Boolean!
+
+  """Clubs need a Google sign-in."""
+  createClub(name: String!): Club!
+
+  """Make a club of the people who played this night (its host only)."""
+  saveNightAsClub(nightId: ID!, name: String!): Club!
+
+  joinClub(code: String!): Club!
+  leaveClub(clubId: ID!): Boolean!
+
+  """Owner only, like the ones below."""
+  renameClub(clubId: ID!, name: String!): Boolean!
+
+  """The old link stops working."""
+  replaceClubCode(clubId: ID!): Boolean!
+
+  """The link is replaced too."""
+  removeClubMember(clubId: ID!, memberId: ID!): Boolean!
+  handOverClub(clubId: ID!, memberId: ID!): Boolean!
+  deleteClub(clubId: ID!): Boolean!
+
+  """The next table with the same stakes and club. Everyone who asks gets the same one."""
+  playAgain(nightId: ID!): TablePreview!
 
   """Add an AI bot player to a game (host only)."""
   addBot(gameId: ID!, difficulty: BotDifficulty): Player!

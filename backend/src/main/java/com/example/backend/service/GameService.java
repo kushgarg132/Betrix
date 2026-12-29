@@ -9,7 +9,7 @@ import java.util.List;
 public interface GameService {
     List<Game> getAllGames();
 
-    Game createGame(BlindPayload payload, String hostUsername, String hostName, boolean publicTable);
+    Game createGame(BlindPayload payload, String hostUsername, String hostName, boolean publicTable, String clubId);
 
     /** guest is the caller's chosen name and picture, null for registered players. */
     Game joinGame(String gameId, String username, GuestProfile guest);

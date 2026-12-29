@@ -15,12 +15,16 @@ import com.example.backend.security.GoogleIdTokenVerifier;
 import com.example.backend.security.GuestProfile;
 import com.example.backend.security.JwtTokenProvider;
 import com.example.backend.service.BotService;
+import com.example.backend.service.ClubService;
+import com.example.backend.service.GuestClaimService;
 import com.example.backend.service.GameNotificationService;
 import com.example.backend.service.GameValidatorService;
 import com.example.backend.service.GameService;
 import com.example.backend.service.UserService;
 import graphql.GraphqlErrorException;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.execution.ErrorType;
@@ -41,6 +45,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class MutationResolver {
 
+    private static final Logger logger = LoggerFactory.getLogger(MutationResolver.class);
     private static final int MAX_CHAT_LENGTH = 500;
 
     private final JwtTokenProvider jwtTokenProvider;
@@ -51,6 +56,8 @@ public class MutationResolver {
     private final GameValidatorService gameValidatorService;
     private final AuthRateLimiter authRateLimiter;
     private final GoogleIdTokenVerifier googleIdTokenVerifier;
+    private final ClubService clubService;
+    private final GuestClaimService guestClaimService;
 
     @MutationMapping
     public Map<String, Object> guestLogin(@Argument String name, @Argument String avatar) {
@@ -62,7 +69,7 @@ public class MutationResolver {
     }
 
     @MutationMapping
-    public Map<String, Object> googleLogin(@Argument String idToken) {
+    public Map<String, Object> googleLogin(@Argument String idToken, @Argument String guestToken) {
         authRateLimiter.check(ClientIp.current());
         GoogleIdTokenVerifier.GoogleIdentity identity;
         try {
@@ -82,6 +89,12 @@ public class MutationResolver {
                     .errorClassification(ErrorType.UNAUTHORIZED)
                     .build();
         }
+        try {
+            guestClaimService.claim(guestToken, user.getUsername());
+        } catch (RuntimeException e) {
+            // signing in still works; the same guest can be claimed again by this account
+            logger.error("Could not move a guest's results to their account: {}", e.getMessage(), e);
+        }
         String jwt = jwtTokenProvider.generateToken(
                 new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()));
         return Map.of("token", jwt, "type", "Bearer");
@@ -93,12 +106,12 @@ public class MutationResolver {
         BlindPayload payload = new BlindPayload();
         payload.setSmallBlindAmount((Integer) input.get("smallBlindAmount"));
         payload.setBigBlindAmount((Integer) input.get("bigBlindAmount"));
-        GuestProfile guest = GuestProfile.current();
-        String hostName = guest != null ? guest.name()
-                : SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User user
-                        ? user.getName() : "Guest";
-        return gameService.createGame(payload, CurrentUser.username(), hostName,
-                Boolean.TRUE.equals(input.get("publicTable")));
+        String clubId = (String) input.get("clubId");
+        if (clubId != null) {
+            clubService.get(CurrentUser.username(), clubId); // members only
+        }
+        return gameService.createGame(payload, CurrentUser.username(), CurrentUser.displayName(),
+                Boolean.TRUE.equals(input.get("publicTable")), clubId);
     }
 
     @MutationMapping

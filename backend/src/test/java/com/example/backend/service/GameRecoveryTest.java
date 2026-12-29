@@ -23,6 +23,7 @@ class GameRecoveryTest {
     private GameRepository repo;
     private GameScheduler scheduler;
     private BotService bots;
+    private final GameLifecycleService lifecycle = mock(GameLifecycleService.class);
     private GameRecovery recovery;
 
     @BeforeEach
@@ -30,7 +31,7 @@ class GameRecoveryTest {
         repo = mock(GameRepository.class);
         scheduler = mock(GameScheduler.class);
         bots = mock(BotService.class);
-        recovery = new GameRecovery(repo, scheduler, bots, new GameLocks());
+        recovery = new GameRecovery(repo, scheduler, bots, new GameLocks(), lifecycle);
     }
 
     private Game game(Game.GameStatus status, int currentIndex, Player... players) {
@@ -131,7 +132,7 @@ class GameRecoveryTest {
 
         recoverAll(g);
 
-        verify(repo).delete(g);
+        verify(lifecycle).closeTable(g);
         verify(scheduler, never()).schedulePlayerTimeout(anyString(), anyString());
     }
 
@@ -143,6 +144,6 @@ class GameRecoveryTest {
 
         recoverAll(old);
 
-        verify(repo).delete(old);
+        verify(lifecycle).closeTable(old);
     }
 }

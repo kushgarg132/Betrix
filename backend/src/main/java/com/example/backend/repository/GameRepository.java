@@ -13,6 +13,8 @@ public interface GameRepository extends MongoRepository<Game, String> {
 
     Optional<Game> findByCode(String code);
 
+    List<Game> findByClubId(String clubId);
+
     /**
      * Alternative method to find games ready for auto-start
      * This uses a simpler query that might work better with MongoDB

@@ -66,7 +66,8 @@ class ResolverAuthorizationTest {
         notifications = mock(GameNotificationService.class);
         mutations = new MutationResolver(mock(JwtTokenProvider.class),
                 mock(UserService.class), gameService, notifications, botService, validator, new AuthRateLimiter(1000),
-                mock(GoogleIdTokenVerifier.class));
+                mock(GoogleIdTokenVerifier.class), mock(com.example.backend.service.ClubService.class),
+                mock(com.example.backend.service.GuestClaimService.class));
         queries = new QueryResolver(gameService, mock(UserRepository.class), mock(GameEventRepository.class),
                 mock(GameReplayService.class), validator);
         subscriptions = new SubscriptionResolver(validator);

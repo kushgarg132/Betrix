@@ -13,8 +13,14 @@ public class LedgerEntry {
     private String avatar;
     private long buyIns;
     private long chips;
+    private int handsPlayed;
+    private int handsWon;
+
+    public LedgerEntry(String name, String avatar, long buyIns, long chips) {
+        this(name, avatar, buyIns, chips, 0, 0);
+    }
 
     public LedgerEntry(LedgerEntry e) {
-        this(e.name, e.avatar, e.buyIns, e.chips);
+        this(e.name, e.avatar, e.buyIns, e.chips, e.handsPlayed, e.handsWon);
     }
 }

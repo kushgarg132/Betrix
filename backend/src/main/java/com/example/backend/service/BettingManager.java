@@ -357,6 +357,8 @@ public class BettingManager {
                 winner.setBestHand(result);
             }
 
+            recordHand(game, List.of(winner), null, List.of());
+
             // Publish game ended event
             eventPublisher.publishEvent(new GameEndedEvent(
                     game.getId(),
@@ -469,6 +471,10 @@ public class BettingManager {
                 }
             }
 
+            HandResult shown = bestOverallHand;
+            recordHand(game, allWinners, shown, allWinners.stream()
+                    .filter(w -> HandEvaluator.compare(w.getBestHand(), shown) == 0).toList());
+
             // Publish game ended event with all winners
             eventPublisher.publishEvent(new GameEndedEvent(
                     game.getId(),
@@ -487,6 +493,34 @@ public class BettingManager {
             splitPotEvenlyAsFallback(game, activePlayers);
             finishHand(game);
         }
+    }
+
+    /** For the recap. bestHand is null when nobody had to show their cards. */
+    private static void recordHand(Game game, List<Player> winners, HandResult bestHand, List<Player> holders) {
+        NightRecord night = game.getNightRecord();
+        night.setHands(night.getHands() + 1);
+        if (game.getPot() > night.getBiggestPot()) {
+            night.setBiggestPot(game.getPot());
+            night.setBiggestPotBy(names(winners));
+        }
+        if (bestHand != null
+                && (night.getBestHand() == null || HandEvaluator.compare(bestHand, night.getBestHand()) > 0)) {
+            night.setBestHand(new HandResult(bestHand));
+            night.setBestHandBy(names(holders));
+        }
+        for (Player p : game.getPlayers()) {
+            LedgerEntry entry = game.getLedger().get(p.getUsername());
+            if (entry != null && p.getHand() != null && !p.getHand().isEmpty()) {
+                entry.setHandsPlayed(entry.getHandsPlayed() + 1);
+                if (winners.contains(p)) {
+                    entry.setHandsWon(entry.getHandsWon() + 1);
+                }
+            }
+        }
+    }
+
+    private static String names(List<Player> players) {
+        return players.stream().map(Player::getName).collect(Collectors.joining(" and "));
     }
 
     private void finishHand(Game game) {

@@ -32,6 +32,7 @@ public class GameRecovery {
     private final GameScheduler gameScheduler;
     private final BotService botService;
     private final GameLocks locks;
+    private final GameLifecycleService lifecycle;
 
     @EventListener(ApplicationReadyEvent.class)
     public void recover() {
@@ -52,7 +53,7 @@ public class GameRecovery {
                     return;
                 }
                 if (game.hasNoPeople() || game.getCode() == null) {
-                    gameRepository.delete(game);
+                    lifecycle.closeTable(game);
                     logger.info("Removed game {}: nobody is seated, or it is from before table codes", gameId);
                     return;
                 }

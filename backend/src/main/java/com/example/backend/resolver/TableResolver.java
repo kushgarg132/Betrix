@@ -41,12 +41,7 @@ public class TableResolver {
         rateLimiter.check(ip == null ? null : "code:" + ip);
         Game game = gameRepository.findByCode(code.strip().toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new GameNotFoundException("No table has this code. It may have closed."));
-        String username = CurrentUser.username();
-        return new TablePreview(game.getId(), game.getCode(), game.getHostName(), game.getSmallBlindAmount(),
-                game.getBigBlindAmount(), game.getPlayerCount(), game.getMaxPlayers(),
-                username != null && game.hasPlayer(username),
-                game.getPlayers().stream()
-                        .map(p -> new TablePreview.Guest(p.getName(), p.getAvatar(), p.isBot())).toList());
+        return TablePreview.of(game, CurrentUser.username());
     }
 
     @MutationMapping
