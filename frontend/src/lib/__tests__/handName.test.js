@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeHand, handName } from '../handName';
+import { describeHand, handName, layOut } from '../handName';
 
 const RANKS = { A: 'ACE', K: 'KING', Q: 'QUEEN', J: 'JACK', T: 'TEN', 9: 'NINE', 8: 'EIGHT', 7: 'SEVEN', 6: 'SIX', 5: 'FIVE', 4: 'FOUR', 3: 'THREE', 2: 'TWO' };
 const SUITS = { s: 'SPADES', h: 'HEARTS', d: 'DIAMONDS', c: 'CLUBS' };
@@ -45,4 +45,9 @@ describe('handName', () => {
     expect(describeHand({ rank: 'ONE_PAIR', highCards: cards('6s 6h Ad Kc 2h') })).toBe('Pair of sixes');
     expect(describeHand(null)).toBe('');
   });
+});
+
+it('lays a hand out with what counts first', () => {
+  const cards = [['ACE', 'CLUBS'], ['FOUR', 'HEARTS'], ['KING', 'SPADES'], ['FOUR', 'CLUBS'], ['TWO', 'CLUBS']].map(([rank, suit]) => ({ rank, suit }));
+  expect(layOut(cards).map((c) => c.rank)).toEqual(['FOUR', 'FOUR', 'ACE', 'KING', 'TWO']);
 });

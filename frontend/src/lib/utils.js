@@ -57,13 +57,13 @@ export function getPlayerInitials(name) {
 export const STATUS_LABELS = {
   WAITING:          'Waiting for players',
   STARTING:         'Starting…',
-  PRE_FLOP_BETTING: 'Pre-Flop',
+  PRE_FLOP_BETTING: 'Before the flop',
   FLOP_BETTING:     'Flop',
   TURN_BETTING:     'Turn',
   RIVER_BETTING:    'River',
   SHOWDOWN:         'Showdown',
   FINISHED:         'Finished',
-  ENDED:            'Hand Complete',
+  ENDED:            'Between hands',
 };
 
 // One source of truth for status -> badge variant, used by GameCard and AdminPanel. They used to
@@ -79,16 +79,4 @@ export const STATUS_BADGE_VARIANT = {
   SHOWDOWN:         'active',
   FINISHED:         'completed',
   ENDED:            'completed',
-};
-
-export const ACTION_LABELS = {
-  NONE:       '',
-  SMALL_BLIND:'Small Blind',
-  BIG_BLIND:  'Big Blind',
-  FOLD:       'Fold',
-  CALL:       'Call',
-  RAISE:      'Raise',
-  CHECK:      'Check',
-  ALL_IN:     'All In',
-  AUTO_FOLD:  'Auto Fold',
 };

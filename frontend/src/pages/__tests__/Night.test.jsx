@@ -46,8 +46,21 @@ describe('Night', () => {
     expect(await screen.findByRole('heading', { name: 'You lost 1,850' })).toBeInTheDocument();
     expect(screen.getByText('+1,850')).toBeInTheDocument();
     expect(screen.getByText(/2 h 5 min/)).toBeInTheDocument();
-    expect(screen.getByText('Flush')).toBeInTheDocument();
-    expect(screen.getByText('8,200')).toBeInTheDocument();
+    expect(screen.getByText('Flush, ace high')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Ace of spades' })).toBeInTheDocument();
+    expect(screen.getByText(/biggest pot was 8,200, won by Asha/)).toBeInTheDocument();
+  });
+
+  it('lights the winner when no hand was shown', async () => {
+    open([asked({ result: { data: { night: { ...night, bestHand: null, bestHandBy: null } } } })]);
+    expect(await screen.findByText('won the night')).toBeInTheDocument();
+    expect(screen.queryByText(/best hand/i)).not.toBeInTheDocument();
+  });
+
+  it('lights nobody when everyone broke even', async () => {
+    open([asked({ result: { data: { night: { ...night, bestHand: null, bestHandBy: null, results: [row('Asha', 0), row('Ravi', 0, { isYou: true })] } } } })]);
+    expect(await screen.findByRole('heading', { name: 'You broke even' })).toBeInTheDocument();
+    expect(screen.queryByText('won the night')).not.toBeInTheDocument();
   });
 
   it('offers guests to keep their results, and only the host with an account a club', async () => {

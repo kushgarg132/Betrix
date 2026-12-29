@@ -64,3 +64,9 @@ export function describeHand(result) {
   const [, ...values] = best(result.highCards);
   return WORDS[result.rank](...values);
 }
+
+/** The five cards as you would lay them out: what counts first, then high to low. */
+export function layOut(cards) {
+  const count = (c) => cards.filter((x) => x.rank === c.rank).length;
+  return [...cards].sort((a, b) => count(b) - count(a) || value(b.rank) - value(a.rank));
+}

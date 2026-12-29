@@ -1,77 +1,50 @@
 import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '@/context/AuthContext';
-import PageWrapper from '@/components/layout/PageWrapper';
 import KeepResults from '@/components/auth/KeepResults';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import PlayerAvatar from '@/components/ui/player-avatar';
+import PageWrapper from '@/components/layout/PageWrapper';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import Figure from '@/components/ui/figure';
+import PlayerAvatar from '@/components/ui/player-avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatChips } from '@/lib/utils';
 
-// No account balance: chips are play money scoped to a table, not the account (see AuthContext /
-// backend User.balance, deprecated). Table chips show on the table itself, not here.
-function StatTile({ label, value, valueClassName }) {
-  return (
-    <div className="bg-surface border border-border rounded-[var(--radius-xl)] p-4">
-      <div className={`tabular-nums text-2xl font-bold ${valueClassName || 'text-text'}`}>{value}</div>
-      <div className="text-text-muted text-xs mt-1">{label}</div>
-    </div>
-  );
-}
-
+// No account balance: chips are play money at one table, not on the account.
 export default function Profile() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
-
-  if (!user) {
-    return (
-      <PageWrapper>
-        <div className="max-w-2xl mx-auto space-y-4 py-8">
-          <Skeleton className="h-32 w-full rounded-[var(--radius-xl)]" />
-          <div className="grid grid-cols-2 gap-3">
-            {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-20" />)}
-          </div>
-        </div>
-      </PageWrapper>
-    );
-  }
+  if (!user) return <PageWrapper className="max-w-2xl"><Skeleton className="h-80 w-full" aria-busy="true" /></PageWrapper>;
 
   const isGuest = user.roles?.includes('GUEST');
-  const netProfit = user.netProfit ?? 0;
-
   return (
-    <PageWrapper>
-      <div className="max-w-2xl mx-auto space-y-4 py-4">
-        {/* Header */}
-        <div className="flex items-center gap-4">
-          <Avatar className="h-16 w-16 border-2 border-border-strong">
-            <AvatarFallback className="text-xl font-display"><PlayerAvatar avatar={user.avatarUrl} name={user.name || user.username} /></AvatarFallback>
-          </Avatar>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="font-display text-2xl text-text">{user.name}</h1>
-            {isGuest && <Badge variant="surface">Guest</Badge>}
-          </div>
+    <PageWrapper className="max-w-2xl space-y-10">
+      <header className="flex items-center gap-5">
+        <span className="size-20 shrink-0 rounded-full overflow-hidden flex items-center justify-center text-2xl bg-seat border border-border-strong">
+          <PlayerAvatar avatar={user.avatarUrl} name={user.name} />
+        </span>
+        <div className="min-w-0">
+          <h1 className="font-display text-4xl lg:text-5xl leading-tight break-words">{user.name}</h1>
+          {isGuest && <p className="text-text-muted text-sm mt-1">Guest</p>}
         </div>
+      </header>
 
-        {/* Stat tiles */}
-        <div className="grid grid-cols-2 gap-3">
-          <StatTile label="Hands Played" value={(user.handsPlayed ?? 0).toLocaleString()} />
-          <StatTile label="Hands Won" value={(user.handsWon ?? 0).toLocaleString()} />
-          <StatTile label="Win Rate" value={`${user.winRate ?? 0}%`} />
-          <StatTile
-            label="Net Result"
-            value={formatChips(netProfit)}
-            valueClassName={netProfit >= 0 ? 'text-text' : 'text-text'}
-          />
-        </div>
+      {user.handsPlayed > 0 ? (
+        <dl className="border-t border-border">
+          {[
+            ['Won or lost, all nights', <Figure net value={user.netProfit ?? 0} />],
+            ['Hands played', <Figure value={user.handsPlayed} />],
+            ['Hands won', <Figure value={user.handsWon ?? 0} />],
+            ['Share of hands won', <span className="figure">{Math.round(user.winRate ?? 0)}%</span>],
+          ].map(([label, value]) => (
+            <div key={label} className="flex items-center justify-between gap-4 min-h-17 border-b border-border">
+              <dt className="text-text-muted">{label}</dt>
+              <dd className="text-3xl leading-none">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : <p className="text-text-muted max-w-prose">Your results appear here after your first hand.</p>}
 
-        {isGuest && (
-          <KeepResults returnTo="/profile" />
-        )}
-        <Button variant="surface" onClick={() => { logout(); navigate('/'); }}>Sign out</Button>
-      </div>
+      {isGuest && <KeepResults returnTo="/profile" />}
+      <Button variant="surface" size="lg" onClick={() => { logout(); navigate('/'); }}>Sign out</Button>
     </PageWrapper>
   );
 }

@@ -17,8 +17,8 @@ export default function KeepResults({ returnTo, onDone = () => {}, text = 'Sign 
   }, [returnTo]);
 
   return (
-    <div className="bg-surface rounded-[var(--radius-xl)] p-5 space-y-3">
-      <p className="text-text text-sm text-center">{text}</p>
+    <div className="bg-surface-warm rounded-[var(--radius-xl)] p-6 space-y-4">
+      <p className="text-center">{text}</p>
       <GoogleSignInButton onCredential={(idToken) => signIn(() => googleLogin(idToken))} onError={setError} />
       {error && <p role="alert" className="alert text-sm">{error}</p>}
     </div>

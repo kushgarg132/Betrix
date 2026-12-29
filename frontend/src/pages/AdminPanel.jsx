@@ -13,9 +13,9 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
 } from '@/components/ui/dialog';
 import {
-  Search, Trash2, RefreshCw, Shield, Loader2, Users,
+  Search, Trash2, RefreshCw, Loader2, Users,
 } from 'lucide-react';
-import { formatBlinds, STATUS_BADGE_VARIANT } from '@/lib/utils';
+import { formatBlinds, STATUS_BADGE_VARIANT, STATUS_LABELS } from '@/lib/utils';
 
 function TableRow({ game, onDelete }) {
   return (
@@ -27,7 +27,7 @@ function TableRow({ game, onDelete }) {
     >
       <td className="px-4 py-3 text-xs text-text-muted">{game.id?.slice(0, 12)}…</td>
       <td className="px-4 py-3">
-        <Badge variant={STATUS_BADGE_VARIANT[game.status] || 'surface'}>{game.status}</Badge>
+        <Badge variant={STATUS_BADGE_VARIANT[game.status] || 'surface'}>{STATUS_LABELS[game.status] ?? game.status}</Badge>
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center gap-1.5 text-sm text-text">
@@ -47,7 +47,7 @@ function TableRow({ game, onDelete }) {
           size="icon"
           onClick={() => onDelete(game)}
           className="text-text-muted hover:text-text transition-colors"
-          aria-label={`Delete game ${game.id?.slice(0, 8)}`}
+          aria-label={`Delete table ${game.id?.slice(0, 8)}`}
         >
           <Trash2 size={14} />
         </Button>
@@ -104,16 +104,9 @@ export default function AdminPanel() {
     <PageWrapper>
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-[var(--radius-lg)] bg-surface-warm border border-border-strong flex items-center justify-center">
-            <Shield size={18} className="text-text" />
-          </div>
-          <div>
-            <h1 className="font-display text-2xl text-text">Admin Panel</h1>
-            <p className="text-text-muted text-xs">
-              {loading ? 'Loading…' : `${data?.games?.length ?? 0} total tables`}
-            </p>
-          </div>
+        <div>
+          <h1 className="font-display text-4xl">Tables</h1>
+          <p className="text-text-muted text-sm mt-1">{loading ? 'Loading…' : `${data?.games?.length ?? 0} in total`}</p>
         </div>
         <Button variant="ghost" size="icon" onClick={() => refetch()} aria-label="Refresh">
           <RefreshCw size={16} className="text-text-muted" />
@@ -122,12 +115,12 @@ export default function AdminPanel() {
 
       {/* Search */}
       <div className="relative mb-5 max-w-xs">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+        <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" />
         <Input
-          placeholder="Search by ID or status…"
+          placeholder="Search by table or status"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="pl-9"
+          className="pl-10"
         />
       </div>
 
@@ -141,7 +134,7 @@ export default function AdminPanel() {
           <table className="w-full min-w-[600px]">
             <thead>
               <tr className="border-b border-border bg-surface-elevated/50">
-                {['Game ID', 'Status', 'Players', 'Blinds', 'Created', ''].map(col => (
+                {['Table', 'Status', 'Players', 'Blinds', 'Created', ''].map(col => (
                   <th key={col} className="px-4 py-3 text-left text-xs font-semibold text-text-muted">
                     {col}
                   </th>
@@ -177,11 +170,10 @@ export default function AdminPanel() {
       <Dialog open={!!deleteTarget} onOpenChange={v => !v && setDeleteTarget(null)}>
         <DialogContent className="max-w-[380px]">
           <DialogHeader>
-            <DialogTitle>Delete Table</DialogTitle>
+            <DialogTitle>Delete this table?</DialogTitle>
             <DialogDescription>
-              This will permanently delete table{' '}
-              <span className="text-text">{deleteTarget?.id?.slice(0, 12)}…</span>.
-              This action cannot be undone.
+              Everyone at table{' '}
+              <span className="text-text">{deleteTarget?.id?.slice(0, 12)}…</span> loses their seat. This cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -190,7 +182,7 @@ export default function AdminPanel() {
             </Button>
             <Button variant="danger" onClick={handleDelete} disabled={deleting} className="gap-2">
               {deleting && <Loader2 size={14} className="animate-spin" />}
-              {deleting ? 'Deleting…' : 'Delete Table'}
+              {deleting ? 'Deleting…' : 'Delete the table'}
             </Button>
           </DialogFooter>
         </DialogContent>

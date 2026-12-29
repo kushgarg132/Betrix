@@ -27,7 +27,15 @@ describe('Profile', () => {
     renderProfile({ name: 'Alice', username: 'google-1', roles: ['USER'], handsPlayed: 3, handsWon: 1, winRate: 33, netProfit: 50 });
 
     expect(screen.getByRole('heading', { name: 'Alice' })).toBeInTheDocument();
+    expect(screen.getByText('+50')).toBeInTheDocument();
+    expect(screen.getByText('33%')).toBeInTheDocument();
     expect(screen.queryByText('google-1')).not.toBeInTheDocument();
+  });
+
+  it('tells a new player what will appear, instead of zeros', () => {
+    renderProfile({ name: 'Alice', username: 'google-1', roles: ['USER'], handsPlayed: 0, handsWon: 0, winRate: 0, netProfit: 0 });
+    expect(screen.getByText(/after your first hand/i)).toBeInTheDocument();
+    expect(screen.queryByText('0%')).not.toBeInTheDocument();
   });
 
   it('shows a sign-in prompt for guests and never shows one for signed-in users', () => {
