@@ -15,8 +15,8 @@ export default function LiveTable({ table }) {
           {formatBlinds(table.smallBlindAmount, table.bigBlindAmount)}, {table.players.map((p) => p.name).join(', ') || 'nobody seated yet'}
         </span>
       </span>
-      <Button disabled={full} className="shrink-0" onClick={() => navigate(`/game/${table.id}`, { state: { sit: true } })}>
-        {table.isYourGame ? 'Rejoin' : full ? 'Full' : 'Join'}
+      <Button className="shrink-0" onClick={() => navigate(`/game/${table.id}`, { state: full ? { watch: true } : { sit: true } })}>
+        {table.isYourGame ? 'Rejoin' : full ? 'Watch' : 'Join'}
       </Button>
     </div>
   );

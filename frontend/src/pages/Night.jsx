@@ -9,6 +9,7 @@ import PageWrapper from '@/components/layout/PageWrapper';
 import KeepResults from '@/components/auth/KeepResults';
 import ClubNameForm from '@/components/club/ClubNameForm';
 import { nightDate } from '@/components/club/NightList';
+import HandHistory from '@/components/poker/HandHistory';
 import PokerCard from '@/components/poker/PokerCard';
 import Person from '@/components/ui/person';
 import { Button } from '@/components/ui/button';
@@ -30,6 +31,7 @@ export default function Night() {
   const [playAgain] = useMutation(PLAY_AGAIN);
   const [saveAsClub] = useMutation(SAVE_NIGHT_AS_CLUB);
   const [opening, setOpening] = useState(false);
+  const [everyHand, setEveryHand] = useState(false);
   const night = data?.night;
 
   if (!night) {
@@ -106,6 +108,11 @@ export default function Night() {
           <Link to="/lobby" className="inline-flex h-11 items-center text-neon-cyan text-sm">Lobby</Link>
         </div>
       </div>
+
+      <section>
+        {everyHand ? <><h2 className="text-lg font-semibold text-text mb-3">Every hand</h2><HandHistory gameId={id} /></>
+          : <Button variant="surface" className="w-full" onClick={() => setEveryHand(true)}>Look back at every hand</Button>}
+      </section>
 
       {user?.roles?.includes('GUEST') && <KeepResults returnTo={`/night/${id}`} onDone={() => refetch()} />}
 

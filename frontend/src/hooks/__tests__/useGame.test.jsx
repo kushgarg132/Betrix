@@ -50,3 +50,17 @@ it('does not take a seat by itself: without asking to sit it only returns to a s
   expect(result.current.game.pot).toBe(70);
   expect(h.join).not.toHaveBeenCalled();
 });
+
+it('watches without a seat, and only listens to what the whole table hears', async () => {
+  h.join.mockClear();
+  h.streams.length = 0;
+  h.query.mockReset();
+  h.query.mockResolvedValue({ data: { game: state(40) } });
+  const { result } = renderHook(() => useGame('g1', 'mina', false, true));
+  await waitFor(() => expect(result.current.status).toBe('ready'));
+
+  expect(result.current.heroIndex).toBe(-1);
+  expect(h.join).not.toHaveBeenCalled();
+  expect(h.streams.at(-2).skip).toBe(false);
+  expect(h.streams.at(-1).skip).toBe(true);
+});

@@ -306,3 +306,35 @@ export const CLUB_BY_CODE = gql`
     }
   }
 `;
+
+export const HANDS = gql`
+  query Hands($gameId: ID!, $before: Int) {
+    hands(gameId: $gameId, before: $before) {
+      number
+      endedAt
+      board {
+        ...CardFields
+      }
+      pot
+      players {
+        name
+        avatar
+        isYou
+        cards {
+          ...CardFields
+        }
+        shown
+        folded
+        won
+        rank
+      }
+      actions {
+        name
+        street
+        action
+        amount
+      }
+    }
+  }
+  ${CARD_FIELDS}
+`;

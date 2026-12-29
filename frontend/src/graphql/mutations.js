@@ -211,3 +211,15 @@ export const PLAY_AGAIN = gql`
     }
   }
 `;
+
+export const SHOW_CARDS = gql`
+  mutation ShowCards($gameId: ID!) {
+    showCards(gameId: $gameId)
+  }
+`;
+
+export const REACT = gql`
+  mutation React($gameId: ID!, $reaction: Reaction!) {
+    react(gameId: $gameId, reaction: $reaction)
+  }
+`;

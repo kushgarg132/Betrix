@@ -11,7 +11,7 @@ import { showdownHighlight, winnerIds } from '@/lib/showdown';
  * reveal) drives the winning-cards highlight, winner glow, opponents' revealed hole cards, and
  * the reveal banner itself.
  */
-export default function TableScene({ game, heroIndex, hand, showdown = null, onShowdownDone, orientation = 'portrait' }) {
+export default function TableScene({ game, heroIndex, hand, shown = {}, reactions = {}, showdown = null, onShowdownDone, orientation = 'portrait' }) {
   const players = game?.players || [];
   const seats = seatLayout(players.length, heroIndex, orientation);
   const highlight = showdownHighlight(showdown);
@@ -60,10 +60,11 @@ export default function TableScene({ game, heroIndex, hand, showdown = null, onS
               isDealer={game?.dealerPosition === actualIndex}
               isWinner={winners.has(player.id)}
               blind={blind}
-              hand={isHero ? hand : null}
-              revealedHand={!isHero && showdown
+              hand={isHero ? (shown[player.id] ?? hand) : null}
+              revealedHand={isHero ? undefined : shown[player.id] ?? (showdown
                 ? (showdown.game?.players?.find((p) => p.id === player.id)?.hand || [])
-                : undefined}
+                : undefined)}
+              reaction={reactions[player.id]}
               bet={game?.currentBettingRound?.bets?.[player.id] ?? 0}
               seatAngle={pos.angle}
               highlight={highlight}

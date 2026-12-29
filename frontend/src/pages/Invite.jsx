@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@apollo/client/react';
 import { AuthContext } from '@/context/AuthContext';
@@ -17,8 +17,10 @@ export default function Invite() {
   const navigate = useNavigate();
   const { data, error } = useQuery(TABLE_BY_CODE, { variables: { code }, fetchPolicy: 'network-only' });
   const table = data?.tableByCode;
-  const takeSeat = () => navigate(`/game/${table.id}`, { state: { sit: true } });
-  const session = useSignIn(() => { sessionStorage.removeItem('invite'); takeSeat(); });
+  const full = !!table && table.playerCount >= table.maxPlayers && !table.isYourGame;
+  const watching = useRef(false);
+  const enter = (watch) => navigate(`/game/${table.id}`, { state: watch ? { watch: true } : { sit: true } });
+  const session = useSignIn(() => { sessionStorage.removeItem('invite'); enter(full || watching.current); });
 
   useEffect(() => {
     if (!isLoggedIn) sessionStorage.setItem('invite', `/t/${code}`);
@@ -37,7 +39,6 @@ export default function Invite() {
   } else if (!table) {
     body = <Skeleton className="h-64 w-full max-w-xs" aria-busy="true" />;
   } else {
-    const full = table.playerCount >= table.maxPlayers && !table.isYourGame;
     body = (
       <>
         <div className="w-full max-w-xs space-y-4">
@@ -57,12 +58,16 @@ export default function Invite() {
               </ul>
             )}
         </div>
-        {full ? <p className="text-text">This table is full.</p>
-          : isLoggedIn ? (
-            <Button size="lg" className="w-full max-w-xs" onClick={takeSeat}>
-              {table.isYourGame ? 'Back to your seat' : 'Take a seat'}
-            </Button>
-          ) : <SignIn session={session} guestLabel="Take a seat" />}
+        {full && <p className="text-text">This table is full.</p>}
+        {!isLoggedIn ? (
+          <SignIn session={session} guestLabel={full ? 'Just watch' : 'Take a seat'}
+            onWatch={full ? undefined : (watch) => { watching.current = watch; }} />
+        ) : (
+          <div className="w-full max-w-xs flex flex-col gap-2">
+            {!full && <Button size="lg" onClick={() => enter(false)}>{table.isYourGame ? 'Back to your seat' : 'Take a seat'}</Button>}
+            {!table.isYourGame && <Button variant="ghost" onClick={() => enter(true)}>Just watch</Button>}
+          </div>
+        )}
       </>
     );
   }

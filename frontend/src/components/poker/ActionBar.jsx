@@ -17,7 +17,7 @@ function Toggle({ on, className, ...props }) {
 }
 
 /** Pinned bottom action bar: between hands, waiting for your turn (choose your next move), or your turn. */
-export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, actions, plans = NO_PLANS, onHost }) {
+export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, actions, plans = NO_PLANS, onHost, mayShow }) {
   const [showRaiseSlider, setShowRaiseSlider] = useState(false);
   const [raiseAmount, setRaiseAmount] = useState(0);
 
@@ -102,6 +102,12 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
       <div className={containerClass}>
         <div className="max-w-xl mx-auto space-y-2">
           {noticeLine}
+
+          {mayShow && (
+            <Button variant="outline" className="w-full h-12" disabled={disabled} onClick={() => run(actions.showCards())}>
+              Show your cards
+            </Button>
+          )}
 
           {inHand && !hero.isAllIn && myChips > 0 && (
             <div className="grid grid-cols-3 gap-2" role="group" aria-label="Your next move">
@@ -245,6 +251,19 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
             Raise
           </Button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** In place of the action bar for someone without a seat. */
+export function WatchBar({ game, onSit }) {
+  const full = (game.players?.length ?? 0) >= (game.maxPlayers ?? 0);
+  return (
+    <div className="shrink-0 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-surface/95 border-t border-border">
+      <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
+        <p className="text-sm text-text-muted">{full ? 'You are watching. The table is full.' : 'You are watching'}</p>
+        {!full && <Button className="h-12" onClick={onSit}>Take a seat</Button>}
       </div>
     </div>
   );

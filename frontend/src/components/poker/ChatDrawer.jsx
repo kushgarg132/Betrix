@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { MessageSquare, Send, Trophy } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import BottomSheet from '@/components/layout/BottomSheet';
 import { cn } from '@/lib/utils';
+import { REACTION_LABEL } from '@/lib/reactions';
+import HandHistory from './HandHistory';
 
 const HAND_RANKINGS = [
   ['Royal Flush',     '10♠ J♠ Q♠ K♠ A♠'],
@@ -19,7 +21,23 @@ const HAND_RANKINGS = [
   ['High Card',       'Best single card'],
 ];
 
-function ChatPanel({ messages, heroId, onSend }) {
+function Reactions({ onReact }) {
+  const [resting, setResting] = useState(false); // the server takes one every 2 seconds
+  const react = (reaction) => {
+    onReact(reaction);
+    setResting(true);
+    setTimeout(() => setResting(false), 2000);
+  };
+  return (
+    <div className="grid grid-cols-3 gap-1.5 px-3 pt-3 border-t border-border shrink-0" role="group" aria-label="Quick reactions">
+      {Object.entries(REACTION_LABEL).map(([reaction, label]) => (
+        <Button key={reaction} variant="surface" className="px-1 text-xs" disabled={resting} onClick={() => react(reaction)}>{label}</Button>
+      ))}
+    </div>
+  );
+}
+
+function ChatPanel({ messages, heroId, onSend, onReact }) {
   const [text, setText] = useState('');
   const handleSend = () => {
     const trimmed = text.trim();
@@ -43,7 +61,8 @@ function ChatPanel({ messages, heroId, onSend }) {
           ))
         )}
       </div>
-      <div className="flex gap-2 p-3 border-t border-border shrink-0">
+      {heroId && <Reactions onReact={onReact} />}
+      {heroId && <div className="flex gap-2 p-3 shrink-0">
         <Input
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -55,7 +74,7 @@ function ChatPanel({ messages, heroId, onSend }) {
         <Button size="icon" onClick={handleSend} aria-label="Send chat message">
           <Send size={16} />
         </Button>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -76,21 +95,21 @@ function RankingsPanel() {
   );
 }
 
-function ChatTabs({ messages, heroId, onSend }) {
+function ChatTabs({ gameId, ...chat }) {
   return (
     <Tabs defaultValue="chat" className="flex flex-col flex-1 min-h-0">
       <div className="px-3 pt-3 shrink-0">
-        <TabsList className="w-full grid grid-cols-2 h-11">
-          <TabsTrigger value="chat" className="gap-1">
-            <MessageSquare size={13} /> Chat
-          </TabsTrigger>
-          <TabsTrigger value="rankings" className="gap-1">
-            <Trophy size={13} /> Hands
-          </TabsTrigger>
+        <TabsList className="w-full grid grid-cols-3 h-12">
+          <TabsTrigger value="chat" className="h-full px-1">Chat</TabsTrigger>
+          <TabsTrigger value="hands" className="h-full px-1">Hands</TabsTrigger>
+          <TabsTrigger value="rankings" className="h-full px-1">Rankings</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="chat" className="flex-1 min-h-0 overflow-hidden">
-        <ChatPanel messages={messages} heroId={heroId} onSend={onSend} />
+        <ChatPanel {...chat} />
+      </TabsContent>
+      <TabsContent value="hands" className="flex-1 min-h-0 overflow-y-auto px-3 pb-3">
+        <HandHistory gameId={gameId} live />
       </TabsContent>
       <TabsContent value="rankings" className="flex-1 min-h-0 overflow-y-auto scrollbar-none">
         <RankingsPanel />
@@ -100,11 +119,11 @@ function ChatTabs({ messages, heroId, onSend }) {
 }
 
 /** Docked right panel at lg:, a BottomSheet everywhere else. */
-export default function ChatDrawer({ open, onClose, messages, heroId, onSend, docked }) {
+export default function ChatDrawer({ open, onClose, docked, ...tabs }) {
   if (docked) {
     return (
       <aside className="w-80 border-l border-border bg-surface flex flex-col shrink-0">
-        <ChatTabs messages={messages} heroId={heroId} onSend={onSend} />
+        <ChatTabs {...tabs} />
       </aside>
     );
   }
@@ -112,7 +131,7 @@ export default function ChatDrawer({ open, onClose, messages, heroId, onSend, do
   return (
     <BottomSheet open={open} onClose={onClose} title="Table chat">
       <div className="flex flex-col h-[55vh]">
-        <ChatTabs messages={messages} heroId={heroId} onSend={onSend} />
+        <ChatTabs {...tabs} />
       </div>
     </BottomSheet>
   );

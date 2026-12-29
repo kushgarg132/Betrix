@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn, formatChips } from '@/lib/utils';
+import { REACTION_LABEL } from '@/lib/reactions';
 import { Badge } from '@/components/ui/badge';
 import PlayerAvatar from '@/components/ui/player-avatar';
 import PokerCard from './PokerCard';
@@ -14,7 +15,7 @@ const BLIND_LABELS = {
 
 const BOT_BADGE_VARIANT = { HARD: 'danger', EASY: 'success', MEDIUM: 'warning' };
 
-export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner, blind, hand, revealedHand, bet, highlight, deadline, timeoutSeconds, usingTimeBank, seatAngle = Math.PI / 2 }) {
+export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner, blind, hand, revealedHand, bet, highlight, deadline, timeoutSeconds, usingTimeBank, reaction, seatAngle = Math.PI / 2 }) {
   if (!player) return null;
 
   const hasFolded = player.hasFolded;
@@ -39,6 +40,18 @@ export default function PlayerSeat({ player, isHero, isTurn, isDealer, isWinner,
       transition={{ duration: 0.3 }}
       className={cn('relative flex flex-col items-center gap-1.5', hasFolded && 'opacity-40 grayscale')}
     >
+      {reaction && (
+        <motion.div
+          key={reaction.n}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 1, 1, 0] }}
+          transition={{ duration: 3, times: [0, 0.08, 0.85, 1] }}
+          className="absolute top-0 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap rounded-full bg-text text-background text-xs font-semibold px-3 py-1.5 pointer-events-none"
+        >
+          {REACTION_LABEL[reaction.reaction]}
+        </motion.div>
+      )}
+
       {/* Avatar — relative, so TurnRing can overlay it absolutely */}
       <div className="relative">
         {isTurn && <TurnRing deadline={deadline} timeoutSeconds={usingTimeBank ? player.timeBankMs / 1000 : timeoutSeconds} isHero={isHero} />}

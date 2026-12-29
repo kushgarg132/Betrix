@@ -7,12 +7,12 @@ import { shareInvite } from '@/lib/invite';
 import { formatBlinds } from '@/lib/utils';
 
 /** Table header: leave (with confirm), table code + blinds, connection pill, invite, host controls, chat toggle. */
-export default function TableTopBar({ game, status, isHost, onHost, onLeave, onOpenChat, unread }) {
+export default function TableTopBar({ game, status, isHost, onHost, watching, onLeave, onOpenChat, unread }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
     <div className="h-14 flex items-center gap-2 px-3 border-b border-border bg-surface/80 backdrop-blur">
-      <Button variant="ghost" size="icon" aria-label="Leave table" onClick={() => setConfirmOpen(true)}>
+      <Button variant="ghost" size="icon" aria-label={watching ? 'Stop watching' : 'Leave table'} onClick={() => (watching ? onLeave() : setConfirmOpen(true))}>
         <LogOut size={18} />
       </Button>
 

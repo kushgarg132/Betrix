@@ -1,6 +1,7 @@
 // plans: what the hero has asked the server to do for them. Private, so updates about the table never carry it.
 const NO_PLANS = { autoAction: 'NONE', autoCallAmount: 0, autoRebuy: false, sitOutNextHand: false };
-export const initialTableState = { game: null, hand: [], chat: [], showdown: null, plans: NO_PLANS, closed: false, recap: false };
+export const initialTableState = { game: null, hand: [], chat: [], showdown: null, plans: NO_PLANS, closed: false, recap: false,
+  shown: {}, foldWinner: null, reactions: {} };
 
 // Reuses `g` by reference when it already carries both array fields (every real game payload
 // does, via GameFields) so `toBe` identity holds across untouched dispatches; only clones to
@@ -39,12 +40,20 @@ export function tableReducer(state, action) {
       return withGame(state, payload?.game || payload);
     case 'AUTO_OPTIONS':
       return { ...state, plans: { ...state.plans, ...payload } };
+    case 'CARDS_SHOWN':
+      return { ...state, shown: { ...state.shown, [payload.playerId]: payload.cards } };
+    case 'REACTION': {
+      const n = (state.reactions[payload.playerId]?.n ?? 0) + 1; // the same word twice is still two reactions
+      return { ...state, reactions: { ...state.reactions, [payload.playerId]: { reaction: payload.reaction, n } } };
+    }
     case 'TABLE_CLOSED':
       return { ...state, closed: true, recap: !!payload?.recap };
     case 'GAME_STARTED':
       return {
         ...withGame(state, payload),
         showdown: null,
+        shown: {},
+        foldWinner: null,
         plans: { ...state.plans, autoAction: 'NONE', autoCallAmount: 0, sitOutNextHand: false },
       };
     case 'ROUND_STARTED':
@@ -55,6 +64,8 @@ export function tableReducer(state, action) {
       return {
         ...next,
         hand: [],
+        // nobody called, so nobody has seen the winner's cards: they may show them (useGame's mayShow)
+        foldWinner: payload?.bestHand ? null : payload?.winners?.[0]?.username ?? null,
         showdown: { game: g, winners: payload?.winners || [], bestHand: payload?.bestHand || null },
       };
     }

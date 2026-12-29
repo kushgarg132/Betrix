@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useApolloClient, useMutation, useSubscription } from '@apollo/client/react';
-import { JOIN_GAME, PLAYER_ACTION, LEAVE_GAME, SIT_OUT, SIT_IN, START_HAND, SEND_CHAT, REBUY, SET_AUTO_OPTIONS } from '../graphql/mutations';
-import { GET_GAME_FOR_PLAYER, NIGHT } from '../graphql/queries';
+import { JOIN_GAME, PLAYER_ACTION, LEAVE_GAME, SIT_OUT, SIT_IN, START_HAND, SEND_CHAT, REBUY, SET_AUTO_OPTIONS, SHOW_CARDS, REACT } from '../graphql/mutations';
+import { GET_GAME, GET_GAME_FOR_PLAYER, NIGHT } from '../graphql/queries';
 import { GAME_UPDATED, PLAYER_UPDATED } from '../graphql/subscriptions';
 import { heroIndex as findHero, initialTableState, tableReducer } from '../lib/gameReducer';
 
@@ -11,9 +11,9 @@ const BETTING = ['PRE_FLOP_BETTING', 'FLOP_BETTING', 'TURN_BETTING', 'RIVER_BETT
  * Everything the table screen needs: join, both subscriptions folded through tableReducer, the
  * hero's seat and turn, and the mutations. The acting player is always resolved server-side from
  * the auth token; nothing here sends a player id. Only `sit` takes a seat; without it this returns
- * to the seat the user already has.
+ * to the seat the user already has. With `watch` there is no seat: only what the whole table sees.
  */
-export function useGame(gameId, username, sit) {
+export function useGame(gameId, username, sit, watch = false) {
   const [state, dispatch] = useReducer(tableReducer, initialTableState);
   const [status, setStatus] = useState('joining');
   const [error, setError] = useState(null);
@@ -27,7 +27,13 @@ export function useGame(gameId, username, sit) {
   const [sendChatM] = useMutation(SEND_CHAT);
   const [rebuyM] = useMutation(REBUY);
   const [setAutoM] = useMutation(SET_AUTO_OPTIONS);
+  const [showCardsM] = useMutation(SHOW_CARDS);
+  const [reactM] = useMutation(REACT);
   const client = useApolloClient();
+  const fetchTable = () => client.query(watch
+    ? { query: GET_GAME, variables: { id: gameId }, fetchPolicy: 'no-cache' }
+    : { query: GET_GAME_FOR_PLAYER, variables: { gameId }, fetchPolicy: 'no-cache' })
+    .then(({ data }) => (watch ? data?.game : data?.gameForPlayer));
   // The table may have closed while this device was away: then its recap exists.
   const hasRecap = () => client.query({ query: NIGHT, variables: { id: gameId }, fetchPolicy: 'network-only' })
     .then(() => true, () => false);
@@ -38,12 +44,13 @@ export function useGame(gameId, username, sit) {
     setStatus('joining');
     const table = sit
       ? joinGame({ variables: { gameId } }).then(({ data }) => data?.joinGame)
-      : client.query({ query: GET_GAME_FOR_PLAYER, variables: { gameId }, fetchPolicy: 'no-cache' })
-        .then(({ data }) => data?.gameForPlayer, () => { throw new Error('You have no seat at this table. Ask for an invite link.'); });
+      : fetchTable().catch(() => {
+        throw new Error(watch ? 'You cannot watch this table. It may have closed.' : 'You have no seat at this table. Ask for an invite link.');
+      });
     table
       .then((g) => {
         if (cancelled) return;
-        if (!g || findHero(g, username) === -1) throw new Error('Could not take a seat at this table.');
+        if (!g || (!watch && findHero(g, username) === -1)) throw new Error('Could not take a seat at this table.');
         dispatch({ type: 'joined', game: g, username });
         setStatus('ready');
       })
@@ -54,7 +61,7 @@ export function useGame(gameId, username, sit) {
         setStatus(recap ? 'recap' : 'error');
       });
     return () => { cancelled = true; };
-  }, [gameId, username, sit]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gameId, username, sit, watch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ready = status === 'ready';
 
@@ -64,8 +71,8 @@ export function useGame(gameId, username, sit) {
   const catchUp = async () => {
     const before = received.current;
     try {
-      const { data } = await client.query({ query: GET_GAME_FOR_PLAYER, variables: { gameId }, fetchPolicy: 'no-cache' });
-      if (data?.gameForPlayer) dispatch({ type: 'joined', game: data.gameForPlayer, username });
+      const game = await fetchTable();
+      if (game) dispatch({ type: 'joined', game, username });
       if (received.current !== before) await catchUp();
     } catch {
       if (await hasRecap()) dispatch({ type: 'update', update: { type: 'TABLE_CLOSED', payload: { recap: true } } });
@@ -82,7 +89,7 @@ export function useGame(gameId, username, sit) {
     variables: { gameId }, skip: !ready, onData: ({ data }) => onUpdate(data.data?.gameUpdated),
   });
   useSubscription(PLAYER_UPDATED, {
-    variables: { gameId }, skip: !ready, onData: ({ data }) => onUpdate(data.data?.playerUpdated),
+    variables: { gameId }, skip: !ready || watch, onData: ({ data }) => onUpdate(data.data?.playerUpdated),
   });
 
   const heroIndex = findHero(state.game, username);
@@ -108,10 +115,14 @@ export function useGame(gameId, username, sit) {
         ...(autoRebuy !== undefined && { autoRebuy }),
       })),
     startHand: () => startHandM(vars),
+    showCards: () => showCardsM(vars),
+    react: (reaction) => reactM({ variables: { gameId, reaction } }),
     sendChat: (message) => sendChatM({ variables: { gameId, message } }),
   }), [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const clearShowdown = useCallback(() => dispatch({ type: 'update', update: { type: 'SHOWDOWN_SEEN' } }), []);
 
-  return { status, error, ...state, clearShowdown, heroIndex, hero, isMyTurn, actions };
+  const mayShow = !!hero && state.foldWinner === username && !state.shown[hero.id];
+
+  return { status, error, ...state, mayShow, clearShowdown, heroIndex, hero, isMyTurn, actions };
 }

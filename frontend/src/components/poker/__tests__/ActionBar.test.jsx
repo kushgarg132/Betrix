@@ -20,6 +20,13 @@ describe('ActionBar', () => {
     expect(screen.getByRole('button', { name: /call 20/i })).toBeEnabled();
   });
 
+  it('lets a winner nobody called show their cards', async () => {
+    const a = { ...actions(), showCards: vi.fn() };
+    render(<ActionBar game={{ ...game, status: 'WAITING' }} hero={hero} heroIndex={0} isMyTurn={false} online actions={a} mayShow />);
+    await userEvent.click(screen.getByRole('button', { name: /show your cards/i }));
+    expect(a.showCards).toHaveBeenCalled();
+  });
+
   it('disables betting while offline', () => {
     render(<ActionBar game={game} hero={hero} heroIndex={0} isMyTurn online={false} actions={actions()} />);
     expect(screen.getByRole('button', { name: /fold/i })).toBeDisabled();

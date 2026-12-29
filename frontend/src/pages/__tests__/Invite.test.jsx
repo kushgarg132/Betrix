@@ -19,7 +19,7 @@ const table = {
 const request = { query: TABLE_BY_CODE, variables: { code: 'ABC234' } };
 
 function Table() {
-  return <p>At the table, sit: {String(useLocation().state?.sit)}</p>;
+  return <p>At the table, sit: {String(useLocation().state?.sit)}, watch: {String(useLocation().state?.watch)}</p>;
 }
 
 function open(mock, ctx) {
@@ -62,6 +62,16 @@ describe('Invite', () => {
     open({ result: { data: { tableByCode: { ...table, playerCount: 6 } } } }, { isLoggedIn: true });
     expect(await screen.findByText(/table is full/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /take a seat/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /just watch/i }));
+    expect(screen.getByText(/watch: true/i)).toBeInTheDocument();
+  });
+
+  it('lets a new guest watch instead of playing', async () => {
+    guestLogin.mockResolvedValue({ token: 'jwt' });
+    open({ result: { data: { tableByCode: table } } });
+    await userEvent.type(await screen.findByLabelText(/your name/i), 'Mina');
+    await userEvent.click(screen.getByRole('button', { name: /just watch/i }));
+    expect(await screen.findByText(/sit: undefined, watch: true/i)).toBeInTheDocument();
   });
 
   it('explains a code that leads nowhere', async () => {

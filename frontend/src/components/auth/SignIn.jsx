@@ -36,8 +36,8 @@ export function useSignIn(onDone) {
   return { signIn, busy, error, setError };
 }
 
-/** Play as a guest with a name and a picture, or with Google. */
-export default function SignIn({ session, guestLabel = 'Play as guest' }) {
+/** Play as a guest with a name and a picture, or with Google. onWatch adds a second way in, and hears which one was used. */
+export default function SignIn({ session, guestLabel = 'Play as guest', onWatch }) {
   const { signIn, busy, error, setError } = session;
   const { guestLogin, googleLogin } = useAuth();
   const [name, setName] = useState(() => lastGuest().name || '');
@@ -76,10 +76,13 @@ export default function SignIn({ session, guestLabel = 'Play as guest' }) {
             })}
           </div>
         </fieldset>
-        <Button type="submit" size="lg" disabled={busy || !ready}>
+        <Button type="submit" size="lg" disabled={busy || !ready} onClick={() => onWatch?.(false)}>
           {busy && <Loader2 size={16} className="animate-spin" />}
           {guestLabel}
         </Button>
+        {onWatch && (
+          <Button type="submit" variant="ghost" disabled={busy || !ready} onClick={() => onWatch(true)}>Just watch</Button>
+        )}
       </form>
 
       <div className="flex items-center gap-3 text-text-dim text-xs">

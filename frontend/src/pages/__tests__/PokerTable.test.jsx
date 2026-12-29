@@ -7,9 +7,10 @@ import PokerTable from '../PokerTable';
 // I1: the showdown overlay must survive a next-hand update arriving mid-reveal (the live game
 // object keeps changing underneath), and only clear on dismiss. Everything except PokerTable's
 // own cache-the-payload logic is stubbed out so the test is about that logic, not rendering detail.
+const navigate = vi.hoisted(() => vi.fn());
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
-  return { ...actual, useNavigate: () => vi.fn(), useParams: () => ({ gameId: 'g1' }) };
+  return { ...actual, useNavigate: () => navigate, useParams: () => ({ gameId: 'g1' }) };
 });
 
 const useGameMock = vi.fn();
@@ -79,4 +80,11 @@ describe('PokerTable showdown reveal caching (I1)', () => {
     expect(screen.queryByText(/showdown:/i)).not.toBeInTheDocument();
     expect(clearShowdown).toHaveBeenCalled();
   });
+});
+
+it('sends someone the host removed back to the lobby at once, not after the hand', () => {
+  navigate.mockClear();
+  useGameMock.mockReturnValue(baseT({ hero: { ...baseGame.players[0], leaving: true } }));
+  renderTable();
+  expect(navigate).toHaveBeenCalledWith('/lobby', { replace: true });
 });
