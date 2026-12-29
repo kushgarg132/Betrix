@@ -45,7 +45,8 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public Game getGameForPlayer(String gameId, String playerId) {
-        return lifecycleService.getGameForPlayer(gameId, playerId);
+        // under the lock: a change is announced before it is saved, and a reader must not fall in between
+        return locks.run(gameId, () -> lifecycleService.getGameForPlayer(gameId, playerId));
     }
 
     @Override

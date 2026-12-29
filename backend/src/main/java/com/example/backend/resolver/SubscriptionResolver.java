@@ -13,6 +13,8 @@ import org.springframework.stereotype.Controller;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
 
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -30,7 +32,7 @@ public class SubscriptionResolver {
 
     @SubscriptionMapping
     public Flux<GameUpdate> gameUpdated(@Argument String gameId) {
-        return getOrCreateGameSink(gameId).asFlux();
+        return listen(getOrCreateGameSink(gameId), gameId);
     }
 
     @SubscriptionMapping
@@ -42,7 +44,13 @@ public class SubscriptionResolver {
         Game game = gameValidatorService.validateGameExists(gameId);
         String playerId = gameValidatorService.requireOwnPlayer(game, caller).getId();
         String key = gameId + ":" + playerId;
-        return getOrCreatePlayerSink(key).asFlux();
+        return listen(getOrCreatePlayerSink(key), gameId);
+    }
+
+    // Merge subscribes in order: the sink first, so nothing is lost between SUBSCRIBED and the first update.
+    private static Flux<GameUpdate> listen(Sinks.Many<GameUpdate> sink, String gameId) {
+        return Flux.merge(sink.asFlux(), Flux.just(GameUpdate.builder().gameId(gameId)
+                .type(GameUpdate.GameUpdateType.SUBSCRIBED).timestamp(OffsetDateTime.now(ZoneOffset.UTC)).build()));
     }
 
     // directBestEffort: unlike onBackpressureBuffer() it is not cancelled when the last subscriber leaves

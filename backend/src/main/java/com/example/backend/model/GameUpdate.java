@@ -29,6 +29,8 @@ public class GameUpdate {
         GAME_ENDED,
         CHAT_MESSAGE,
         TABLE_CLOSED,
-        AUTO_OPTIONS
+        AUTO_OPTIONS,
+        /** First on every stream: updates from here on arrive, so fetch the table now. */
+        SUBSCRIBED
     }
 }

@@ -45,6 +45,21 @@ class SubscriptionSinkTest {
         assertEquals(0, received.size());
     }
 
+    /** Fetching the table on SUBSCRIBED only closes the gap if nothing published from then on is lost. */
+    @Test
+    void aStreamSaysWhenItIsListening() {
+        List<GameUpdate> received = new CopyOnWriteArrayList<>();
+        new SubscriptionResolver(null).gameUpdated("g1").subscribe(u -> {
+            if (u.getType() == GameUpdate.GameUpdateType.SUBSCRIBED) {
+                SubscriptionResolver.publishGameUpdate("g1", update("g1"));
+            }
+            received.add(u);
+        });
+
+        assertEquals(List.of(GameUpdate.GameUpdateType.SUBSCRIBED, GameUpdate.GameUpdateType.PLAYER_ACTION),
+                received.stream().map(GameUpdate::getType).toList());
+    }
+
     @Test
     void concurrentPublishersDoNotDropUpdates() throws Exception {
         List<GameUpdate> received = new CopyOnWriteArrayList<>();

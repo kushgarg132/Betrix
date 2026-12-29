@@ -70,6 +70,8 @@ enum GameUpdateType {
   CHAT_MESSAGE
   TABLE_CLOSED
   AUTO_OPTIONS
+  """First on every stream: updates from here on arrive, so fetch the table now."""
+  SUBSCRIBED
 }
 
 """What the server plays for you when your turn comes. CHECK and CALL wait for you if the bet changed."""
