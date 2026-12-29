@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { handName } from '@/lib/handName';
 import { shareInvite } from '@/lib/invite';
+import { play } from '@/lib/sounds';
 import { cn, formatBlinds, formatChips } from '@/lib/utils';
 import { useTurnClock } from './TurnRing';
 
@@ -38,10 +39,11 @@ function Status({ title, chips, clock, notice }) {
   );
 }
 
-/** Your time, as a line along the top of the panel. Buzzes once when your turn begins. */
+/** Your time, as a line along the top of the panel. Buzzes and rings when your turn begins, and rings again near its end. */
 function TurnLine({ deadline, seconds }) {
-  const { fraction } = useTurnClock(deadline, seconds);
-  useEffect(() => { if (deadline) navigator.vibrate?.(60); }, [deadline]);
+  const { fraction, urgent } = useTurnClock(deadline, seconds);
+  useEffect(() => { if (deadline) { navigator.vibrate?.(60); play('turn'); } }, [deadline]);
+  useEffect(() => { if (urgent) play('hurry'); }, [urgent]);
   return (
     <span aria-hidden="true" className="absolute left-0 -top-px h-[3px] w-full origin-left bg-ember"
       style={{ transform: `scaleX(${fraction})`, transition: 'transform 250ms linear' }} />

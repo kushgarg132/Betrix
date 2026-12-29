@@ -98,6 +98,13 @@ Movement explains something: a card is dealt, a bet lands, a sheet comes up. It 
 never bounces. The lamp fades up once per page. With reduced motion set, everything stands still.
 `frontend/e2e/keys.py` checks that, and that a move at the table answers within 100 ms on a slow processor.
 
+## Sound
+
+Only at the table, and only for what happened there: cards, chips, a knock for a check, a fold, your turn, the last
+five seconds, a win. Made in code (`src/lib/sounds.js`), dry and quiet like the real things; two warm bells are the
+only notes. On by default, with Mute in the bar above the table. A hidden tab only rings for your turn. Nothing is
+told by sound alone.
+
 ## Layout
 
 Content starts on the line under the wordmark, 20px from the edge on a phone and 64px on a computer. Lists are

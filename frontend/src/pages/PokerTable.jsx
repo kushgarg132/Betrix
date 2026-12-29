@@ -11,6 +11,7 @@ import TableTopBar from '@/components/poker/TableTopBar';
 import HostPanel from '@/components/poker/HostPanel';
 import ChatDrawer from '@/components/poker/ChatDrawer';
 import { ReactButton } from '@/components/poker/Reactions';
+import { play, soundsBetween } from '@/lib/sounds';
 import { describeResult } from '@/lib/showdown';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -35,6 +36,12 @@ export default function PokerTable() {
   const [revealing, setRevealing] = useState(false);
   const [revealPayload, setRevealPayload] = useState(null);
   const [lastHand, setLastHand] = useState(null);
+
+  const heard = useRef(null);
+  useEffect(() => {
+    soundsBetween(heard.current, t, user?.username).forEach(([name, n]) => play(name, n));
+    heard.current = { game: t.game, showdown: t.showdown };
+  }, [t.game, t.showdown]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { clearShowdown } = t;
   const endReveal = useCallback(() => { setRevealing(false); setRevealPayload(null); clearShowdown(); }, [clearShowdown]);

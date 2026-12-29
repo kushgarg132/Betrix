@@ -8,6 +8,7 @@ Real browsers playing whole evenings against a real backend. Needs Python with `
 | `night.py` | Plans made before your turn, raise, all in, rebuy, blinds change, pause, leave and return |
 | `club.py` | Google sign-in, a club, its night, keeping a guest's results, play again |
 | `keys.py` | Keyboard only, reduced motion, and how fast a move answers on a slow processor. Run it on a production build, `vite preview --port 3000` |
+| `sounds.py` | What each player hears, mute, and how loud every sound is. Needs the dev server, not a build |
 | `liveclub.py` | A short night and play again, safe to run on the live site |
 
 Against the live site: `python3 life.py https://betrix-b3c24.web.app`. The same for `liveclub.py`.
