@@ -3,13 +3,16 @@ package com.example.backend.entity;
 import com.example.backend.model.BettingRound;
 import com.example.backend.model.Card;
 import com.example.backend.model.Deck;
+import com.example.backend.model.LedgerEntry;
 import com.example.backend.model.Player;
 import com.example.backend.model.Pot;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.CompoundIndexes;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
@@ -17,8 +20,11 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Data
@@ -64,6 +70,23 @@ public class Game {
     // big blind at the start of a round. 0 means "use the big blind" (games built directly in tests).
     private long minRaiseAmount;
     private Map<String, PlayerAction> lastActions;
+
+    // The night: one Game document from "start a game" until the table closes
+    @Indexed(unique = true, sparse = true)
+    private String code; // what friends type or open to find the table
+    private String hostUsername;
+    private String hostName;
+    private boolean publicTable; // listed for everyone; otherwise only people with the code find it
+    private boolean paused; // no new hand until the host starts it
+    private boolean ending; // close the table once the current hand is over
+    private long nextSmallBlind; // 0: the blinds stay as they are
+    private long nextBigBlind;
+    private boolean usingTimeBank;
+    private int handsPlayed;
+    @JsonIgnore
+    private Map<String, LedgerEntry> ledger = new LinkedHashMap<>(); // by username, everyone who sat down tonight
+    @JsonIgnore
+    private Set<String> removedUsernames = new HashSet<>();
 
     public enum GameStatus {
         WAITING, STARTING, PRE_FLOP_BETTING, FLOP_BETTING, TURN_BETTING, RIVER_BETTING, SHOWDOWN, FINISHED
@@ -127,6 +150,18 @@ public class Game {
                 : OffsetDateTime.now(ZoneOffset.UTC);
         this.playerActionTimeoutSeconds = game.getPlayerActionTimeoutSeconds();
         this.autoStart = game.isAutoStart();
+        this.code = game.getCode();
+        this.hostUsername = game.getHostUsername();
+        this.hostName = game.getHostName();
+        this.publicTable = game.isPublicTable();
+        this.paused = game.isPaused();
+        this.ending = game.isEnding();
+        this.nextSmallBlind = game.getNextSmallBlind();
+        this.nextBigBlind = game.getNextBigBlind();
+        this.usingTimeBank = game.isUsingTimeBank();
+        this.handsPlayed = game.getHandsPlayed();
+        game.getLedger().forEach((username, entry) -> this.ledger.put(username, new LedgerEntry(entry)));
+        this.removedUsernames.addAll(game.getRemovedUsernames());
     }
 
     // Running total only. The per-pot split (main/side pots) is built once per betting round
@@ -170,6 +205,38 @@ public class Game {
         return players.get(currentPlayerIndex).getId().equals(playerId);
     }
 
+    /** Adds a player who has bought in for this much tonight, now or earlier. */
+    public void seat(Player player, long buyIns) {
+        players.add(player);
+        ledger.put(player.getUsername(),
+                new LedgerEntry(player.getName(), player.getAvatar(), buyIns, player.getChips()));
+    }
+
+    /** More chips from the bank, on the player's account. */
+    public void buyIn(Player player, long amount) {
+        player.setChips(player.getChips() + amount);
+        LedgerEntry entry = ledger.get(player.getUsername());
+        if (entry != null) {
+            entry.setBuyIns(entry.getBuyIns() + amount);
+        }
+    }
+
+    /** When the host has left, whoever has been seated longest takes over. Never a bot. */
+    public void passHostIfGone() {
+        Player host = getPlayerByUsername(hostUsername);
+        if (host != null && !host.isLeaving()) {
+            return;
+        }
+        players.stream().filter(p -> !p.isBot() && !p.isLeaving()).findFirst().ifPresent(p -> {
+            hostUsername = p.getUsername();
+            hostName = p.getName();
+        });
+    }
+
+    public boolean handInProgress() {
+        return status != GameStatus.WAITING && status != GameStatus.FINISHED;
+    }
+
     /** Called when a hand is over: seats that were left mid-hand are cleared. */
     public void removeLeavingPlayers() {
         players.stream().filter(Player::isLeaving).map(Player::getId).toList().forEach(this::removePlayer);
@@ -187,7 +254,11 @@ public class Game {
         if (idx < 0) {
             return;
         }
-        players.remove(idx);
+        Player gone = players.remove(idx);
+        LedgerEntry entry = ledger.get(gone.getUsername());
+        if (entry != null) {
+            entry.setChips(gone.getChips());
+        }
         if (idx < currentPlayerIndex) {
             currentPlayerIndex--;
         }
@@ -233,8 +304,11 @@ public class Game {
             if (!reveal || p.isHasFolded()) {
                 p.hideDetails();
             }
+            p.hidePlans();
         });
         copy.setDeck(null);
+        copy.setLedger(new LinkedHashMap<>());
+        copy.setRemovedUsernames(new HashSet<>());
         return copy;
     }
 
@@ -274,6 +348,7 @@ public class Game {
      */
     public void updateCurrentPlayerActionDeadline() {
         this.currentPlayerActionDeadline = OffsetDateTime.now(ZoneOffset.UTC).plusSeconds(playerActionTimeoutSeconds);
+        this.usingTimeBank = false;
     }
 
     /**
@@ -311,7 +386,7 @@ public class Game {
      * Checks if game can auto-start when enough players join
      */
     public boolean canAutoStart() {
-        return this.autoStart &&
+        return this.autoStart && !this.paused &&
                 this.status == GameStatus.WAITING &&
                 this.players.size() >= 2;
     }

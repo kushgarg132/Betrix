@@ -68,6 +68,17 @@ enum GameUpdateType {
   PLAYER_ACTION
   GAME_ENDED
   CHAT_MESSAGE
+  TABLE_CLOSED
+  AUTO_OPTIONS
+}
+
+"""What the server plays for you when your turn comes. CHECK and CALL wait for you if the bet changed."""
+enum AutoAction {
+  NONE
+  CHECK_FOLD
+  CHECK
+  CALL
+  CALL_ANY
 }
 
 enum BotDifficulty {
@@ -112,6 +123,13 @@ type Player {
   isAllIn: Boolean!
   isBot: Boolean!
   botDifficulty: BotDifficulty
+  """A guest's picture number (1 to 12), or a registered player's picture URL."""
+  avatar: String
+  """Your own plans. Always empty for other players."""
+  autoAction: AutoAction!
+  autoCallAmount: Int!
+  autoRebuy: Boolean!
+  sitOutNextHand: Boolean!
 }
 
 type Pot {
@@ -149,6 +167,36 @@ type Game {
   isGameFull: Boolean!
   """The least a raise must add on top of currentBet."""
   minRaiseAmount: Int!
+  code: String
+  hostUsername: String
+  publicTable: Boolean!
+  """No new hand until the host starts one."""
+  paused: Boolean!
+  """The table closes after this hand."""
+  ending: Boolean!
+  """Blinds from the next hand, 0 when they stay the same."""
+  nextSmallBlind: Int!
+  nextBigBlind: Int!
+  usingTimeBank: Boolean!
+}
+
+"""What an invite shows before you sit down."""
+type TablePreview {
+  id: ID!
+  code: String!
+  hostName: String
+  smallBlindAmount: Int!
+  bigBlindAmount: Int!
+  playerCount: Int!
+  maxPlayers: Int!
+  isYourGame: Boolean!
+  players: [TableGuest!]!
+}
+
+type TableGuest {
+  name: String!
+  avatar: String
+  isBot: Boolean!
 }
 
 """Lightweight game summary for the lobby — avoids sending full player data."""
@@ -213,6 +261,8 @@ type ChatMessage {
 input BlindInput {
   smallBlindAmount: Int!
   bigBlindAmount: Int!
+  """List the table for everyone. Private by default."""
+  publicTable: Boolean
 }
 
 input PlayerActionInput {
@@ -226,8 +276,11 @@ type Query {
   """Get the currently authenticated user."""
   me: User
 
-  """List all games (lobby view — lightweight)."""
+  """Open tables, plus your own private ones."""
   games: [GameSummary!]!
+
+  """Look up a private table by its 6-character code. Needs no sign-in."""
+  tableByCode(code: String!): TablePreview!
 
   """Get a single game (spectator view — hands hidden)."""
   game(id: ID!): Game
@@ -252,7 +305,7 @@ type Query {
 
 type Mutation {
   """Create a guest session. Returns JWT."""
-  guestLogin: AuthPayload!
+  guestLogin(name: String, avatar: String): AuthPayload!
 
   """Sign in with a Google ID token (from Google Identity Services). Returns JWT."""
   googleLogin(idToken: String!): AuthPayload!
@@ -281,16 +334,37 @@ type Mutation {
   """Sit back in after sitting out."""
   sitIn(gameId: ID!): Boolean!
 
-  """Start a new hand in a game."""
+  """Deal the first hand, or the next one after a pause (host only)."""
   startHand(gameId: ID!): Boolean!
 
   """Send a chat message to a game, as the caller's own seat."""
   sendChat(gameId: ID!, message: String!): ChatMessage!
 
-  """Add an AI bot player to a game."""
+  """Pause after the current hand (host only)."""
+  setPaused(gameId: ID!, paused: Boolean!): Boolean!
+
+  """New blinds from the next hand (host only)."""
+  setBlinds(gameId: ID!, smallBlindAmount: Int!, bigBlindAmount: Int!): Boolean!
+
+  """Show the table in the open list, or not (host only)."""
+  setPublicTable(gameId: ID!, publicTable: Boolean!): Boolean!
+
+  """Remove someone for the rest of the night (host only)."""
+  removePlayer(gameId: ID!, playerId: ID!): Boolean!
+
+  """Close the table, after the current hand (host only)."""
+  endNight(gameId: ID!): Boolean!
+
+  """Buy in again when you cannot cover the big blind."""
+  rebuy(gameId: ID!): Boolean!
+
+  """Change what the server does for you. Leave out what should stay as it is."""
+  setAutoOptions(gameId: ID!, action: AutoAction, callAmount: Int, autoRebuy: Boolean): Boolean!
+
+  """Add an AI bot player to a game (host only)."""
   addBot(gameId: ID!, difficulty: BotDifficulty): Player!
 
-  """Remove a bot player from a game."""
+  """Remove a bot player from a game (host only)."""
   removeBot(gameId: ID!, botPlayerId: ID!): Boolean!
 }
 

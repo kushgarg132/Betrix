@@ -35,6 +35,7 @@ public class GameActionService {
             gameValidatorService.validatePlayerBetAmount(game, player, amount);
 
             long usedTimeBankMs = gameScheduler.cancelPlayerTimeout(gameId, playerId);
+            player.setTimeouts(0);
             if (usedTimeBankMs > 0) {
                 player.setTimeBankMs(Math.max(0, player.getTimeBankMs() - usedTimeBankMs));
             }
@@ -71,6 +72,7 @@ public class GameActionService {
             gameValidatorService.validateCanCheck(game, player);
 
             long usedTimeBankMs = gameScheduler.cancelPlayerTimeout(gameId, playerId);
+            player.setTimeouts(0);
             if (usedTimeBankMs > 0) {
                 player.setTimeBankMs(Math.max(0, player.getTimeBankMs() - usedTimeBankMs));
             }
@@ -128,6 +130,7 @@ public class GameActionService {
             gameValidatorService.validatePlayerTurn(game, playerId);
 
             long usedTimeBankMs = gameScheduler.cancelPlayerTimeout(gameId, playerId);
+            player.setTimeouts(0);
             if (usedTimeBankMs > 0) {
                 player.setTimeBankMs(Math.max(0, player.getTimeBankMs() - usedTimeBankMs));
             }

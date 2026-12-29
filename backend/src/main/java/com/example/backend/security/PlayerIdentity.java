@@ -3,9 +3,11 @@ package com.example.backend.security;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Guest and bot players are never rows in the users collection — they exist only as a username
@@ -40,6 +42,16 @@ public final class PlayerIdentity {
 
     public static String newBotUsername() {
         return BOT_PREFIX + shortId(6);
+    }
+
+    private static final List<String> BOT_NAMES = List.of("Dev", "Maya", "Otto", "Nina", "Ravi", "Lena", "Milo",
+            "Zara", "Hugo", "Isla", "Arlo", "Tara");
+
+    /** A bot name nobody at the table has yet. */
+    public static String newBotName(Predicate<String> taken) {
+        List<String> names = new ArrayList<>(BOT_NAMES);
+        Collections.shuffle(names);
+        return names.stream().filter(taken.negate()).findFirst().orElse("Bot");
     }
 
     private static String shortId(int length) {

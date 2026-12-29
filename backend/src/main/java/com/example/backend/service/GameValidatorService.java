@@ -67,6 +67,13 @@ public class GameValidatorService {
         }
     }
 
+    /** Only the host runs the table. */
+    public void requireHost(Game game, String username) {
+        if (username == null || !username.equals(game.getHostUsername())) {
+            throw new AccessDeniedException("Only the host can do this");
+        }
+    }
+
     /** The caller's own seat at this table, looked up by username. There is no client-supplied
      * playerId to check any more -- the caller can only ever act as themselves. */
     public Player requireOwnPlayer(Game game, String username) {

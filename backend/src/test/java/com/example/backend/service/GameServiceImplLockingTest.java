@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -38,10 +39,12 @@ class GameServiceImplLockingTest {
         GameLifecycleService lifecycle = mock(GameLifecycleService.class);
         GameHandService hand = mock(GameHandService.class);
         GameActionService action = mock(GameActionService.class);
-        when(lifecycle.joinGame(anyString(), anyString())).thenAnswer(i -> { enter(); return new Game(1, 2); });
+        when(lifecycle.joinGame(anyString(), anyString(), any())).thenAnswer(i -> { enter(); return new Game(1, 2); });
         when(lifecycle.deleteGame(anyString())).thenAnswer(i -> { enter(); return true; });
         doAnswer(i -> { enter(); return null; }).when(lifecycle).leaveGame(anyString(), anyString());
         doAnswer(i -> { enter(); return null; }).when(lifecycle).sitOut(anyString(), anyString());
+        doAnswer(i -> { enter(); return null; }).when(lifecycle).rebuy(anyString(), anyString());
+        doAnswer(i -> { enter(); return null; }).when(lifecycle).useTimeBank(anyString(), anyString());
         doAnswer(i -> { enter(); return null; }).when(lifecycle).sitIn(anyString(), anyString());
         doAnswer(i -> { enter(); return null; }).when(hand).startNewHand(anyString());
         doAnswer(i -> { enter(); return null; }).when(hand).executeAllInAction(anyString());
@@ -51,7 +54,7 @@ class GameServiceImplLockingTest {
         GameServiceImpl service = new GameServiceImpl(lifecycle, hand, action, new GameLocks());
 
         List<Consumer<GameServiceImpl>> operations = List.of(
-                s -> s.joinGame("g", "u"), s -> s.leaveGame("g", "p"), s -> s.sitOut("g", "p"), s -> s.sitIn("g", "p"),
+                s -> s.joinGame("g", "u", null), s -> s.rebuy("g", "p"), s -> s.useTimeBank("g", "p"), s -> s.leaveGame("g", "p"), s -> s.sitOut("g", "p"), s -> s.sitIn("g", "p"),
                 s -> s.deleteGame("g"), s -> s.startNewHand("g"), s -> s.executeAllInAction("g"),
                 s -> s.placeBet("g", "p", 10), s -> s.check("g", "p"), s -> s.fold("g", "p"));
 

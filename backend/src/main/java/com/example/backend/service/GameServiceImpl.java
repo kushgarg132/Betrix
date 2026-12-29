@@ -2,6 +2,7 @@ package com.example.backend.service;
 
 import com.example.backend.entity.Game;
 import com.example.backend.model.BlindPayload;
+import com.example.backend.security.GuestProfile;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,13 +23,23 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public Game createGame(BlindPayload payload) {
-        return lifecycleService.createGame(payload);
+    public Game createGame(BlindPayload payload, String hostUsername, String hostName, boolean publicTable) {
+        return lifecycleService.createGame(payload, hostUsername, hostName, publicTable);
     }
 
     @Override
-    public Game joinGame(String gameId, String username) {
-        return locks.run(gameId, () -> lifecycleService.joinGame(gameId, username));
+    public Game joinGame(String gameId, String username, GuestProfile guest) {
+        return locks.run(gameId, () -> lifecycleService.joinGame(gameId, username, guest));
+    }
+
+    @Override
+    public void rebuy(String gameId, String playerId) {
+        locks.run(gameId, () -> lifecycleService.rebuy(gameId, playerId));
+    }
+
+    @Override
+    public void useTimeBank(String gameId, String playerId) {
+        locks.run(gameId, () -> lifecycleService.useTimeBank(gameId, playerId));
     }
 
     @Override

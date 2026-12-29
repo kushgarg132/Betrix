@@ -12,6 +12,7 @@ import com.example.backend.security.AuthRateLimiter;
 import com.example.backend.security.ClientIp;
 import com.example.backend.security.CurrentUser;
 import com.example.backend.security.GoogleIdTokenVerifier;
+import com.example.backend.security.GuestProfile;
 import com.example.backend.security.JwtTokenProvider;
 import com.example.backend.service.BotService;
 import com.example.backend.service.GameNotificationService;
@@ -52,10 +53,11 @@ public class MutationResolver {
     private final GoogleIdTokenVerifier googleIdTokenVerifier;
 
     @MutationMapping
-    public Map<String, Object> guestLogin() {
+    public Map<String, Object> guestLogin(@Argument String name, @Argument String avatar) {
         authRateLimiter.check(ClientIp.current());
+        GuestProfile profile = GuestProfile.of(name, avatar);
         String username = com.example.backend.security.PlayerIdentity.newGuestUsername();
-        String token = jwtTokenProvider.generateGuestToken(username);
+        String token = jwtTokenProvider.generateGuestToken(username, profile);
         return Map.of("token", token, "type", "Bearer");
     }
 
@@ -87,18 +89,23 @@ public class MutationResolver {
 
     @MutationMapping
     @PreAuthorize("isAuthenticated()")
-    public Game createGame(@Argument Map<String, Integer> input) {
+    public Game createGame(@Argument Map<String, Object> input) {
         BlindPayload payload = new BlindPayload();
-        payload.setSmallBlindAmount(input.get("smallBlindAmount"));
-        payload.setBigBlindAmount(input.get("bigBlindAmount"));
-        return gameService.createGame(payload);
+        payload.setSmallBlindAmount((Integer) input.get("smallBlindAmount"));
+        payload.setBigBlindAmount((Integer) input.get("bigBlindAmount"));
+        GuestProfile guest = GuestProfile.current();
+        String hostName = guest != null ? guest.name()
+                : SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User user
+                        ? user.getName() : "Guest";
+        return gameService.createGame(payload, CurrentUser.username(), hostName,
+                Boolean.TRUE.equals(input.get("publicTable")));
     }
 
     @MutationMapping
     @PreAuthorize("isAuthenticated()")
     public Game joinGame(@Argument String gameId) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return gameService.joinGame(gameId, auth.getName());
+        return gameService.joinGame(gameId, auth.getName(), GuestProfile.current());
     }
 
     @MutationMapping
@@ -163,16 +170,8 @@ public class MutationResolver {
 
     @MutationMapping
     @PreAuthorize("isAuthenticated()")
-    public boolean startHand(@Argument String gameId) {
-        gameValidatorService.validateSeated(gameValidatorService.validateGameExists(gameId), CurrentUser.username());
-        gameService.startNewHand(gameId);
-        return true;
-    }
-
-    @MutationMapping
-    @PreAuthorize("isAuthenticated()")
     public Player addBot(@Argument String gameId, @Argument BotDifficulty difficulty) {
-        gameValidatorService.validateSeated(gameValidatorService.validateGameExists(gameId), CurrentUser.username());
+        gameValidatorService.requireHost(gameValidatorService.validateGameExists(gameId), CurrentUser.username());
         return botService.addBot(gameId, difficulty);
     }
 
@@ -180,7 +179,7 @@ public class MutationResolver {
     @PreAuthorize("isAuthenticated()")
     public Boolean removeBot(@Argument String gameId, @Argument String botPlayerId) {
         Game game = gameValidatorService.validateGameExists(gameId);
-        gameValidatorService.validateSeated(game, CurrentUser.username());
+        gameValidatorService.requireHost(game, CurrentUser.username());
         Player target = game.getPlayerById(botPlayerId);
         if (target == null || !target.isBot()) {
             throw new IllegalArgumentException("Not a bot at this table");

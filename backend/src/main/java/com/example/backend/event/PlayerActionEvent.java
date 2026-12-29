@@ -19,7 +19,7 @@ public class PlayerActionEvent extends GameEvent {
     private Game gameState;
     
     public enum ActionType {
-        BET, FOLD, CHECK, LEAVE , SIT_IN , SIT_OUT
+        BET, FOLD, CHECK, LEAVE , SIT_IN , SIT_OUT, REBUY, TIME_BANK, HOST
     }
     
     public PlayerActionEvent(String gameId, Player player, ActionType actionType, Long amount, Game gameState) {

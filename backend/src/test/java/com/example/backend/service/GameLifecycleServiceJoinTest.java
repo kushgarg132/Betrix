@@ -66,7 +66,7 @@ class GameLifecycleServiceJoinTest {
             BlindPayload payload = new BlindPayload();
             payload.setSmallBlindAmount(b[0]);
             payload.setBigBlindAmount(b[1]);
-            assertThrows(IllegalArgumentException.class, () -> service.createGame(payload), b[0] + "/" + b[1]);
+            assertThrows(IllegalArgumentException.class, () -> service.createGame(payload, "alice", "Alice", false), b[0] + "/" + b[1]);
         }
         verify(repo, never()).save(any());
     }
@@ -77,7 +77,7 @@ class GameLifecycleServiceJoinTest {
         payload.setSmallBlindAmount(10);
         payload.setBigBlindAmount(20);
 
-        Game created = service.createGame(payload);
+        Game created = service.createGame(payload, "alice", "Alice", false);
 
         verify(repo).save(created); // the caller gets its own table, not whichever is last in the list
     }

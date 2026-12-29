@@ -27,6 +27,8 @@ public class GameUpdate {
         COMMUNITY_CARDS,
         PLAYER_ACTION,
         GAME_ENDED,
-        CHAT_MESSAGE
+        CHAT_MESSAGE,
+        TABLE_CLOSED,
+        AUTO_OPTIONS
     }
 }

@@ -36,6 +36,7 @@ public class GraphQLAuthInterceptor implements WebGraphQlInterceptor {
                 if (com.example.backend.security.PlayerIdentity.isGuest(username)) {
                     auth = new UsernamePasswordAuthenticationToken(
                             username, null, com.example.backend.security.PlayerIdentity.guestAuthorities());
+                    auth.setDetails(jwtTokenProvider.guestProfile(token));
                 } else {
                     // Load actual user from DB to get their real roles/authorities
                     UserDetails userDetails = userService.loadUserByUsername(username);

@@ -44,9 +44,10 @@ class JwtTokenProviderTest {
         assertTrue(p.validateToken(t));
         assertEquals("alice", p.getUsernameFromToken(t));
 
-        String g = p.generateGuestToken("guest-abc123");
+        String g = p.generateGuestToken("guest-abc123", new GuestProfile("Asha", "3"));
         assertTrue(p.validateToken(g));
         assertEquals("guest-abc123", p.getUsernameFromToken(g));
+        assertEquals(new GuestProfile("Asha", "3"), p.guestProfile(g));
     }
 
     /**

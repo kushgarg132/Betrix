@@ -51,9 +51,9 @@ public class GameRecovery {
                 if (game == null) {
                     return;
                 }
-                if (game.hasNoPeople()) {
+                if (game.hasNoPeople() || game.getCode() == null) {
                     gameRepository.delete(game);
-                    logger.info("Removed game {}: nobody is seated", gameId);
+                    logger.info("Removed game {}: nobody is seated, or it is from before table codes", gameId);
                     return;
                 }
                 if (game.getStatus() == Game.GameStatus.SHOWDOWN) {

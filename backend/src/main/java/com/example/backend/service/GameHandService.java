@@ -15,6 +15,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,6 +26,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class GameHandService {
     private static final Logger logger = LoggerFactory.getLogger(GameHandService.class);
+
+    private static final long TIME_BANK_BONUS_MS = 10_000;
+    private static final int SEAT_KEPT_MINUTES = 15;
 
     private final GameRepository gameRepository;
     private final GameValidatorService gameValidatorService;
@@ -41,27 +46,36 @@ public class GameHandService {
                 throw new GameStateException("Game already in progress");
             }
 
-            // Players who cannot cover the big blind give up their seat. Removed from this very object:
-            // going through leaveGame changed another copy, and saving this one brought them back.
-            List<Player> broke = game.getPlayers().stream()
-                    .filter(p -> p.getChips() < game.getBigBlindAmount()).toList();
-            broke.forEach(p -> game.removePlayer(p.getId()));
+            if (game.isEnding()) {
+                gameLifecycleService.closeTable(game);
+                return;
+            }
+            if (game.isPaused()) {
+                return; // the host starts the next hand
+            }
+            List<PlayerActionEvent> changes = settleSeats(game);
             if (game.hasNoPeople()) {
                 gameLifecycleService.closeTable(game);
                 return;
             }
-            if (!broke.isEmpty()) {
+            if (!changes.isEmpty()) {
                 gameRepository.save(game);
-                broke.forEach(p -> eventPublisher.publishEvent(new PlayerActionEvent(
-                        gameId, p, PlayerActionEvent.ActionType.LEAVE, null, new Game(game))));
+                changes.forEach(change -> {
+                    change.setGameState(new Game(game));
+                    eventPublisher.publishEvent(change);
+                });
             }
 
-            long activePlayersCount = game.getPlayers().stream().filter(p -> !p.isSittingOut()).count();
-            if (activePlayersCount < 2) {
+            List<Player> dealtIn = game.getPlayers().stream().filter(p -> !p.isSittingOut()).toList();
+            if (dealtIn.size() < 2 || dealtIn.stream().allMatch(Player::isBot)) {
                 logger.debug("Not enough active players in game {} to start a hand", gameId);
                 return;
             }
 
+            game.setHandsPlayed(game.getHandsPlayed() + 1);
+            if (game.getHandsPlayed() % 10 == 0) {
+                game.getPlayers().forEach(p -> p.setTimeBankMs(p.getTimeBankMs() + TIME_BANK_BONUS_MS));
+            }
             game.resetForNewHand();
             game.setStatus(Game.GameStatus.STARTING);
 
@@ -93,6 +107,40 @@ public class GameHandService {
             logger.error("Error starting new hand: {}", e.getMessage());
             throw new RuntimeException("Failed to start new hand", e);
         }
+    }
+
+    /**
+     * Between hands: new blinds, buy-ins, and who sits out. People keep their seat when they are out of chips
+     * and lose it only after fifteen minutes away. Returns what the table should hear about.
+     */
+    private List<PlayerActionEvent> settleSeats(Game game) {
+        if (game.getNextBigBlind() > 0) {
+            game.setSmallBlindAmount(game.getNextSmallBlind());
+            game.setBigBlindAmount(game.getNextBigBlind());
+            game.setNextSmallBlind(0);
+            game.setNextBigBlind(0);
+        }
+        List<PlayerActionEvent> changes = new ArrayList<>();
+        OffsetDateTime seatKeptSince = OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(SEAT_KEPT_MINUTES);
+        for (Player p : List.copyOf(game.getPlayers())) {
+            if (p.isSittingOut()) {
+                if (p.getSittingOutSince() != null && p.getSittingOutSince().isBefore(seatKeptSince)) {
+                    game.removePlayer(p.getId());
+                    game.passHostIfGone();
+                    changes.add(new PlayerActionEvent(game.getId(), p, PlayerActionEvent.ActionType.LEAVE, null, null));
+                }
+                continue;
+            }
+            if (!p.isSitOutNextHand() && p.getChips() < game.getBigBlindAmount() && (p.isBot() || p.isAutoRebuy())) {
+                gameLifecycleService.autoRebuy(game, p);
+                changes.add(new PlayerActionEvent(game.getId(), p, PlayerActionEvent.ActionType.REBUY, null, null));
+            }
+            if (p.isSitOutNextHand() || p.getChips() < game.getBigBlindAmount()) {
+                p.sitOutNow();
+                changes.add(new PlayerActionEvent(game.getId(), p, PlayerActionEvent.ActionType.SIT_OUT, null, null));
+            }
+        }
+        return changes;
     }
 
     public void executeAllInAction(String gameId) {

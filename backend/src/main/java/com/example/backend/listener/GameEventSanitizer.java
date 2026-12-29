@@ -63,10 +63,16 @@ public final class GameEventSanitizer {
         return copy;
     }
 
+    private static Player withoutPlans(Player player) {
+        Player copy = new Player(player);
+        copy.hidePlans();
+        return copy;
+    }
+
     private static GameEndedEvent ended(GameEndedEvent e) {
         boolean revealed = e.getGame() != null && e.getGame().showdownRevealsHands();
         List<Player> winners = e.getWinners() == null ? null : e.getWinners().stream()
-                .map(w -> revealed ? new Player(w) : hidden(w))
+                .map(w -> revealed ? withoutPlans(w) : hidden(w))
                 .toList();
         // a winner who won because everyone folded is not obliged to show, so no best hand either
         return new GameEndedEvent(e.getGameId(), publicGame(e.getGame()), winners, revealed ? e.getBestHand() : null);

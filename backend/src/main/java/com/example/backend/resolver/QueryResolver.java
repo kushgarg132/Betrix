@@ -6,6 +6,7 @@ import com.example.backend.entity.User;
 import com.example.backend.repository.GameEventRepository;
 import com.example.backend.repository.UserRepository;
 import com.example.backend.security.CurrentUser;
+import com.example.backend.security.GuestProfile;
 import com.example.backend.service.GameReplayService;
 import com.example.backend.service.GameService;
 import com.example.backend.service.GameValidatorService;
@@ -43,7 +44,9 @@ public class QueryResolver {
             User guest = new User();
             guest.setId(username); // Use username as ID for guests
             guest.setUsername(username);
-            guest.setName("Guest");
+            GuestProfile profile = GuestProfile.current();
+            guest.setName(profile != null ? profile.name() : "Guest");
+            guest.setAvatarUrl(profile != null ? profile.avatar() : null);
             guest.setBalance(1000); // Same starting balance as registered users
             guest.setRoles(java.util.List.of("GUEST")); // Ensure roles is not null
             return guest;
@@ -52,9 +55,12 @@ public class QueryResolver {
         return userRepository.findByUsername(username).orElse(null);
     }
 
+    /** Open tables, plus the caller's own private ones. */
     @QueryMapping
     public List<Game> games() {
-        return gameService.getAllGames();
+        String username = CurrentUser.username();
+        return gameService.getAllGames().stream()
+                .filter(g -> g.isPublicTable() || (username != null && g.hasPlayer(username))).toList();
     }
 
     @QueryMapping

@@ -1,5 +1,6 @@
 package com.example.backend.security;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -25,7 +26,7 @@ public class JwtTokenProvider {
     private String jwtSecret;
 
     @Getter
-    @Value("${app.jwt.expiration}")
+    @Value("#{${app.jwt.expiration-days:30} * 86400000L}")
     private long jwtExpirationMs;
 
     private SecretKey key;
@@ -61,12 +62,14 @@ public class JwtTokenProvider {
     /**
      * Generate a token for a guest user with minimal claims.
      */
-    public String generateGuestToken(String username) {
+    public String generateGuestToken(String username, GuestProfile profile) {
         Date now = new Date();
 
         return Jwts.builder()
                 .subject(username)
                 .claim("guest", true)
+                .claim("name", profile.name())
+                .claim("avatar", profile.avatar())
                 .claim("roles", Collections.singletonList("ROLE_GUEST"))
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + jwtExpirationMs))
@@ -75,10 +78,16 @@ public class JwtTokenProvider {
     }
 
     public String getUsernameFromToken(String token) {
-        return Jwts.parser().verifyWith(key).build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .getSubject();
+        return claims(token).getSubject();
+    }
+
+    public GuestProfile guestProfile(String token) {
+        Claims claims = claims(token);
+        return GuestProfile.of(claims.get("name", String.class), claims.get("avatar", String.class));
+    }
+
+    private Claims claims(String token) {
+        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 
     public boolean validateToken(String token) {

@@ -1,9 +1,12 @@
 package com.example.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -16,6 +19,7 @@ public class Player {
     private String id;
     private String name;
     private String username;
+    private String avatar; // a guest's picture number, or a registered player's picture URL
     private List<Card> hand;
     private long chips;
     @JsonProperty("isActive")
@@ -33,6 +37,19 @@ public class Player {
     // Left the table mid-hand: stays seated (folded) until the hand ends, because the chips they put in
     // this round are still part of the pot calculation. Removed by Game.removeLeavingPlayers().
     private boolean leaving;
+    private int timeouts; // turns in a row that ran out
+    private OffsetDateTime sittingOutSince;
+
+    // The player's own plans. Nobody else may learn them: never part of a live update (@JsonIgnore), and
+    // hidePlans() clears them in every copy that is stored or shown to others.
+    @JsonIgnore
+    private AutoAction autoAction = AutoAction.NONE;
+    @JsonIgnore
+    private long autoCallAmount;
+    @JsonIgnore
+    private boolean autoRebuy;
+    @JsonIgnore
+    private boolean sitOutNextHand;
 
     public Player(String name, String username, long initialChips) {
         this.id = UUID.randomUUID().toString();
@@ -64,14 +81,47 @@ public class Player {
         this.isBot = player.isBot();
         this.botDifficulty = player.getBotDifficulty();
         this.leaving = player.isLeaving();
+        this.avatar = player.getAvatar();
+        this.timeouts = player.getTimeouts();
+        this.sittingOutSince = player.getSittingOutSince();
+        this.autoAction = player.getAutoAction();
+        this.autoCallAmount = player.getAutoCallAmount();
+        this.autoRebuy = player.isAutoRebuy();
+        this.sitOutNextHand = player.isSitOutNextHand();
     }
 
     public void hideDetails() {
+        hidePlans();
         this.hand = new ArrayList<>();
         this.bestHand = null; // the evaluated best hand includes the hole cards
     }
 
+    public void hidePlans() {
+        clearAutoAction();
+        this.autoRebuy = false;
+        this.sitOutNextHand = false;
+    }
+
+    public void clearAutoAction() {
+        this.autoAction = AutoAction.NONE;
+        this.autoCallAmount = 0;
+    }
+
+    public void sitOutNow() {
+        this.isSittingOut = true;
+        this.sitOutNextHand = false;
+        this.sittingOutSince = OffsetDateTime.now(ZoneOffset.UTC);
+    }
+
+    public void sitBackIn() {
+        this.isSittingOut = false;
+        this.sitOutNextHand = false;
+        this.sittingOutSince = null;
+        this.timeouts = 0;
+    }
+
     public void reset() {
+        clearAutoAction();
         this.hand.clear();
         this.currentBet = 0;
         this.hasFolded = false;

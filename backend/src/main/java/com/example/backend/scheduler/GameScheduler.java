@@ -3,7 +3,6 @@ package com.example.backend.scheduler;
 import com.example.backend.entity.Game;
 import com.example.backend.model.Player;
 import com.example.backend.repository.GameRepository;
-import com.example.backend.resolver.SubscriptionResolver;
 import com.example.backend.service.GameLocks;
 import com.example.backend.service.GameService;
 import lombok.RequiredArgsConstructor;
@@ -145,27 +144,30 @@ public class GameScheduler {
         }
     }
 
-    /**
-     * Delete games idle for >24h. Chips belong to the table (play money), so nothing of value is lost.
-     * Runs at 3 AM daily.
-     */
-    @Scheduled(cron = "0 0 3 * * *")
-    public void cleanupStaleGuestGames() {
+    /** A night ends by itself after 30 minutes without a hand. A table stuck mid-hand goes after a day. */
+    @Scheduled(fixedRate = 300_000)
+    public void closeIdleTables() {
         try {
-            java.time.OffsetDateTime cutoff = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).minusHours(24);
-            List<Game> stale = gameRepository.findAll().stream()
-                    .filter(g -> g.getUpdatedAt() != null && g.getUpdatedAt().isBefore(cutoff))
-                    .toList();
-
-            for (Game g : stale) {
-                gameRepository.delete(g);
-                SubscriptionResolver.cleanupGameSinks(g.getId());
-                logger.info("Cleaned up stale guest game {}", g.getId());
+            for (Game listed : gameRepository.findAll()) {
+                if (isIdle(listed)) {
+                    locks.run(listed.getId(), () -> {
+                        // looked up again under the lock: a hand may have started meanwhile
+                        if (gameRepository.findById(listed.getId()).filter(GameScheduler::isIdle).isPresent()) {
+                            gameService.deleteGame(listed.getId());
+                        }
+                    });
+                }
             }
-            logger.info("Stale guest game cleanup: removed {} games", stale.size());
         } catch (Exception e) {
-            logger.error("Error in stale guest game cleanup: {}", e.getMessage(), e);
+            logger.error("Error closing idle tables: {}", e.getMessage(), e);
         }
+    }
+
+    private static boolean isIdle(Game game) {
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+        return (game.getStatus() == Game.GameStatus.WAITING && game.getLastActivityTime() != null
+                && game.getLastActivityTime().isBefore(now.minusMinutes(30)))
+                || (game.getUpdatedAt() != null && game.getUpdatedAt().isBefore(now.minusHours(24)));
     }
 
     /**
@@ -318,6 +320,7 @@ public class GameScheduler {
                         logger.info("Player {} standard time expired, activating Time Bank ({} ms left)", playerId,
                                 player.getTimeBankMs());
                         timeBankStartTimes.put(timeoutKey, Instant.now());
+                        gameService.useTimeBank(gameId, playerId);
 
                         // Schedule final timeout for the rest of their time bank
                         ScheduledFuture<?> future = taskScheduler.schedule(() -> {
@@ -329,6 +332,7 @@ public class GameScheduler {
                     }
 
                     // Out of time (and time bank): check if that is free, otherwise fold
+                    int timeouts = player == null ? 0 : player.getTimeouts() + 1; // the action below resets it
                     long inThisRound = game.getCurrentBettingRound().getBets().getOrDefault(playerId, 0L);
                     if (inThisRound >= game.getCurrentBet()) {
                         gameService.check(gameId, playerId);
@@ -336,6 +340,7 @@ public class GameScheduler {
                         gameService.fold(gameId, playerId);
                     }
                     logger.info("Player {} in game {} ran out of time", playerId, gameId);
+                    countTimeout(gameId, playerId, timeouts);
                 } else {
                     logger.debug("Skipping timeout for player {} in game {}: no longer their turn", playerId, gameId);
                 }
@@ -351,6 +356,20 @@ public class GameScheduler {
                 scheduledPlayerTimeouts.remove(gameId);
             }
         }
+    }
+
+    /** Two turns in a row without a sign of life: they sit out from the next hand. */
+    private void countTimeout(String gameId, String playerId, int timeouts) {
+        Game game = gameRepository.findById(gameId).orElse(null);
+        Player player = game == null ? null : game.getPlayerById(playerId);
+        if (player == null) {
+            return;
+        }
+        player.setTimeouts(timeouts);
+        if (timeouts >= 2) {
+            player.setSitOutNextHand(true);
+        }
+        gameRepository.save(game);
     }
 
     /** Cancels the game's pending timeout, and invalidates a copy that is already running. Returns the new epoch. */

@@ -72,7 +72,6 @@ public class BotService {
         Player actual = game.getPlayerByUsername(botUsername);
         if (actual == null) throw new RuntimeException("Bot player not found after join");
 
-        actual.setBot(true);
         actual.setBotDifficulty(diff);
         gameRepository.save(game);
 

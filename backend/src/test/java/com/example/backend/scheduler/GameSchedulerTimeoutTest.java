@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 /** Timeout timers are captured, not run on a clock, so each test decides exactly when a timer "fires". */
 class GameSchedulerTimeoutTest {
 
+    private GameRepository repo;
     private GameService gameService;
     private GameLocks locks;
     private TaskScheduler taskScheduler;
@@ -38,7 +39,7 @@ class GameSchedulerTimeoutTest {
 
     @BeforeEach
     void setUp() {
-        GameRepository repo = mock(GameRepository.class);
+        repo = mock(GameRepository.class);
         gameService = mock(GameService.class);
         taskScheduler = mock(TaskScheduler.class);
         when(taskScheduler.schedule(any(Runnable.class), any(Instant.class))).thenReturn(mock(ScheduledFuture.class));
@@ -151,5 +152,40 @@ class GameSchedulerTimeoutTest {
 
         verify(gameService).check(game.getId(), y.getId());
         verify(gameService, never()).fold(anyString(), anyString());
+    }
+
+    @Test
+    void theTimeBankIsAnnouncedBeforeItRuns() {
+        game.setCurrentPlayerIndex(1);
+        y.setTimeBankMs(60000);
+        scheduler.schedulePlayerTimeout(game.getId(), y.getId());
+
+        scheduledRunnables(1).get(0).run();
+
+        verify(gameService).useTimeBank(game.getId(), y.getId());
+        verify(gameService, never()).check(anyString(), anyString());
+    }
+
+    @Test
+    void theSecondTimeoutInARowSitsThePlayerOutFromTheNextHand() {
+        game.setCurrentPlayerIndex(1);
+        for (int i = 1; i <= 2; i++) {
+            scheduler.schedulePlayerTimeout(game.getId(), y.getId());
+            scheduledRunnables(i).get(i - 1).run();
+            assertEquals(i == 2, y.isSitOutNextHand());
+        }
+    }
+
+    @Test
+    void aTableWithoutAHandForHalfAnHourIsClosed() {
+        when(repo.findAll()).thenReturn(List.of(game));
+        game.setStatus(Game.GameStatus.WAITING);
+        game.setLastActivityTime(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).minusMinutes(29));
+        scheduler.closeIdleTables();
+        verify(gameService, never()).deleteGame(anyString());
+
+        game.setLastActivityTime(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).minusMinutes(31));
+        scheduler.closeIdleTables();
+        verify(gameService).deleteGame(game.getId());
     }
 }

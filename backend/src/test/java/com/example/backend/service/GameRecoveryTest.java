@@ -36,6 +36,7 @@ class GameRecoveryTest {
     private Game game(Game.GameStatus status, int currentIndex, Player... players) {
         Game g = new Game(10, 20);
         g.getPlayers().addAll(List.of(players));
+        g.setCode("ABC234");
         g.setStatus(status);
         g.setCurrentPlayerIndex(currentIndex);
         when(repo.findById(g.getId())).thenReturn(Optional.of(g));
@@ -132,5 +133,16 @@ class GameRecoveryTest {
 
         verify(repo).delete(g);
         verify(scheduler, never()).schedulePlayerTimeout(anyString(), anyString());
+    }
+
+    /** Tables from before private nights have no code, host or ledger, so nobody can invite to or run them. */
+    @Test
+    void aTableFromBeforeCodesIsClosed() {
+        Game old = game(Game.GameStatus.WAITING, -1, new Player("a", "a", 1000), new Player("b", "b", 1000));
+        old.setCode(null);
+
+        recoverAll(old);
+
+        verify(repo).delete(old);
     }
 }

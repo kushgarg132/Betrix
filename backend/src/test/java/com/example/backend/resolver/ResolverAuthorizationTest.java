@@ -76,6 +76,7 @@ class ResolverAuthorizationTest {
         bot.setBot(true);
         game = new Game(10, 20);
         game.getPlayers().addAll(List.of(alice, bot));
+        game.setHostUsername("alice");
         when(repo.findById(game.getId())).thenReturn(Optional.of(game));
     }
 
@@ -112,19 +113,18 @@ class ResolverAuthorizationTest {
     }
 
     @Test
-    void onlySeatedPlayersCanStartHandOrManageBots() {
+    void onlyTheHostManagesBots() {
         loginAs("mallory");
 
-        assertThrows(AccessDeniedException.class, () -> mutations.startHand(game.getId()));
+        assertThrows(AccessDeniedException.class, () -> mutations.addBot(game.getId(), null));
         assertThrows(AccessDeniedException.class, () -> mutations.addBot(game.getId(), BotDifficulty.EASY));
         assertThrows(AccessDeniedException.class, () -> mutations.removeBot(game.getId(), bot.getId()));
 
-        verify(gameService, never()).startNewHand(anyString());
         verifyNoInteractions(botService);
     }
 
     @Test
-    void seatedPlayerCanAddAndRemoveBotsButNotHumans() {
+    void theHostCanAddAndRemoveBotsButNotHumansThisWay() {
         loginAs("alice");
 
         mutations.addBot(game.getId(), BotDifficulty.EASY);
