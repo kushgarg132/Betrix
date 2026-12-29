@@ -17,7 +17,7 @@ export default function ShowdownReveal({ showdown, onDone }) {
   const bestHand = showdown?.bestHand;
   const total = winners.reduce((sum, w) => sum + (w.lastWinAmount || 0), 0);
   const winnerNames = winners.map((w) => w.name).join(' & ') || 'No one';
-  const sentence = bestHand ? `${winnerNames} wins ${formatChips(total)}` : 'Everyone else folded';
+  const sentence = `${winnerNames} ${winners.length > 1 ? 'split' : 'wins'} ${formatChips(total)}`;
 
   return (
     <motion.div
@@ -33,6 +33,7 @@ export default function ShowdownReveal({ showdown, onDone }) {
         className="pointer-events-auto flex flex-col items-center gap-1.5 px-6 py-4 rounded-2xl bg-surface-overlay/90 border border-neon-magenta/40 glow-magenta text-center"
       >
         <span className="text-sm font-semibold text-text">{sentence}</span>
+        {!bestHand && <span className="text-xs text-text-muted">Everyone else folded</span>}
         {bestHand && (
           <span
             className="font-display text-2xl text-neon-magenta"

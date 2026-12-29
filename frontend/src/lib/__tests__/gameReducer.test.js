@@ -10,6 +10,12 @@ describe('tableReducer', () => {
     expect(joined.game).toBe(game);
   });
 
+  it('restores the hero cards when joining mid-hand', () => {
+    const hand = [{ suit: 'HEARTS', rank: 'ACE' }, { suit: 'SPADES', rank: 'KING' }];
+    const g = { ...game, players: [{ ...game.players[0], hand }, game.players[1]] };
+    expect(tableReducer(initialTableState, { type: 'joined', game: g, username: 'alice' }).hand).toEqual(hand);
+  });
+
   it('keeps the private hand from CARDS_DEALT without touching the game', () => {
     const cards = [{ suit: 'HEARTS', rank: 'ACE' }, { suit: 'SPADES', rank: 'KING' }];
     const s = tableReducer(joined, update('CARDS_DEALT', cards));

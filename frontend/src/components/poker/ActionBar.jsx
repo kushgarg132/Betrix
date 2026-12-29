@@ -17,15 +17,20 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
   const myChips = hero?.chips ?? 0;
   const currentBet = game?.currentBet ?? 0;
   const playerCurrentBet = game?.currentBettingRound?.bets?.[hero?.id] ?? 0;
-  const callAmount = Math.max(0, currentBet - playerCurrentBet);
+  const toCall = Math.max(0, currentBet - playerCurrentBet);
+  const callAmount = Math.min(toCall, myChips); // a short stack calls all in
+  const callLabel = toCall >= myChips ? `Call all in ${formatChips(callAmount)}` : `Call ${formatChips(callAmount)}`;
   const pot = game?.pot ?? 0;
-  const minRaise = Math.max(currentBet * 2, game?.bigBlindAmount ?? 0);
+  // Raise amounts are totals for this round; only the difference is sent (see handleRaiseSubmit)
   const maxRaise = myChips + playerCurrentBet;
+  const minRaise = Math.min(currentBet + (game?.minRaiseAmount || game?.bigBlindAmount || 0), maxRaise);
+  const canRaise = maxRaise > currentBet;
 
   const handleRaiseOpen = useCallback(() => {
+    if (!canRaise) return;
     setRaiseAmount(minRaise);
     setShowRaiseSlider(true);
-  }, [minRaise]);
+  }, [minRaise, canRaise]);
 
   const handleBet = useCallback((amount) => {
     actions.bet(amount)?.catch((e) => toast.error(e.message));
@@ -40,11 +45,11 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
   }, [actions]);
 
   const handleRaiseSubmit = useCallback(() => {
-    handleBet(raiseAmount);
+    handleBet(raiseAmount - playerCurrentBet);
     setShowRaiseSlider(false);
-  }, [raiseAmount, handleBet]);
+  }, [raiseAmount, playerCurrentBet, handleBet]);
 
-  const canCheck = callAmount === 0;
+  const canCheck = toCall === 0;
 
   // Keyboard shortcuts (meaningful at lg:, where a keyboard is expected; harmless elsewhere since
   // mobile has no physical keyboard to trigger these): active on the hero's turn, online, and not
@@ -75,6 +80,12 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
           >
             Start hand
           </Button>
+          {hero?.isSittingOut && (
+            <Button variant="success" className="h-12" disabled={disabled}
+              onClick={() => actions.sitIn()?.catch((e) => toast.error(e.message))}>
+              Sit in
+            </Button>
+          )}
           <AddBotButton gameId={game.id} disabled={disabled} />
         </div>
       </div>
@@ -84,7 +95,7 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
   if (!isMyTurn) {
     return (
       <div className={containerClass}>
-        <div className="max-w-xl mx-auto">
+        <div className="flex items-center gap-3 max-w-xl mx-auto">
           {hero?.isSittingOut ? (
             <Button
               variant="success"
@@ -104,13 +115,15 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
               Sit out
             </Button>
           )}
+          {(game?.players?.length ?? 0) < (game?.maxPlayers ?? 0) && <AddBotButton gameId={game.id} disabled={disabled} />}
         </div>
       </div>
     );
   }
 
-  const snapPoints = [Math.floor(pot / 2), pot, maxRaise];
-  const handleSnap = (snap) => setRaiseAmount(Math.min(snap, maxRaise));
+  // A pot-sized raise is on top of the call: match the bet, then add (a share of) the pot
+  const potRaise = (share) => Math.min(maxRaise, Math.max(minRaise, currentBet + Math.floor((pot + callAmount) * share)));
+  const snapPoints = [potRaise(0.5), potRaise(1), maxRaise];
 
   return (
     <div className={containerClass}>
@@ -129,7 +142,7 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
                   <button
                     key={i}
                     type="button"
-                    onClick={() => handleSnap(snap)}
+                    onClick={() => setRaiseAmount(snap)}
                     className={`flex-1 h-11 flex items-center justify-center rounded-[var(--radius)] text-xs font-semibold border transition-all duration-150 ${
                       raiseAmount === snap
                         ? 'bg-neon-cyan text-text-inverse border-neon-cyan'
@@ -153,7 +166,7 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
                 <span className="text-neon-cyan font-bold text-lg">{formatChips(raiseAmount)}</span>
               </div>
               <Button className="w-full h-11 mt-3 glow-cyan" disabled={disabled} onClick={handleRaiseSubmit}>
-                Raise to {formatChips(raiseAmount)}
+                {raiseAmount === maxRaise ? 'All in' : 'Raise to'} {formatChips(raiseAmount)}
               </Button>
             </motion.div>
           )}
@@ -174,16 +187,16 @@ export default function ActionBar({ game, hero, heroIndex, isMyTurn, online, act
             variant="surface"
             className="h-14 font-bold text-base"
             disabled={disabled}
-            aria-label={canCheck ? 'Check' : `Call ${formatChips(callAmount)}`}
+            aria-label={canCheck ? 'Check' : callLabel}
             onClick={() => (canCheck ? handleCheck() : handleBet(callAmount))}
           >
-            {canCheck ? 'Check' : `Call ${formatChips(callAmount)}`}
+            {canCheck ? 'Check' : callLabel}
           </Button>
 
           <Button
             variant="default"
             className="h-14 font-bold text-base glow-cyan"
-            disabled={disabled}
+            disabled={disabled || !canRaise}
             aria-label="Raise"
             onClick={handleRaiseOpen}
           >

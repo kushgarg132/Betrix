@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
-import { useMutation, useSubscription } from '@apollo/client/react';
+import { useApolloClient, useMutation, useSubscription } from '@apollo/client/react';
 import { JOIN_GAME, PLAYER_ACTION, LEAVE_GAME, SIT_OUT, SIT_IN, START_HAND, SEND_CHAT } from '../graphql/mutations';
+import { GET_GAME_FOR_PLAYER } from '../graphql/queries';
+import { wsClient } from '@/api/apolloClient';
 import { GAME_UPDATED, PLAYER_UPDATED } from '../graphql/subscriptions';
 import { heroIndex as findHero, initialTableState, tableReducer } from '../lib/gameReducer';
 
@@ -33,7 +35,7 @@ export function useGame(gameId, username) {
         if (cancelled) return;
         const g = data?.joinGame;
         if (!g || findHero(g, username) === -1) throw new Error('Could not take a seat at this table.');
-        dispatch({ type: 'joined', game: g });
+        dispatch({ type: 'joined', game: g, username });
         setStatus('ready');
       })
       .catch((e) => { if (!cancelled) { setError(e.message || 'Failed to join the table.'); setStatus('error'); } });
@@ -41,6 +43,18 @@ export function useGame(gameId, username) {
   }, [gameId, username, joinGame]);
 
   const ready = status === 'ready';
+
+  // Updates sent while the socket was down are gone, so fetch the table again each time it connects.
+  const client = useApolloClient();
+  useEffect(() => {
+    if (!ready) return;
+    return wsClient.on('connected', () => {
+      client.query({ query: GET_GAME_FOR_PLAYER, variables: { gameId }, fetchPolicy: 'no-cache' })
+        .then(({ data }) => data?.gameForPlayer && dispatch({ type: 'joined', game: data.gameForPlayer, username }))
+        .catch(() => {}); // the next update corrects the table
+    });
+  }, [ready, client, gameId, username]);
+
   useSubscription(GAME_UPDATED, {
     variables: { gameId },
     skip: !ready,

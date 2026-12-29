@@ -12,7 +12,11 @@ const withGame = (state, g) => ({
 
 /** Pure: every subscription event goes through here, so React StrictMode double-invocation is harmless. */
 export function tableReducer(state, action) {
-  if (action.type === 'joined') return withGame(state, action.game);
+  if (action.type === 'joined') {
+    // the server includes the caller's own cards, so a reload or reconnect mid-hand keeps them
+    const me = action.game?.players?.find((p) => p.username === action.username);
+    return { ...withGame(state, action.game), hand: me?.hand || [] };
+  }
   if (action.type !== 'update') return state;
 
   const { type, payload } = action.update;

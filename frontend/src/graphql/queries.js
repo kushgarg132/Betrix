@@ -59,6 +59,7 @@ export const GAME_FIELDS = gql`
     dealerPosition
     currentPlayerIndex
     currentBet
+    minRaiseAmount
     smallBlindAmount
     bigBlindAmount
     smallBlindUserId
