@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { House, User, Shield, Users } from 'lucide-react';
 import { AuthContext } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
@@ -14,6 +14,9 @@ export const menu = (user) => [
   ...(isAdminUser(user) ? [{ to: '/admin', label: 'Admin', Icon: Shield }] : []),
 ];
 
+/** A club's own page belongs to Clubs. */
+export const isHere = (to, pathname) => pathname === to || (to === '/clubs' && pathname.startsWith('/club/'));
+
 export default function BottomTabBar() {
   const { isLoggedIn, user } = useContext(AuthContext);
   const { pathname } = useLocation();
@@ -24,12 +27,12 @@ export default function BottomTabBar() {
       <ul className="flex">
         {menu(user).map(({ to, label, Icon }) => (
           <li key={to} className="flex-1">
-            <NavLink to={to} className={({ isActive }) => cn(
+            <Link to={to} aria-current={isHere(to, pathname) ? 'page' : undefined} className={cn(
               'flex flex-col items-center justify-center gap-1 h-16 short:h-12 text-xs border-t-2 -mt-px',
-              isActive ? 'text-text border-ember' : 'text-text-muted border-transparent hover:text-text')}>
+              isHere(to, pathname) ? 'text-text border-ember' : 'text-text-muted border-transparent hover:text-text')}>
               <Icon size={22} aria-hidden="true" className="short:hidden" />
               {label}
-            </NavLink>
+            </Link>
           </li>
         ))}
       </ul>

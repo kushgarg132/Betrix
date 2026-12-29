@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import PlayerAvatar from '@/components/ui/player-avatar';
 import { Button } from '@/components/ui/button';
 import { formatBlinds } from '@/lib/utils';
 
@@ -8,8 +9,13 @@ export default function LiveTable({ table, primary = true }) {
   const navigate = useNavigate();
   const full = table.playerCount >= table.maxPlayers && !table.isYourGame;
   return (
-    <div className="flex items-center justify-between gap-3 py-4 pl-5 pr-4 rounded-[var(--radius-xl)] bg-surface-warm">
-      <span className="min-w-0">
+    <div className="flex items-center justify-between gap-4 py-4 pl-5 pr-4 rounded-[var(--radius-xl)] bg-surface-warm">
+      <span aria-hidden="true" className="hidden sm:flex shrink-0 -space-x-3">
+        {table.players.slice(0, 4).map((p) => (
+          <span key={p.name} className="size-11 rounded-full overflow-hidden flex items-center justify-center bg-seat border border-border-strong"><PlayerAvatar avatar={p.avatar} name={p.name} /></span>
+        ))}
+      </span>
+      <span className="flex-1 min-w-0">
         <span className="block text-text font-semibold truncate">{table.hostName}&rsquo;s table is open</span>
         <span className="block text-text-muted text-sm truncate">
           {formatBlinds(table.smallBlindAmount, table.bigBlindAmount)}, {table.players.map((p) => p.name).join(', ') || 'nobody seated yet'}

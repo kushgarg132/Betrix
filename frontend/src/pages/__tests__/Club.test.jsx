@@ -54,6 +54,13 @@ describe('Club', () => {
     expect(screen.getByRole('button', { name: 'Join' })).toBeInTheDocument();
   });
 
+  it('explains what will appear in a new club, and offers to start the first night', async () => {
+    open('/club/c1', [asked(page())]);
+    expect(await screen.findByText(/when your first night ends/i)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Nights' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /start tonight/i })).toBeInTheDocument();
+  });
+
   it('asks twice before removing a member', async () => {
     const removed = vi.fn(() => ({ data: { removeClubMember: true } }));
     open('/club/c1', [asked(page()), asked(page({ members: [member('m1', 'Asha', { isOwner: true, isYou: true })] })),

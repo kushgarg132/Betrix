@@ -17,9 +17,9 @@ export default function ClubNameForm({ action, initial = '', onSave }) {
   return (
     <form onSubmit={submit} className="space-y-2">
       <div className="flex gap-2">
-        <Input aria-label="Club name" placeholder="Club name" maxLength={30} className="flex-1 min-w-0 h-11"
+        <Input aria-label="Club name" placeholder="Club name" maxLength={30} className="flex-1 min-w-0"
           value={name} onChange={(e) => setName(e.target.value)} />
-        <Button type="submit" variant="outline" disabled={busy || name.trim().length < 2}>{action}</Button>
+        <Button type="submit" variant="surface" size="lg" disabled={busy || name.trim().length < 2}>{action}</Button>
       </div>
       {error && <p role="alert" className="alert text-sm">{error}</p>}
     </form>

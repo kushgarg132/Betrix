@@ -21,6 +21,12 @@ describe('BottomTabBar', () => {
     expect(screen.queryByRole('link', { name: /admin/i })).not.toBeInTheDocument();
   });
 
+  it('marks Clubs on a club page', () => {
+    renderAt('/club/c1', { roles: ['USER'] });
+    expect(screen.getByRole('link', { name: /clubs/i })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: /home/i })).not.toHaveAttribute('aria-current');
+  });
+
   it('adds Admin for admins', () => {
     renderAt('/', { roles: ['ADMIN'] });
     expect(screen.getByRole('link', { name: /admin/i })).toBeInTheDocument();

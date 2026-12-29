@@ -1,35 +1,38 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { cn, formatNet } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import Figure from '@/components/ui/figure';
 
 export const nightDate = (night) =>
-  new Date(night.startedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  new Date(night.startedAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
-/** Finished nights, each a link to its recap. */
+const FIRST = 6;
+
+/** Finished nights, each a link to its recap. The older ones wait behind a button. */
 export default function NightList({ nights }) {
+  const [all, setAll] = useState(false);
   return (
-    <ul className="divide-y divide-border border-y border-border">
-      {nights.map((n) => {
-        const you = n.results.find((r) => r.isYou);
-        const best = n.results[0];
-        return (
-          <li key={n.id}>
-            <Link to={`/night/${n.id}`} className="flex items-center justify-between gap-4 min-h-14 py-2 text-sm hover:bg-surface-elevated">
-              <span className="min-w-0">
-                <span className="block text-text">{nightDate(n)}</span>
-                <span className="block text-text-muted text-xs truncate">
-                  {n.hands} {n.hands === 1 ? 'hand' : 'hands'}{best?.net > 0 && `, ${best.name} won most`}
+    <>
+      <ul className="border-t border-border">
+        {(all ? nights : nights.slice(0, FIRST)).map((n) => {
+          const you = n.results.find((r) => r.isYou);
+          const best = n.results[0];
+          return (
+            <li key={n.id} className="border-b border-border">
+              <Link to={`/night/${n.id}`} className="group flex items-center justify-between gap-4 min-h-17 py-2.5">
+                <span className="min-w-0">
+                  <span className="block text-[0.9375rem] underline underline-offset-4 decoration-transparent group-hover:decoration-border-strong">{nightDate(n)}</span>
+                  <span className="block text-text-muted text-[0.8125rem] truncate">
+                    {n.hands} {n.hands === 1 ? 'hand' : 'hands'}{best?.net > 0 && `, ${best.isYou ? 'you' : best.name} won most`}
+                  </span>
                 </span>
-              </span>
-              {you && (
-                <span className={cn('tabular-nums', you.net > 0 ? 'text-text' : 'text-text-muted')}>
-                  {formatNet(you.net)}
-                </span>
-              )}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+                {you && <Figure net value={you.net} className="text-2xl leading-none" />}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {!all && nights.length > FIRST && <Button variant="ghost" className="mt-2 -ml-5" onClick={() => setAll(true)}>Show all {nights.length} nights</Button>}
+    </>
   );
 }

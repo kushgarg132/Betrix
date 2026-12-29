@@ -37,7 +37,7 @@ def play(person, shot):
     print('3 recap', [g.get_by_role('heading',level=1).last.inner_text() for g in (h,f)]); h.wait_for_timeout(500); shot(h,'c-night-h',full_page=True); shot(f,'c-night-f',full_page=True)
     f.goto(SITE+'/club/'+cid); f.get_by_text('You are not in this club').wait_for(); print('4 guest kept out of club')
     f.goto(SITE+'/night/'+g1); was=f.get_by_role('heading',level=1).last.inner_text(); B(f,'Continue with Google').click(); f.wait_for_url('**/night/'+g1); f.get_by_role('list',name='Results').wait_for(); f.wait_for_timeout(1200)
-    print('5 kept',f.get_by_role('heading',level=1).last.inner_text()==was,'you' in f.locator('ol').inner_text(),'offer gone',f.get_by_text('keep your results').count()==0,f.locator('ol').inner_text().split('\n')[:3])
+    print('5 kept',f.get_by_role('heading',level=1).last.inner_text()==was,'You' in f.locator('ol').inner_text(),'offer gone',f.get_by_text('keep your results').count()==0,f.locator('ol').inner_text().split('\n')[:3])
     h.goto(SITE+'/club/'+cid); link=gql(h,'query($i:ID!){club(id:$i){joinCode}}',{'i':cid})['data']['club']['joinCode']
     f.goto(SITE+'/c/'+link); shot(f,'c-join'); B(f,'Join the club').click(); f.wait_for_url('**/club/'+cid); f.get_by_text('1 night, best').first.wait_for(); shot(f,'c-club-f',full_page=True); print('6 joined, rows',f.get_by_text('1 night, best').count())
     B(f,'Last 30 days').click(); f.wait_for_timeout(600); print('  30 days rows',f.get_by_text('1 night, best').count())

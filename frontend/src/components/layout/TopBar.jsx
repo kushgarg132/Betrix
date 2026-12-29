@@ -1,8 +1,8 @@
 import React, { useContext } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
-import { menu } from './BottomTabBar';
+import { isHere, menu } from './BottomTabBar';
 
 export default function TopBar() {
   const { isLoggedIn, user } = useContext(AuthContext);
@@ -16,8 +16,8 @@ export default function TopBar() {
         <>
           <nav aria-label="Main" className="hidden lg:flex items-center gap-8">
             {menu(user).map(({ to, label }) => (
-              <NavLink key={to} to={to} className={({ isActive }) => cn('inline-flex items-center min-h-11 text-[0.9375rem] font-medium',
-                isActive ? 'text-text' : 'text-text-muted hover:text-text')}>{label}</NavLink>
+              <Link key={to} to={to} aria-current={isHere(to, pathname) ? 'page' : undefined} className={cn('inline-flex items-center min-h-11 text-[0.9375rem] font-medium',
+                isHere(to, pathname) ? 'text-text' : 'text-text-muted hover:text-text')}>{label}</Link>
             ))}
           </nav>
           <span className="lg:hidden text-text-muted text-sm truncate max-w-40">{user?.name}</span>
