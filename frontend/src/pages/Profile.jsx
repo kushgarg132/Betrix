@@ -6,17 +6,18 @@ import PageWrapper from '@/components/layout/PageWrapper';
 import { Button } from '@/components/ui/button';
 import Figure from '@/components/ui/figure';
 import PlayerAvatar from '@/components/ui/player-avatar';
+import { Drawing } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // No account balance: chips are play money at one table, not on the account.
 export default function Profile() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
-  if (!user) return <PageWrapper className="max-w-2xl"><Skeleton className="h-80 w-full" aria-busy="true" /></PageWrapper>;
+  if (!user) return <PageWrapper className="max-w-[90rem] *:max-w-xl"><Skeleton className="h-80 w-full" aria-busy="true" /></PageWrapper>;
 
   const isGuest = user.roles?.includes('GUEST');
   return (
-    <PageWrapper className="max-w-2xl space-y-10">
+    <PageWrapper className="max-w-[90rem] space-y-10 *:max-w-xl">
       <header className="flex items-center gap-5">
         <span className="size-20 shrink-0 rounded-full overflow-hidden flex items-center justify-center text-2xl bg-seat border border-border-strong">
           <PlayerAvatar avatar={user.avatarUrl} name={user.name} />
@@ -41,7 +42,12 @@ export default function Profile() {
             </div>
           ))}
         </dl>
-      ) : <p className="text-text-muted max-w-prose">Your results appear here after your first hand.</p>}
+      ) : (
+        <div className="space-y-6">
+          <Drawing name="night" />
+          <p className="text-text-muted">Your results appear here after your first hand.</p>
+        </div>
+      )}
 
       {isGuest && <KeepResults returnTo="/profile" />}
       <Button variant="surface" size="lg" onClick={() => { logout(); navigate('/'); }}>Sign out</Button>

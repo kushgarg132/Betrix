@@ -18,7 +18,7 @@ function Panel({ children, clock }) {
   return (
     <section aria-label="Your move" className="relative z-30 shrink-0 @container bg-background border-t border-border">
       {clock}
-      <div className="bar mx-auto max-w-[1200px] flex flex-wrap items-center content-center gap-x-2.5 gap-y-2 px-4 @min-[960px]:px-8 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="bar mx-auto max-w-[1200px] max-h-[55dvh] overflow-y-auto scrollbar-none flex flex-wrap items-center [align-content:safe_center] gap-x-2.5 gap-y-2 px-4 @min-[960px]:px-8 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {children}
       </div>
     </section>
@@ -29,7 +29,7 @@ function Panel({ children, clock }) {
 function Status({ title, chips, clock, notice }) {
   return (
     <div className="basis-full @min-[960px]:basis-56 flex @min-[960px]:flex-col items-baseline justify-between @min-[960px]:justify-center gap-x-4 min-w-0">
-      <p className="font-semibold tracking-[-0.01em] @min-[960px]:font-normal @min-[960px]:font-display text-base @min-[960px]:text-2xl @min-[960px]:leading-tight truncate max-w-full">{title}</p>
+      <p className="font-semibold tracking-[-0.01em] @min-[960px]:font-normal @min-[960px]:font-display text-base @min-[960px]:text-2xl @min-[960px]:leading-tight @max-[960px]:truncate @min-[960px]:text-balance max-w-full">{title}</p>
       <p className="text-sm text-text-muted tabular-nums shrink-0">
         {clock ? <ChipsAndTime chips={chips} {...clock} /> : <>You have {formatChips(chips)}</>}
         {notice && <span className="block text-text">{notice}</span>}
@@ -113,7 +113,7 @@ export default function ActionBar({ game, hero, hand, isMyTurn, online, actions,
       {mayShow && <Button variant="outline" size="lg" className={wide} disabled={disabled} onClick={() => run(actions.showCards())}>Show your cards</Button>}
 
       {planning && (
-        <div className={cn(wide, '@min-[640px]:grow-[2] grid grid-cols-3 gap-2')} role="group" aria-label="Your next move">
+        <div className={cn(wide, '@min-[640px]:grow-[2] flex flex-wrap gap-2 *:grow *:basis-[30%]')} role="group" aria-label="Your next move">
           <Toggle size="lg" className="px-2 text-sm" disabled={disabled} on={plans.autoAction === 'CHECK_FOLD'}
             onClick={() => choose('CHECK_FOLD', plans.autoAction === 'CHECK_FOLD')}>Check / Fold</Toggle>
           {canCheck ? (
@@ -134,13 +134,13 @@ export default function ActionBar({ game, hero, hand, isMyTurn, online, actions,
         <Button size="lg" className={wide} disabled={disabled || (game.players?.length ?? 0) < 2} onClick={() => run(actions.startHand())}>Start hand</Button>
       )}
       {waitingForHost && seatFree && (
-        <div className={cn(wide, 'flex gap-2')}>
+        <div className={cn(wide, 'flex flex-wrap @min-[640px]:flex-nowrap gap-2')}>
           <Button variant="surface" size="lg" className="flex-1" onClick={() => shareInvite(game.code)}>Invite friends</Button>
           {isHost && <Button variant="surface" size="lg" className="flex-1" disabled={disabled} onClick={onHost}>Add bots</Button>}
         </div>
       )}
 
-      <div className={cn(wide, 'flex justify-center gap-2')}>
+      <div className={cn(wide, 'flex flex-wrap @min-[640px]:flex-nowrap justify-center gap-2')}>
         {!broke && !hero?.isSittingOut && (
           <Toggle className="flex-1 font-medium" disabled={disabled} on={inHand && plans.sitOutNextHand}
             onClick={() => run(inHand && plans.sitOutNextHand ? actions.sitIn() : actions.sitOut())}>
@@ -201,9 +201,9 @@ function MyMove({ game, hero, actions, disabled, myChips, currentBet, already, c
       </div>
 
       {canRaise && (
-        <div className="basis-full @min-[640px]:basis-0 grow-[1.4] flex items-center gap-3">
+        <div className="basis-full @min-[640px]:basis-0 grow-[1.4] flex flex-wrap items-center gap-3">
           {least < most && (
-            <div className="flex-1 min-w-0" ref={slider}>
+            <div className="flex-1 min-w-32" ref={slider}>
               <div className="flex justify-between -mb-1">
                 {[['Half pot', share(0.5)], ['Pot', share(1)], ['All in', most]].map(([label, value]) => (
                   <button key={label} type="button" disabled={disabled} aria-pressed={amount === value} onClick={() => pick(value)}

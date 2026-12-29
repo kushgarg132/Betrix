@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { toast } from 'sonner';
 import { CLUB_PAGE } from '@/graphql/queries';
@@ -14,6 +14,7 @@ import NightList from '@/components/club/NightList';
 import ClubNameForm from '@/components/club/ClubNameForm';
 import Person from '@/components/ui/person';
 import { Button } from '@/components/ui/button';
+import Empty, { Drawing } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import { shareClub } from '@/lib/invite';
 import { cn } from '@/lib/utils';
@@ -50,11 +51,7 @@ export default function Club() {
     return (
       <PageWrapper className="max-w-[90rem]">
         {error ? (
-          <div className="py-16 text-center space-y-4">
-            <h1 className="font-display text-4xl">You are not in this club</h1>
-            <p className="text-text-muted">Ask a member for the club link.</p>
-            <Link to="/" className="inline-flex min-h-11 items-center underline underline-offset-4 decoration-border-strong hover:decoration-text">Go home</Link>
-          </div>
+          <Empty drawing="club" title="You are not in this club" text="Ask a member for the club link." />
         ) : <Skeleton className="h-96 w-full" aria-busy="true" />}
       </PageWrapper>
     );
@@ -99,9 +96,12 @@ export default function Club() {
             </div>
           </div>
           {leaderboard.length === 0 ? (
-            <p className="text-text-muted border-t border-border pt-5 max-w-prose">
-              {days ? 'No nights in the last 30 days.' : 'When your first night ends, everyone’s results appear here and add up from night to night.'}
-            </p>
+            <div className="border-t border-border pt-8 space-y-6">
+              <Drawing name="night" />
+              <p className="text-text-muted max-w-prose">
+                {days ? 'No nights in the last 30 days.' : 'When your first night ends, everyone’s results appear here and add up from night to night.'}
+              </p>
+            </div>
           ) : <Leaderboard rows={leaderboard} />}
         </section>
 

@@ -23,7 +23,7 @@ function TableRow({ game, onDelete }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="border-b border-border hover:bg-surface-elevated/30 transition-colors group"
+      className="border-b border-border hover:bg-surface-elevated/30 transition-colors "
     >
       <td className="px-4 py-3 text-xs text-text-muted">{game.id?.slice(0, 12)}…</td>
       <td className="px-4 py-3">
@@ -31,7 +31,7 @@ function TableRow({ game, onDelete }) {
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center gap-1.5 text-sm text-text">
-          <Users size={13} className="text-text-muted" />
+          <Users size={16} className="text-text-muted" />
           {game.playerCount}<span className="text-text-muted">/{game.maxPlayers}</span>
         </div>
       </td>
@@ -49,7 +49,7 @@ function TableRow({ game, onDelete }) {
           className="text-text-muted hover:text-text transition-colors"
           aria-label={`Delete table ${game.id?.slice(0, 8)}`}
         >
-          <Trash2 size={14} />
+          <Trash2 size={16} />
         </Button>
       </td>
     </motion.tr>
@@ -90,7 +90,7 @@ export default function AdminPanel() {
     setDeleting(true);
     try {
       await deleteGameMutation({ variables: { gameId: deleteTarget.id } });
-      toast.success('Table deleted.');
+      toast.success('Table deleted');
       setDeleteTarget(null);
       refetch();
     } catch (err) {
@@ -115,7 +115,7 @@ export default function AdminPanel() {
 
       {/* Search */}
       <div className="relative mb-5 max-w-xs">
-        <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" />
+        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" />
         <Input
           placeholder="Search by table or status"
           value={search}
@@ -147,7 +147,7 @@ export default function AdminPanel() {
               ) : games.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-12 text-center text-text-muted text-sm">
-                    {search ? 'No tables match your search.' : 'No tables found.'}
+                    {search ? 'No tables match' : 'No tables yet'}
                   </td>
                 </tr>
               ) : (
@@ -181,7 +181,7 @@ export default function AdminPanel() {
               Cancel
             </Button>
             <Button variant="danger" onClick={handleDelete} disabled={deleting} className="gap-2">
-              {deleting && <Loader2 size={14} className="animate-spin" />}
+              {deleting && <Loader2 size={16} className="animate-spin" />}
               {deleting ? 'Deleting…' : 'Delete the table'}
             </Button>
           </DialogFooter>

@@ -34,6 +34,11 @@ describe('TableScene', () => {
     expect(screen.getByText('1,450')).toBeInTheDocument();
   });
 
+  it('has no dealer until cards are dealt', () => {
+    render(<TableScene game={{ ...game, status: 'WAITING', communityCards: [] }} heroIndex={0} hand={[]} />);
+    expect(screen.queryByLabelText('Dealer')).not.toBeInTheDocument();
+  });
+
   it('puts the result where the pot was, and turns the winning hand up', () => {
     const winners = [{ id: 'Ravi', name: 'Ravi', lastWinAmount: 2300 }];
     const bestHand = { rank: 'ONE_PAIR', highCards: [card('KING', 'SPADES'), card('KING', 'HEARTS'), card('JACK', 'DIAMONDS'), card('TEN', 'HEARTS'), card('TWO', 'CLUBS')] };

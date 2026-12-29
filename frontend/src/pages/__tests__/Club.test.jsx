@@ -57,6 +57,7 @@ describe('Club', () => {
   it('explains what will appear in a new club, and offers to start the first night', async () => {
     open('/club/c1', [asked(page())]);
     expect(await screen.findByText(/when your first night ends/i)).toBeInTheDocument();
+    expect(document.querySelector('img[alt=""]')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Nights' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /start tonight/i })).toBeInTheDocument();
   });

@@ -31,6 +31,7 @@ export default function TableScene({ game, heroIndex, hand, shown = {}, reaction
   const playing = game && !['WAITING', 'ENDED'].includes(game.status) && !showdown;
   const bet = (p) => (playing ? game.currentBettingRound?.bets?.[p.id] ?? 0 : 0);
   const blind = (p) => (!playing ? null : game.bigBlindUserId === p.username ? 'big' : game.smallBlindUserId === p.username ? 'small' : null);
+  const dealt = playing || !!showdown;
   const lonely = game?.status === 'WAITING' && players.length < 2;
 
   return (
@@ -55,7 +56,7 @@ export default function TableScene({ game, heroIndex, hand, shown = {}, reaction
 
       {players.map((player, i) => seats[i] && (
         <PlayerSeat key={player.id} player={player} place={seats[i]} shape={orientation}
-          isTurn={playing && game.currentPlayerIndex === i} isDealer={game.dealerPosition === i} blind={blind(player)}
+          isTurn={playing && game.currentPlayerIndex === i} isDealer={dealt && game.dealerPosition === i} blind={blind(player)}
           isWinner={winners.has(player.id)} bet={bet(player)} highlight={highlight} reaction={reactions[player.id]}
           cards={shown[player.id] ?? showdown?.game?.players?.find((p) => p.id === player.id)?.hand}
           deadline={game.currentPlayerActionDeadline} timeoutSeconds={game.playerActionTimeoutSeconds} usingTimeBank={game.usingTimeBank} />
@@ -63,7 +64,7 @@ export default function TableScene({ game, heroIndex, hand, shown = {}, reaction
 
       {hero && (
         <HeroCards shape={orientation} cards={shown[hero.id] ?? (hand?.length ? hand : showdown?.game?.players?.find((p) => p.id === hero.id)?.hand)}
-          folded={hero.hasFolded} bet={bet(hero)} isDealer={game.dealerPosition === heroIndex} blind={blind(hero)}
+          folded={hero.hasFolded} bet={bet(hero)} isDealer={dealt && game.dealerPosition === heroIndex} blind={blind(hero)}
           highlight={highlight} reaction={reactions[hero.id]}>
           {children}
         </HeroCards>

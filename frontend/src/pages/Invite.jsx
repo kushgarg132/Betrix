@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@apollo/client/react';
 import { AuthContext } from '@/context/AuthContext';
 import { TABLE_BY_CODE } from '@/graphql/queries';
@@ -7,6 +7,7 @@ import SignIn, { useSignIn } from '@/components/auth/SignIn';
 import CodeEntry from '@/components/lobby/CodeEntry';
 import SmallTable from '@/components/lobby/SmallTable';
 import { Button } from '@/components/ui/button';
+import Empty from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatBlinds } from '@/lib/utils';
 
@@ -29,12 +30,9 @@ export default function Invite() {
   let body;
   if (error) {
     body = (
-      <div className="space-y-4">
-        <h1 className="font-display text-4xl">Table not found</h1>
-        <p className="text-text-muted">{error.message}</p>
-        <CodeEntry />
-        <Link to="/" className="inline-flex min-h-11 items-center underline underline-offset-4 decoration-border-strong hover:decoration-text">Go home</Link>
-      </div>
+      <Empty drawing="table" title="Table not found" text={error.message}>
+        <div className="w-full max-w-sm mt-4 text-left"><CodeEntry /></div>
+      </Empty>
     );
   } else if (!table) {
     body = <Skeleton className="h-96 w-full" aria-busy="true" />;

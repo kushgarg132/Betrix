@@ -31,7 +31,7 @@ export default function PokerCard({ card, faceDown = false, size = 'sm', fan = f
     >
       {!hidden && (
         <span aria-hidden="true" className="absolute inset-0 flex flex-col justify-between p-[10%] leading-none">
-          <span className="font-display text-[length:50cqw] lining-nums tracking-[-0.04em]">{RANK_DISPLAY[card.rank] || card.rank}</span>
+          <span className={cn('text-[length:50cqw] lining-nums tracking-[-0.04em]', size === 'xs' ? 'font-semibold' : 'font-display')}>{RANK_DISPLAY[card.rank] || card.rank}</span>
           <span className={cn('font-[Georgia,serif] text-[length:50cqw]', !fan && 'self-end')}>{SUIT_SYMBOLS[card.suit]}{'\uFE0E'}</span>
         </span>
       )}

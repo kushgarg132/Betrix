@@ -18,7 +18,7 @@ function Cards({ cards }) {
   return (
     <span className="inline-flex gap-1">
       {cards.map((c) => (
-        <span key={c.rank + c.suit} className={cn('rounded bg-card-face px-1.5 py-0.5 text-xs font-bold tabular-nums', isSuitRed(c.suit) ? 'text-card-red' : 'text-card-black')}>
+        <span key={c.rank + c.suit} className={cn('rounded bg-card-face px-1.5 py-0.5 text-xs font-semibold tabular-nums', isSuitRed(c.suit) ? 'text-card-red' : 'text-card-black')}>
           {RANK_DISPLAY[c.rank] || c.rank}{SUIT_SYMBOLS[c.suit]}
         </span>
       ))}

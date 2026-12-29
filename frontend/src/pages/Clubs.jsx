@@ -7,6 +7,7 @@ import { CREATE_CLUB } from '@/graphql/mutations';
 import KeepResults from '@/components/auth/KeepResults';
 import ClubNameForm from '@/components/club/ClubNameForm';
 import PageWrapper from '@/components/layout/PageWrapper';
+import { Drawing } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Clubs() {
@@ -18,7 +19,7 @@ export default function Clubs() {
   const clubs = data?.myClubs || [];
 
   return (
-    <PageWrapper className="max-w-2xl space-y-10">
+    <PageWrapper className="max-w-[90rem] space-y-10 *:max-w-xl">
       <header className="space-y-2">
         <h1 className="font-display text-4xl lg:text-5xl">Clubs</h1>
         <p className="text-text-muted max-w-prose">A club is your usual group. It keeps every night, who won, and a leaderboard.</p>
@@ -43,7 +44,8 @@ export default function Clubs() {
                   ))}
                 </ul>
               )}
-              <section className="max-w-md space-y-3">
+              <section className="space-y-3">
+                {clubs.length === 0 && <Drawing name="club" className="w-60 mb-8" />}
                 <h2 className="font-semibold">{clubs.length > 0 ? 'Start another club' : 'Start your first club'}</h2>
                 <ClubNameForm action="Start club" onSave={async (name) => {
                   const { data: made } = await createClub({ variables: { name } });

@@ -12,7 +12,7 @@ const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-black/70 backdrop-blur-sm',
+      'fixed inset-0 z-50 bg-black/75',
       'data-[state=open]:animate-in data-[state=closed]:animate-out',
       'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
       className
@@ -22,7 +22,18 @@ const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
-const DialogContent = React.forwardRef(({ className, children, showClose = true, ...props }, ref) => (
+/** Radix returns the keyboard only to its own trigger. Ours open from anywhere, so remember where it was. */
+export function useReturnFocus() {
+  const opener = React.useRef(null);
+  return {
+    onOpenAutoFocus: () => { opener.current = document.activeElement; },
+    onCloseAutoFocus: () => opener.current?.focus(),
+  };
+}
+
+const DialogContent = React.forwardRef(({ className, children, showClose = true, ...props }, ref) => {
+  const returnFocus = useReturnFocus();
+  return (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
@@ -40,18 +51,20 @@ const DialogContent = React.forwardRef(({ className, children, showClose = true,
         'duration-200',
         className
       )}
+      {...returnFocus}
       {...props}
     >
       {children}
       {showClose && (
         <DialogClose className="absolute right-2 top-2 rounded-full size-11 flex items-center justify-center text-text-muted hover:text-text hover:bg-seat transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text">
-          <X size={18} />
+          <X size={20} />
           <span className="sr-only">Close</span>
         </DialogClose>
       )}
     </DialogPrimitive.Content>
   </DialogPortal>
-));
+  );
+});
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ className, ...props }) => (

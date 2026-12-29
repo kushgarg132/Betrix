@@ -70,7 +70,7 @@ function ChatPanel({ messages, heroId, onSend, onReact, lastHand }) {
           <Reactions onReact={onReact} />
           <form className="flex gap-2" onSubmit={send}>
             <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Say something" aria-label="Message" maxLength={500} enterKeyHint="send" />
-            <Button type="submit" variant="surface" size="icon" className="size-12 shrink-0" aria-label="Send chat message"><Send size={18} /></Button>
+            <Button type="submit" variant="surface" size="icon" className="size-13 shrink-0" aria-label="Send chat message"><Send size={18} /></Button>
           </form>
         </div>
       )}
@@ -91,7 +91,7 @@ function RankingsPanel() {
 function ChatTabs({ gameId, ...chat }) {
   return (
     <Tabs defaultValue="chat" className="flex flex-col flex-1 min-h-0">
-      <TabsList className="shrink-0 px-6 pt-1 gap-6">
+      <TabsList className="shrink-0 px-6 pt-1 gap-6 overflow-x-auto scrollbar-none">
         <TabsTrigger value="chat" className="px-0">Chat</TabsTrigger>
         <TabsTrigger value="hands" className="px-0">Hands</TabsTrigger>
         <TabsTrigger value="rankings" className="px-0">Rankings</TabsTrigger>

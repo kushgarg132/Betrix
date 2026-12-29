@@ -19,7 +19,7 @@ function useRest(onReact) {
 export default function Reactions({ onReact }) {
   const [resting, react] = useRest(onReact);
   return (
-    <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Quick reactions">
+    <div className="flex flex-wrap gap-1.5 *:grow *:basis-[30%]" role="group" aria-label="Quick reactions">
       {Object.entries(REACTION_LABEL).map(([reaction, label]) => (
         <Button key={reaction} variant="surface" className="px-1 font-medium" disabled={resting} onClick={() => react(reaction)}>{label}</Button>
       ))}

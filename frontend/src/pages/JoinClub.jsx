@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { Users } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { AuthContext } from '@/context/AuthContext';
 import { CLUB_BY_CODE } from '@/graphql/queries';
@@ -8,6 +8,7 @@ import { JOIN_CLUB } from '@/graphql/mutations';
 import KeepResults from '@/components/auth/KeepResults';
 import { Button } from '@/components/ui/button';
 import Lamp from '@/components/ui/lamp';
+import Empty from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /** What a club link opens. */
@@ -31,11 +32,7 @@ export default function JoinClub() {
 
   if (error) {
     return (
-      <main className="flex-1 flex flex-col items-center justify-center gap-4 px-5 pb-16 text-center">
-        <h1 className="font-display text-4xl">Club not found</h1>
-        <p className="text-text-muted">{error.message}</p>
-        <Link to="/" className="inline-flex min-h-11 items-center underline underline-offset-4 decoration-border-strong hover:decoration-text">Go home</Link>
-      </main>
+      <main className="flex-1 px-5"><Empty drawing="club" title="Club not found" text={error.message} /></main>
     );
   }
 

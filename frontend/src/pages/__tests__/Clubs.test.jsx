@@ -35,6 +35,7 @@ describe('Clubs', () => {
   it('starts a club and opens it', async () => {
     open([mine([]), { request: { query: CREATE_CLUB, variables: { name: 'Friday Club' } }, result: { data: { createClub: { ...club, id: 'c2', name: 'Friday Club' } } } }]);
     await userEvent.type(await screen.findByLabelText('Club name'), 'Friday Club');
+    expect(document.querySelector('img[alt=""]')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Start club' }));
     expect(await screen.findByText('The club page')).toBeInTheDocument();
   });

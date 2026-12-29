@@ -20,6 +20,8 @@ export default function PlayerSeat({ player, place, shape, isTurn, isDealer, isW
   // On the wide table there is room to put the bet on the felt, a fifth of the way to the middle
   const felt = landscape && { left: `${(50 - place.left) * 0.2}cqw`, top: `${(52 - place.top) * 0.24}cqh` };
 
+  const marker = (where) => <AnimatePresence>{bet > 0 && <span key="bet" className={cn('absolute', where)}><Bet amount={bet} /></span>}</AnimatePresence>;
+
   return (
     <div role="group" aria-label={player.name} className="absolute z-10" style={{ left: `${place.left}%`, top: `${place.top}%` }}>
       <div className={cn('absolute left-0 top-0 -translate-x-1/2 flex items-center', short ? 'gap-2.5 -translate-y-1/2' : 'flex-col', !short && (landscape ? '-mt-[3.2em]' : '-mt-[2.6em]'))}>
@@ -39,9 +41,7 @@ export default function PlayerSeat({ player, place, shape, isTurn, isDealer, isW
               ))}
             </div>
           )}
-          <AnimatePresence>
-            {bet > 0 && !felt && <span key="bet" className="absolute left-1/2 -bottom-2 -translate-x-1/2"><Bet amount={bet} /></span>}
-          </AnimatePresence>
+          {short && marker('left-1/2 -bottom-2 -translate-x-1/2')}
         </div>
         <div className={short ? 'w-[68px]' : 'contents'}>
         <div className={cn('t-name leading-tight font-medium flex items-baseline gap-1', !short && 'mt-1.5', landscape ? 'max-w-[max(96px,9em)]' : 'max-w-[max(80px,6.4em)]', quiet ? 'text-text-muted' : 'text-text')}>
@@ -52,6 +52,7 @@ export default function PlayerSeat({ player, place, shape, isTurn, isDealer, isW
           {state ? <span className={cn(!quiet && 'text-text')}>{state}</span> : formatChips(player.chips)}
         </div>
         </div>
+        {!short && !landscape && marker('left-1/2 top-full mt-1 -translate-x-1/2')}
       </div>
       <AnimatePresence>
         {bet > 0 && felt && <span key="bet" className="absolute" style={felt}><Bet amount={bet} className="-translate-x-1/2 -translate-y-1/2 text-[max(14px,2em)]" /></span>}

@@ -15,6 +15,7 @@ import Figure from '@/components/ui/figure';
 import Lamp from '@/components/ui/lamp';
 import Person from '@/components/ui/person';
 import { Button } from '@/components/ui/button';
+import Empty from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import { describeHand, layOut } from '@/lib/handName';
 import { cn, formatBlinds } from '@/lib/utils';
@@ -43,11 +44,7 @@ export default function Night() {
     return (
       <PageWrapper>
         {error ? (
-          <div className="py-16 text-center space-y-4">
-            <h1 className="font-display text-4xl">You cannot see this night</h1>
-            <p className="text-text-muted">A recap is for the people who played, and for the members of its club.</p>
-            <Link to="/" className="inline-flex min-h-11 items-center underline underline-offset-4 decoration-border-strong hover:decoration-text">Go home</Link>
-          </div>
+          <Empty drawing="night" title="You cannot see this night" text="A recap is for the people who played, and for the members of its club." />
         ) : <Skeleton className="h-96 w-full" aria-busy="true" />}
       </PageWrapper>
     );

@@ -37,17 +37,17 @@ function CreateGameForm({ onSubmit, loading, error, clubs = [], clubId: initialC
 
   const err = error || localError;
 
-  const choice = (on) => cn('min-h-13 rounded-full text-sm font-semibold tabular-nums ring-1 ring-inset transition-colors',
+  const choice = (on) => cn('min-h-13 px-2 rounded-full text-sm font-semibold tabular-nums ring-1 ring-inset transition-colors',
     on ? 'ring-text bg-seat text-text' : 'ring-border-strong text-text-muted hover:text-text hover:bg-seat');
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Blinds">
+      <div className="flex flex-wrap gap-2 *:grow *:basis-[30%]" role="group" aria-label="Blinds">
         {BLIND_PRESETS.map((p) => {
           const on = !custom && selected.small === p.small;
           return <button key={p.small} type="button" aria-pressed={on} onClick={() => handlePreset(p)} className={choice(on)}>{p.small}/{p.big}</button>;
         })}
-        <button type="button" aria-pressed={custom} onClick={() => setCustom(true)} className={cn(choice(custom), 'col-span-3')}>Other blinds</button>
+        <button type="button" aria-pressed={custom} onClick={() => setCustom(true)} className={cn(choice(custom), 'basis-full')}>Other blinds</button>
       </div>
 
       {custom && (

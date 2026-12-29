@@ -22,6 +22,10 @@ describe('the Lamplight theme', () => {
     expect(old).toEqual([]);
   });
 
+  it('keeps out catch-all transitions, blurred backdrops and heavy type', () => {
+    expect(files.filter((f) => /transition-all|backdrop-blur|font-(bold|extrabold|black)\b/.test(readFileSync(join('src', f), 'utf8')))).toEqual([]);
+  });
+
   it.each([
     ...['background', 'surface', 'surface-elevated', 'surface-warm', 'seat'].flatMap((s) => [['text', s], ['text-muted', s]]),
     ['ember-ink', 'ember'], ['text', 'oxblood'], ['card-red', 'card-face'], ['card-black', 'card-face'],
