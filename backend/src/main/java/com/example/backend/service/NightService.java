@@ -10,6 +10,7 @@ import com.example.backend.model.Player;
 import com.example.backend.repository.ClubRepository;
 import com.example.backend.repository.GuestClaimRepository;
 import com.example.backend.repository.NightRepository;
+import com.example.backend.repository.UserRepository;
 import com.example.backend.security.PlayerIdentity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Turns a table that closes into a night with results, and shows it to the people it belongs to. */
@@ -30,6 +32,7 @@ public class NightService {
     private final NightRepository nights;
     private final ClubRepository clubs;
     private final GuestClaimRepository claims;
+    private final UserRepository users;
 
     /** Returns whether there is a recap to show. Recording the same game twice changes nothing. */
     public boolean record(Game game) {
@@ -64,14 +67,24 @@ public class NightService {
             }
         });
         // Guests who signed in earlier: their results belong to the account
-        List.copyOf(night.getResults()).stream().map(NightResult::getUsername).filter(PlayerIdentity::isGuest)
-                .forEach(guest -> claims.findById(guest).map(GuestClaim::getUsername)
-                        .ifPresent(account -> night.renamePlayer(guest, account)));
+        List<Runnable> profiles = new ArrayList<>();
+        List.copyOf(night.getResults()).stream().filter(r -> PlayerIdentity.isGuest(r.getUsername()))
+                .forEach(r -> claims.findById(r.getUsername()).map(GuestClaim::getUsername).ifPresent(account -> {
+                    int played = r.getHandsPlayed();
+                    int won = r.getHandsWon();
+                    long net = r.net();
+                    night.renamePlayer(r.getUsername(), account);
+                    profiles.add(() -> users.findByUsername(account).ifPresent(user -> {
+                        user.addResults(played, won, net);
+                        users.save(user);
+                    }));
+                }));
         night.sortResults();
         if (night.people() >= 2) {
             night.setClubId(game.getClubId());
         }
         nights.save(night);
+        profiles.forEach(Runnable::run);
         return true;
     }
 

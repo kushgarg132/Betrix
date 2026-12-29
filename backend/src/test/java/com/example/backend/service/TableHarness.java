@@ -116,7 +116,7 @@ abstract class TableHarness {
             }
             return claim;
         });
-        nightService = new NightService(nights, clubs, claims);
+        nightService = new NightService(nights, clubs, claims, users);
     }
 
     /** Everyone folds to the big blind. */

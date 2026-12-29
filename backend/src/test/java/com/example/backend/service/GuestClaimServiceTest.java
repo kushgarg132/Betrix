@@ -2,7 +2,6 @@ package com.example.backend.service;
 
 import com.example.backend.entity.Night;
 import com.example.backend.entity.User;
-import com.example.backend.repository.UserRepository;
 import com.example.backend.security.GuestProfile;
 import com.example.backend.security.JwtTokenProvider;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +18,6 @@ import static org.mockito.Mockito.when;
 class GuestClaimServiceTest extends TableHarness {
 
     private final HandHistoryService handHistory = mock(HandHistoryService.class);
-    private final UserRepository users = mock(UserRepository.class);
     private GuestClaimService service;
 
     @BeforeEach
@@ -125,27 +123,71 @@ class GuestClaimServiceTest extends TableHarness {
         assertTrue(game(id).getRemovedUsernames().contains("google-1"));
     }
 
-    private User user(String username, int played, int won, int net) {
+    /** Guests have no user of their own: what they did is on the nights and the open tables. */
+    private User account(int played, int won, int net) {
         User user = new User();
-        user.setUsername(username);
+        user.setUsername("google-1");
         user.setHandsPlayed(played);
         user.setHandsWon(won);
         user.setNetProfit(net);
-        when(users.findByUsername(username)).thenReturn(Optional.of(user));
+        when(users.findByUsername("google-1")).thenReturn(Optional.of(user));
         return user;
     }
 
+    private static List<Integer> totals(User user) {
+        return List.of(user.getHandsPlayed(), user.getHandsWon(), user.getNetProfit());
+    }
+
     @Test
-    void profileTotalsMoveOnce() {
-        user("guest-1", 12, 5, 1850);
-        User account = user("google-1", 100, 20, -400);
+    void theProfileCountsAFinishedNightOnce() {
+        User account = account(100, 20, -400);
+        String id = tableWithAsha();
+        playAHand(id);
+        playAHand(id);
+        lifecycle.closeTable(game(id));
+        var asha = nightStore.get(id).resultOf("guest-1").orElseThrow();
+        assertEquals(2, asha.getHandsPlayed());
+        assertNotEquals(0, asha.net());
+        List<Integer> expected = List.of(102, 20 + asha.getHandsWon(), -400 + (int) asha.net());
 
         service.claim("asha-token", "google-1");
         service.claim("asha-token", "google-1"); // signing in again with the same guest token
 
-        assertEquals(112, account.getHandsPlayed());
-        assertEquals(25, account.getHandsWon());
-        assertEquals(1450, account.getNetProfit());
-        org.mockito.Mockito.verify(users).save(account);
+        assertEquals(expected, totals(account));
+    }
+
+    @Test
+    void theProfileCountsAnOpenTableWithoutTheHandBeingPlayed() {
+        User account = account(0, 0, 0);
+        String id = tableWithAsha();
+        playAHand(id);
+        var entry = game(id).getLedger().get("guest-1");
+        List<Integer> expected = List.of(1, entry.getHandsWon(), (int) (seat(id, "guest-1").getChips() - 10000));
+        hands.startNewHand(id);
+        if (current(id).getUsername().equals("guest-1")) {
+            bet(id, 100);
+        }
+
+        service.claim("asha-token", "google-1");
+        lifecycle.closeTable(game(id));
+        service.claim("asha-token", "google-1");
+
+        assertEquals(expected, totals(account));
+    }
+
+    @Test
+    void theProfileCountsAGuestWhoPlaysOnBesideTheirAccount() {
+        User account = account(0, 0, 0);
+        String id = tableWithAsha();
+        game(id).seat(new com.example.backend.model.Player("Asha G", "google-1", 10000), 10000);
+        service.claim("asha-token", "google-1"); // both are seated: the guest's line moves when the table closes
+        assertEquals(List.of(0, 0, 0), totals(account));
+        playAHand(id);
+        var entry = game(id).getLedger().get("guest-1");
+        int net = (int) (seat(id, "guest-1").getChips() - 10000);
+
+        lifecycle.closeTable(game(id));
+
+        assertEquals(List.of(1, entry.getHandsWon(), net), totals(account));
     }
 }

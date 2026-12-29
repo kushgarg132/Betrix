@@ -20,6 +20,10 @@ public class NightResult {
     private int handsPlayed;
     private int handsWon;
 
+    public NightResult(NightResult r) {
+        this(r.username, r.name, r.avatar, r.buyIns, r.chips, r.handsPlayed, r.handsWon);
+    }
+
     public long net() {
         return chips - buyIns;
     }

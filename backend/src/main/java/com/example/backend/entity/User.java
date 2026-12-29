@@ -35,6 +35,13 @@ public class User implements UserDetails {
     private int handsWon = 0;
     private int netProfit = 0;
 
+    /** What they did under another name, for example as a guest, counts on their profile too. */
+    public void addResults(int played, int won, long net) {
+        handsPlayed += played;
+        handsWon += won;
+        netProfit += (int) net;
+    }
+
     /** Google or guest sign-in only: there is no password. */
     @Override
     public String getPassword() {
