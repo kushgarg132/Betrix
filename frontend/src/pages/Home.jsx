@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
+import { takeRedirectToken } from '@/lib/googleRedirect';
 import { Loader2 } from 'lucide-react';
 
 export default function Home() {
@@ -21,8 +22,6 @@ export default function Home() {
     }
   }, [isLoggedIn, navigate]);
 
-  if (isLoggedIn) return null;
-
   const signIn = async (getToken) => {
     setError(null); setBusy(true);
     try {
@@ -37,6 +36,18 @@ export default function Home() {
   };
   const handleGuest = () => signIn(guestLogin);
   const handleGoogle = (idToken) => signIn(() => googleLogin(idToken));
+
+  // Installed app: back from Google's page with the token in the URL.
+  useEffect(() => {
+    try {
+      const idToken = takeRedirectToken();
+      if (idToken) handleGoogle(idToken);
+    } catch (e) {
+      setError(e.message);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (isLoggedIn) return null;
 
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center gap-10 px-4">
